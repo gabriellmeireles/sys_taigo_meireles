@@ -134,7 +134,9 @@ export interface ArtworkPayload {
   translations: Partial<Record<Locale, ArtworkTranslation>>;
 }
 
-export type TranslatableType = 'artwork' | 'series' | 'technique' | 'category';
+export type TranslatableType =
+  | 'artwork' | 'series' | 'technique' | 'category'
+  | 'exhibition' | 'page' | 'page_section' | 'studio_item' | 'press_item';
 
 export interface TranslationItem {
   type: TranslatableType;
@@ -146,6 +148,8 @@ export interface TranslationItem {
   state: TranslationState;
   auto: boolean;
   updated_at: string | null;
+  /** Páginas e seções: chave da página para abrir o editor. */
+  page_key: string | null;
 }
 
 export interface TranslationProgress {

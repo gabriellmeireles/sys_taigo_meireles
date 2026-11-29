@@ -1,0 +1,109 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Conteúdo</span>
+    <h1>Ateliê</h1>
+  </div>
+  @if (editing() === null) {
+    <button uiButton="primary" type="button" (click)="open(null)">+ Novo item</button>
+  }
+</div>
+
+<!-- Recria o formulário a cada item aberto (o campo de foto começa com a foto dele) -->
+@for (open of editing() === null ? [] : [editing()]; track open) {
+  <form class="adm-panel adm-section-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <h2>{{ current() ? 'Editar item' : 'Novo item' }}</h2>
+    <div class="adm-fields adm-fields--3">
+      <ui-form-field label="Tipo">
+        <select uiInput formControlName="item_type">
+          <option value="photo">Foto</option>
+          <option value="video">Vídeo do YouTube</option>
+        </select>
+      </ui-form-field>
+      <ui-form-field label="Tema" [error]="err('theme')">
+        <select uiInput formControlName="theme">
+          @for (t of themes; track t) { <option [value]="t">{{ themeLabels[t] }}</option> }
+        </select>
+      </ui-form-field>
+      <ui-form-field label="Formato no mosaico" hint="Larga ocupa a linha toda no desktop.">
+        <select uiInput formControlName="layout_hint">
+          <option value="normal">Normal</option>
+          <option value="wide">Larga</option>
+          <option value="tall">Alta</option>
+        </select>
+      </ui-form-field>
+    </div>
+
+    <div style="margin-top: var(--space-5)">
+      @if (form.controls.item_type.value === 'photo') {
+        <adm-image-field #image label="Foto" [required]="true" [initial]="initialImage()" [error]="err('media_file_id')" />
+      } @else {
+        <ui-form-field label="Link do YouTube" [required]="true" [error]="err('video_url')">
+          <input uiInput type="url" formControlName="video_url" placeholder="https://www.youtube.com/watch?v=…" />
+        </ui-form-field>
+      }
+    </div>
+
+    <div style="margin-top: var(--space-6)">
+      <adm-locale-bar [current]="tab()" [states]="current()?.translation_states ?? null" (selected)="tab.set($event)" />
+      <div [formGroup]="texts.locale(tab())" class="adm-fields">
+        <ui-form-field label="Título" hint="Opcional."><input uiInput type="text" formControlName="title" maxlength="200" /></ui-form-field>
+        <ui-form-field label="Legenda" hint="Aparece abaixo do item."><input uiInput type="text" formControlName="caption" maxlength="500" /></ui-form-field>
+      </div>
+    </div>
+
+    <div class="ui-cluster" style="margin-top: var(--space-6); justify-content: flex-end">
+      <button uiButton="secondary" type="button" (click)="editing.set(null)">Cancelar</button>
+      <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar item' }}</button>
+    </div>
+  </form>
+}
+
+<div class="adm-segmented adm-tabs-filter" role="group" aria-label="Filtrar por tema">
+  <button type="button" [attr.aria-pressed]="theme() === ''" (click)="theme.set('')">Todos</button>
+  @for (t of themes; track t) {
+    <button type="button" [attr.aria-pressed]="theme() === t" (click)="theme.set(t)">{{ themeLabels[t] }}</button>
+  }
+</div>
+
+<section class="adm-panel">
+  @if (error()) {
+    <ui-state kind="error" [title]="error()!"><button uiButton="secondary" type="button" (click)="load()">Tentar novamente</button></ui-state>
+  } @else if (!items()) {
+    <ui-skeleton shape="text" [lines]="6" />
+  } @else if (visible().length === 0) {
+    <ui-state title="Nenhum item por aqui."><button uiButton="primary" type="button" (click)="open(null)">Adicionar item</button></ui-state>
+  } @else {
+    <ol class="adm-studio-grid">
+      @for (item of visible(); track item.id; let first = $first, last = $last) {
+        <li class="adm-studio-card" [class.is-active]="editing() === item.id">
+          <div class="adm-studio-card__thumb">
+            @if (item.media?.preview_url) {
+              <img [src]="item.media!.preview_url" [alt]="item.translations['pt-BR']?.caption ?? ''" />
+            } @else if (item.item_type === 'video') {
+              <span>▶ Vídeo do YouTube</span>
+            } @else {
+              <span>Foto em processamento…</span>
+            }
+          </div>
+          <span class="ui-caption">{{ themeLabels[item.theme] }}@if (item.layout_hint !== 'normal') { · {{ item.layout_hint === 'wide' ? 'larga' : 'alta' }} }</span>
+          <span class="ui-body-sm">{{ item.translations['pt-BR']?.caption || item.translations['pt-BR']?.title || '(sem legenda)' }}</span>
+          <div class="adm-image__actions">
+            <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="first" (click)="move(item, -1)" aria-label="Mover para antes">←</button>
+            <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="last" (click)="move(item, 1)" aria-label="Mover para depois">→</button>
+            <button uiButton="link" type="button" (click)="open(item)">Editar</button>
+            <button uiButton="link" type="button" (click)="toDelete.set(item)">Excluir</button>
+          </div>
+        </li>
+      }
+    </ol>
+  }
+</section>
+
+<ui-confirm-dialog
+  [open]="toDelete() !== null"
+  title="Excluir item do ateliê?"
+  message="O item sai do site. A foto continua na biblioteca. Esta ação não pode ser desfeita."
+  confirmLabel="Excluir"
+  [busy]="deleting()"
+  (confirmed)="confirmDelete()"
+  (closed)="toDelete.set(null)" />

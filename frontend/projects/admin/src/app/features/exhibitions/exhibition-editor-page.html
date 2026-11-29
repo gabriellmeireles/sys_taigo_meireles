@@ -1,0 +1,119 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <a class="ui-eyebrow" routerLink="/exposicoes">← Exposições</a>
+    <h1>{{ exhibitionId() ? (data()?.translations?.['pt-BR']?.title ?? 'Exposição') : 'Nova exposição' }}</h1>
+    @if (data(); as d) { <span class="ui-caption">{{ whenLabels[d.when] }}</span> }
+  </div>
+</div>
+
+@if (loadError()) {
+  <section class="adm-panel"><ui-state kind="error" [title]="loadError()!"><a uiButton="secondary" routerLink="/exposicoes">Voltar</a></ui-state></section>
+} @else if (!ready()) {
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="10" /></section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="adm-panel" [formGroup]="form">
+      <h2>Datas e local</h2>
+      <div class="adm-fields">
+        <ui-form-field label="Início" [required]="true" [error]="err('start_date')">
+          <input uiInput type="date" formControlName="start_date" />
+        </ui-form-field>
+        <ui-form-field label="Fim" [error]="err('end_date')" hint="Vazio = evento de um dia.">
+          <input uiInput type="date" formControlName="end_date" />
+        </ui-form-field>
+        <ui-form-field label="Local" [required]="true" [error]="err('venue_name')" hint="Nome próprio (não é traduzido).">
+          <input uiInput type="text" formControlName="venue_name" maxlength="200" />
+        </ui-form-field>
+        <ui-form-field label="Cidade" [error]="err('city')">
+          <input uiInput type="text" formControlName="city" maxlength="120" />
+        </ui-form-field>
+        <ui-form-field label="País" [error]="err('country_code')" hint="Código de 2 letras: BR, PT, US…">
+          <input uiInput type="text" formControlName="country_code" maxlength="2" style="text-transform: uppercase" />
+        </ui-form-field>
+        <ui-form-field label="Site do local" [error]="err('venue_url')">
+          <input uiInput type="url" formControlName="venue_url" placeholder="https://…" />
+        </ui-form-field>
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Textos</h2>
+      <adm-locale-bar [current]="tab()" [states]="data()?.translation_states ?? null" (selected)="tab.set($event)" />
+      <div [formGroup]="texts.locale(tab())" class="ui-stack" style="--stack-gap: var(--space-5)">
+        <ui-form-field label="Título" [required]="tab() === 'pt-BR'" [error]="terr('title')">
+          <input uiInput type="text" formControlName="title" maxlength="200" />
+        </ui-form-field>
+        <ui-form-field label="Resumo" [error]="terr('summary')" hint="Aparece na lista de exposições.">
+          <textarea uiInput formControlName="summary" rows="2" maxlength="400"></textarea>
+        </ui-form-field>
+        <ui-form-field label="Texto" [error]="terr('description')" hint="Linha em branco separa parágrafos.">
+          <textarea uiInput formControlName="description" rows="8" maxlength="20000"></textarea>
+        </ui-form-field>
+        <ui-form-field label="Observação de local" [error]="terr('location_note')" hint="Ex.: Sala 2, térreo.">
+          <input uiInput type="text" formControlName="location_note" maxlength="200" />
+        </ui-form-field>
+        <div class="adm-fields">
+          <ui-form-field label="Título para buscadores" [error]="terr('seo_title')" hint="Até 70 caracteres. Vazio usa o título.">
+            <input uiInput type="text" formControlName="seo_title" maxlength="70" />
+          </ui-form-field>
+          <ui-form-field label="Descrição para buscadores" [error]="terr('seo_description')" hint="Até 170 caracteres.">
+            <textarea uiInput formControlName="seo_description" rows="2" maxlength="170"></textarea>
+          </ui-form-field>
+        </div>
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Imagens e vídeo</h2>
+      <div class="ui-stack" style="--stack-gap: var(--space-6)">
+        <adm-image-field #cover label="Imagem de capa" hint="Usada na lista e ao compartilhar. Sem ela, vale a primeira da galeria."
+                         [initial]="initialCover()" [error]="err('cover_media_id')" (changed)="imagesChanged.set(true)" />
+        <adm-image-field #gallery label="Galeria" [multiple]="true" [initial]="initialImages()" [error]="err('images')"
+                         (changed)="imagesChanged.set(true)" />
+        <div [formGroup]="form">
+          <ui-form-field label="Vídeo do YouTube" [error]="err('video_url')" hint="Opcional. Carrega só depois do clique do visitante.">
+            <input uiInput type="url" formControlName="video_url" placeholder="https://www.youtube.com/watch?v=…" />
+          </ui-form-field>
+        </div>
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Obras exibidas</h2>
+      <p class="ui-body-sm ui-muted" style="margin-bottom: var(--space-3)">Opcional. Aparecem na página da exposição na ordem em que foram marcadas.</p>
+      <label class="ui-visually-hidden" for="busca-obras">Buscar obra</label>
+      <input id="busca-obras" class="ui-input" type="search" placeholder="Buscar obra…" style="margin-bottom: var(--space-3)"
+             (input)="artworkQuery.set($any($event.target).value)" />
+      <ul class="adm-checklist">
+        @for (a of filteredArtworks(); track a.id) {
+          <li>
+            <label>
+              <input type="checkbox" [checked]="selectedArtworks().includes(a.id)" (change)="toggleArtwork(a.id)" />
+              @if (a.thumbnail_url) { <img [src]="a.thumbnail_url" alt="" /> }
+              <span>{{ a.title }} <span class="ui-caption">· {{ a.year }}</span></span>
+            </label>
+          </li>
+        }
+      </ul>
+      <p class="ui-caption" style="margin-top: var(--space-2)">{{ selectedArtworks().length }} obra(s) selecionada(s)</p>
+    </section>
+
+    <div class="adm-actions">
+      @if (exhibitionId()) {
+        <button uiButton="link" type="button" class="adm-actions__note" (click)="confirmDelete.set(true)">Excluir exposição</button>
+      } @else {
+        <span class="adm-actions__note">Salvar publica no site na hora.</span>
+      }
+      <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </form>
+}
+
+<ui-confirm-dialog
+  [open]="confirmDelete()"
+  title="Excluir exposição?"
+  message="A exposição sai do site. As imagens continuam na biblioteca. Esta ação não pode ser desfeita."
+  confirmLabel="Excluir"
+  [busy]="deleting()"
+  (confirmed)="remove()"
+  (closed)="confirmDelete.set(false)" />

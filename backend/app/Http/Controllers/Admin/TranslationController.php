@@ -101,8 +101,14 @@ class TranslationController extends Controller
             ]);
 
         $order = array_search($type, array_keys(TranslatableTypes::TYPES), true);
+        // Páginas e seções abrem o editor da página (pela chave: about, privacy…)
+        $pageKeys = match ($type) {
+            'page' => DB::table('pages')->pluck('page_key', 'id'),
+            'page_section' => DB::table('page_sections')->join('pages', 'pages.id', '=', 'page_sections.page_id')->pluck('pages.page_key', 'page_sections.id'),
+            default => collect(),
+        };
 
-        return $query->get()->map(function ($r) use ($type, $def, $order, $locale) {
+        return $query->get()->map(function ($r) use ($type, $def, $order, $locale, $pageKeys) {
             $rowState = match (true) {
                 $r->translation_status === null => 'missing',
                 (bool) $r->is_outdated => 'outdated',
@@ -120,6 +126,7 @@ class TranslationController extends Controller
                 'state' => $rowState,
                 'auto' => $def['auto'],
                 'updated_at' => $r->updated_at,
+                'page_key' => $pageKeys[$r->id] ?? null,
             ];
         })->when($state, fn ($c) => $c->where('state', $state))->values()->all();
     }

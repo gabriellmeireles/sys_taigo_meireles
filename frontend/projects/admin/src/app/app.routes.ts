@@ -75,6 +75,56 @@ export const routes: Routes = [
         loadComponent: () => import('./features/settings/auto-replies-page').then((m) => m.AutoRepliesPage),
       },
       {
+        path: 'paginas',
+        title: t('Páginas'),
+        loadComponent: () => import('./features/pages/pages-list-page').then((m) => m.PagesListPage),
+      },
+      {
+        path: 'paginas/:key',
+        title: t('Editar página'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/pages/page-editor-page').then((m) => m.PageEditorPage),
+      },
+      {
+        path: 'exposicoes',
+        title: t('Exposições'),
+        loadComponent: () => import('./features/exhibitions/exhibitions-list-page').then((m) => m.ExhibitionsListPage),
+      },
+      {
+        path: 'exposicoes/nova',
+        title: t('Nova exposição'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/exhibitions/exhibition-editor-page').then((m) => m.ExhibitionEditorPage),
+      },
+      {
+        path: 'exposicoes/:id',
+        title: t('Editar exposição'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/exhibitions/exhibition-editor-page').then((m) => m.ExhibitionEditorPage),
+      },
+      {
+        path: 'atelie',
+        title: t('Ateliê'),
+        loadComponent: () => import('./features/studio/studio-page').then((m) => m.StudioPage),
+      },
+      {
+        path: 'imprensa',
+        title: t('Imprensa'),
+        loadComponent: () => import('./features/press/press-list-page').then((m) => m.PressListPage),
+      },
+      {
+        path: 'imprensa/novo',
+        title: t('Novo item de imprensa'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/press/press-editor-page').then((m) => m.PressEditorPage),
+      },
+      {
+        path: 'imprensa/:id',
+        title: t('Editar item de imprensa'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/press/press-editor-page').then((m) => m.PressEditorPage),
+      },
+      {
         path: 'traducoes',
         title: t('Traduções'),
         loadComponent: () => import('./features/translations/translations-page').then((m) => m.TranslationsPage),

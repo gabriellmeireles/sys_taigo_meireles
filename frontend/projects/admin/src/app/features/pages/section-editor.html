@@ -1,0 +1,94 @@
+<form class="adm-panel adm-section-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <h2>{{ section() ? 'Editar seção' : 'Nova seção' }}</h2>
+
+  <div class="adm-fields">
+    <ui-form-field label="Tipo de bloco" [error]="errors()['section_type'] ?? null">
+      <select uiInput formControlName="section_type">
+        @for (t of types(); track t) { <option [value]="t">{{ labels[t] }}</option> }
+      </select>
+    </ui-form-field>
+    <label class="adm-switch" style="align-self: end">
+      <input type="checkbox" formControlName="is_visible" />
+      <span>Mostrar no site</span>
+    </label>
+
+    @if (uses().artwork) {
+      <ui-form-field label="Obra em destaque" [required]="true" [error]="errors()['artwork_id'] ?? null">
+        <select uiInput formControlName="artwork_id">
+          <option [ngValue]="null">Escolha…</option>
+          @for (a of artworks(); track a.id) { <option [ngValue]="a.id">{{ a.title }} ({{ a.year }})</option> }
+        </select>
+      </ui-form-field>
+    }
+    @if (uses().tone) {
+      <ui-form-field label="Tom da imagem" hint="Escura: o cabeçalho fica transparente com texto branco sobre ela.">
+        <select uiInput formControlName="tone">
+          <option value="light">Clara</option>
+          <option value="dark">Escura</option>
+        </select>
+      </ui-form-field>
+    }
+    @if (uses().side) {
+      <ui-form-field label="Lado da imagem">
+        <select uiInput formControlName="image_side">
+          <option value="left">Esquerda</option>
+          <option value="right">Direita</option>
+        </select>
+      </ui-form-field>
+    }
+  </div>
+
+  @if (uses().image && initialImages(); as imgs) {
+    <div class="adm-fields" style="margin-top: var(--space-5)">
+      <adm-image-field #image1 [label]="uses().image === 2 ? 'Primeira imagem' : 'Imagem'" [required]="true"
+                       [initial]="imgs.a" [error]="errors()['media_file_id'] ?? null" />
+      @if (uses().image === 2) {
+        <adm-image-field #image2 label="Segunda imagem" [required]="true" [initial]="imgs.b" [error]="errors()['media_file_id_2'] ?? null" />
+      }
+    </div>
+  }
+
+  @if (uses().heading || uses().body || uses().attribution || uses().cta || uses().timeline) {
+    <div style="margin-top: var(--space-6)">
+      <adm-locale-bar [current]="tab()" [states]="section()?.translation_states ?? null" (selected)="tab.set($event)" />
+      <div [formGroup]="texts.locale(tab())" class="ui-stack" style="--stack-gap: var(--space-5)">
+        @if (uses().heading) {
+          <ui-form-field [label]="uses().heading!"><input uiInput type="text" formControlName="heading" maxlength="250" /></ui-form-field>
+        }
+        @if (uses().body) {
+          <ui-form-field [label]="uses().body!" hint="Linha em branco separa parágrafos.">
+            <textarea uiInput formControlName="body" rows="5" maxlength="20000"></textarea>
+          </ui-form-field>
+        }
+        @if (uses().attribution) {
+          <ui-form-field label="Autoria" hint="Ex.: Taigo Meireles"><input uiInput type="text" formControlName="attribution" maxlength="200" /></ui-form-field>
+        }
+        @if (uses().cta) {
+          <ui-form-field label="Texto do link" hint="Ex.: Conheça o artista"><input uiInput type="text" formControlName="cta_label" maxlength="80" /></ui-form-field>
+        }
+      </div>
+      @if (uses().timeline) {
+        <fieldset class="adm-fieldset" style="margin-top: var(--space-5)">
+          <legend class="ui-field__label">Marcos da linha do tempo</legend>
+          <ol class="adm-timeline">
+            @for (row of timeline()[tab()]; track $index; let i = $index) {
+              <li>
+                <input class="ui-input adm-timeline__year" type="text" [value]="row.year" maxlength="20" placeholder="Ano"
+                       [attr.aria-label]="'Ano do marco ' + (i + 1)" (input)="setRow(i, 'year', $any($event.target).value)" />
+                <textarea class="ui-input" rows="2" maxlength="1000" [value]="row.text" placeholder="O que aconteceu"
+                          [attr.aria-label]="'Texto do marco ' + (i + 1)" (input)="setRow(i, 'text', $any($event.target).value)"></textarea>
+                <button uiButton="link" type="button" (click)="removeRow(i)">Remover</button>
+              </li>
+            }
+          </ol>
+          <button uiButton="secondary" type="button" (click)="addRow()">+ Adicionar marco</button>
+        </fieldset>
+      }
+    </div>
+  }
+
+  <div class="ui-cluster" style="margin-top: var(--space-6); justify-content: flex-end">
+    <button uiButton="secondary" type="button" (click)="cancelled.emit()">Cancelar</button>
+    <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar seção' }}</button>
+  </div>
+</form>

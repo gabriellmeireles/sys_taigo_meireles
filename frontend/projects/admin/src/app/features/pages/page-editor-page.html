@@ -1,0 +1,97 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <a class="ui-eyebrow" routerLink="/paginas">← Páginas</a>
+    <h1>{{ page()?.translations?.['pt-BR']?.title ?? 'Página' }}</h1>
+  </div>
+</div>
+
+@if (error()) {
+  <section class="adm-panel">
+    <ui-state kind="error" [title]="error()!"><a uiButton="secondary" routerLink="/paginas">Voltar às páginas</a></ui-state>
+  </section>
+} @else if (!page()) {
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="8" /></section>
+} @else {
+  <form class="adm-panel" [formGroup]="texts.group" (ngSubmit)="save()" novalidate>
+    <h2>Textos</h2>
+    <adm-locale-bar [current]="tab()" [states]="page()!.translation_states" (selected)="tab.set($event)" />
+    <div [formGroup]="texts.locale(tab())" class="ui-stack" style="--stack-gap: var(--space-5)">
+      <ui-form-field label="Título" [required]="tab() === 'pt-BR'" [error]="err('title')"
+                     [hint]="'Endereço: /' + (tab() === 'pt-BR' ? 'pt' : tab()) + '/' + (page()!.translations[tab()]?.slug ?? '') + ' (fixo)'">
+        <input uiInput type="text" formControlName="title" maxlength="200" />
+      </ui-form-field>
+      <ui-form-field label="Introdução" [error]="err('intro')" hint="Texto curto no topo da página.">
+        <textarea uiInput formControlName="intro" rows="3" maxlength="5000"></textarea>
+      </ui-form-field>
+      @if (longBody() || page()!.key === 'about') {
+        <ui-form-field label="Texto" [error]="err('body')"
+                       hint="Linha em branco separa parágrafos. Comece a linha com ## para um título, ### para subtítulo e - para lista.">
+          <textarea uiInput formControlName="body" [rows]="longBody() ? 20 : 8" maxlength="100000"></textarea>
+        </ui-form-field>
+      }
+      <div class="adm-fields">
+        <ui-form-field label="Título para buscadores" [error]="err('seo_title')"
+                       [hint]="(texts.locale(tab()).controls.seo_title.value.length) + '/70 · vazio usa o título'">
+          <input uiInput type="text" formControlName="seo_title" maxlength="70" />
+        </ui-form-field>
+        <ui-form-field label="Descrição para buscadores" [error]="err('seo_description')"
+                       [hint]="(texts.locale(tab()).controls.seo_description.value.length) + '/170'">
+          <textarea uiInput formControlName="seo_description" rows="2" maxlength="170"></textarea>
+        </ui-form-field>
+      </div>
+    </div>
+    <div class="adm-actions">
+      <span class="adm-actions__note">
+        @if (page()!.updated_at) { Atualizada em {{ page()!.updated_at!.slice(0, 10).split('-').reverse().join('/') }} · }
+        Salvar publica no site na hora.
+      </span>
+      <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar textos' }}</button>
+    </div>
+  </form>
+
+  @if (page()!.has_sections) {
+    <section class="adm-panel">
+      <div class="adm-page-head" style="margin-bottom: var(--space-4)">
+        <h2 style="margin: 0">Seções</h2>
+        @if (editing() === null) {
+          <button uiButton="secondary" type="button" (click)="editing.set('new')">+ Adicionar seção</button>
+        }
+      </div>
+      @if (page()!.sections.length === 0 && editing() === null) {
+        <ui-state title="Nenhuma seção ainda." message="As seções aparecem no site na ordem desta lista." />
+      }
+      <ol class="adm-sections">
+        @for (s of page()!.sections; track s.id; let i = $index, first = $first, last = $last) {
+          <li class="adm-sections__item" [class.is-hidden]="!s.is_visible">
+            <div class="adm-sections__info">
+              <span class="ui-eyebrow">{{ sectionLabels[s.section_type] }} @if (!s.is_visible) { · oculta }</span>
+              <span>{{ preview(s) }}</span>
+            </div>
+            <div class="adm-image__actions">
+              <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="first" (click)="move(i, -1)" [attr.aria-label]="'Subir seção ' + (i + 1)">↑</button>
+              <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="last" (click)="move(i, 1)" [attr.aria-label]="'Descer seção ' + (i + 1)">↓</button>
+              <button uiButton="link" type="button" (click)="toggleVisible(s)">{{ s.is_visible ? 'Ocultar' : 'Mostrar' }}</button>
+              <button uiButton="link" type="button" (click)="editing.set(s.id)">Editar</button>
+              <button uiButton="link" type="button" (click)="toDelete.set(s)">Excluir</button>
+            </div>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <!-- Recria o editor a cada seção aberta (imagens e textos começam do zero) -->
+    @for (open of editing() === null ? [] : [editing()]; track open) {
+      <adm-section-editor [pageKey]="page()!.key" [types]="page()!.section_types" [section]="editingSection()"
+                          (saved)="sectionSaved($event)" (cancelled)="editing.set(null)" />
+    }
+  }
+}
+
+<ui-confirm-dialog
+  [open]="toDelete() !== null"
+  title="Excluir seção?"
+  message="A seção sai do site. Esta ação não pode ser desfeita (as imagens continuam na biblioteca)."
+  confirmLabel="Excluir"
+  [busy]="working()"
+  (confirmed)="confirmDelete()"
+  (closed)="toDelete.set(null)" />

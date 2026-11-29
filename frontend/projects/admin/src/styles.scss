@@ -696,3 +696,165 @@ body {
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+// ---------- Conteúdo (etapa 7) ----------
+.adm-dropzone--compact {
+  padding: var(--space-5);
+}
+
+.adm-sections {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-decor);
+}
+
+.adm-sections__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-decor);
+
+  &.is-hidden .adm-sections__info {
+    opacity: 0.55;
+  }
+}
+
+.adm-sections__info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
+.adm-section-form {
+  border-color: var(--color-charcoal);
+}
+
+.adm-timeline {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+
+  textarea.ui-input {
+    min-height: 64px;
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: var(--space-3);
+    align-items: start;
+
+    @media (max-width: 599px) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+.adm-checklist {
+  display: grid;
+  gap: var(--space-1);
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border-decor);
+  list-style: none;
+
+  label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 40px;
+    cursor: pointer;
+  }
+
+  img {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    background: var(--color-mist);
+  }
+}
+
+.adm-tabs-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.adm-studio-grid {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-studio-card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--border-decor);
+  background: var(--color-paper);
+
+  &.is-active {
+    border-color: var(--color-charcoal);
+  }
+}
+
+.adm-studio-card__thumb {
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-mist);
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// Botões segmentados (filtros)
+.adm-segmented {
+  display: flex;
+
+  button {
+    flex: 1;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-control);
+    background: var(--color-paper);
+    font-size: var(--fs-body-sm);
+    cursor: pointer;
+
+    & + button {
+      border-left: 0;
+    }
+
+    &[aria-pressed='true'] {
+      background: var(--color-ink);
+      border-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+  }
+}
+
+
+// Filtros segmentados acima das listas: largura contida, sem espaço entre os botões
+.adm-segmented.adm-tabs-filter {
+  max-width: 560px;
+  gap: 0;
+}

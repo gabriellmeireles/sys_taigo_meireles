@@ -1,0 +1,106 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <a class="ui-eyebrow" routerLink="/imprensa">← Imprensa</a>
+    <h1>{{ itemId() ? (data()?.title ?? 'Item de imprensa') : 'Novo item de imprensa' }}</h1>
+  </div>
+</div>
+
+@if (loadError()) {
+  <section class="adm-panel"><ui-state kind="error" [title]="loadError()!"><a uiButton="secondary" routerLink="/imprensa">Voltar</a></ui-state></section>
+} @else if (!ready()) {
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="8" /></section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="adm-panel" [formGroup]="form">
+      <h2>Publicação</h2>
+      <div class="adm-fields">
+        <ui-form-field label="Tipo" [error]="err('item_type')">
+          <select uiInput formControlName="item_type">
+            @for (t of types; track t[0]) { <option [value]="t[0]">{{ t[1] }}</option> }
+          </select>
+        </ui-form-field>
+        <ui-form-field label="Veículo" [error]="err('outlet_name')" hint="Ex.: Folha de S.Paulo (não é traduzido).">
+          <input uiInput type="text" formControlName="outlet_name" maxlength="160" />
+        </ui-form-field>
+        <ui-form-field label="Data de publicação" [error]="err('published_on')">
+          <input uiInput type="date" formControlName="published_on" />
+        </ui-form-field>
+        <label class="adm-switch" style="align-self: end">
+          <input type="checkbox" formControlName="is_press_kit" />
+          <span>Faz parte do kit de imprensa</span>
+        </label>
+        <ui-form-field label="Link externo" [error]="err('external_url')" hint="Matéria, entrevista ou página. Abre em nova aba.">
+          <input uiInput type="url" formControlName="external_url" placeholder="https://…" />
+        </ui-form-field>
+        <ui-form-field label="Vídeo do YouTube" [error]="err('video_url')">
+          <input uiInput type="url" formControlName="video_url" placeholder="https://www.youtube.com/watch?v=…" />
+        </ui-form-field>
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Arquivos</h2>
+      <div class="adm-fields">
+        <div class="ui-stack" style="--stack-gap: var(--space-3)">
+          <p class="ui-field__label">Documento PDF</p>
+          @if (document(); as d) {
+            <p class="ui-body-sm">{{ d.name }} · {{ size(d.size) }}</p>
+            <div [formGroup]="form">
+              <ui-form-field label="Idioma do documento">
+                <select uiInput formControlName="document_locale">
+                  @for (l of locales; track l) { <option [value]="l">{{ localeLabels[l] }}</option> }
+                </select>
+              </ui-form-field>
+            </div>
+            <div class="ui-cluster">
+              @if (data()?.document?.url && data()!.document!.id === d.id) {
+                <a uiButton="link" [href]="data()!.document!.url" target="_blank" rel="noopener">Abrir PDF ↗</a>
+              }
+              <button uiButton="link" type="button" (click)="removePdf()">Remover PDF</button>
+            </div>
+          } @else {
+            <label class="adm-dropzone adm-dropzone--compact">
+              <input type="file" accept="application/pdf" class="ui-visually-hidden" (change)="onPdf($any($event.target).files); $any($event.target).value = ''" />
+              <span>{{ uploadingDoc() ? 'Enviando PDF…' : 'Selecione o PDF' }}</span>
+              <span class="ui-caption">Até 30 MB. Fica público só enquanto este item existir.</span>
+            </label>
+          }
+          @if (err('document_media_id')) { <p class="ui-field__error">{{ err('document_media_id') }}</p> }
+        </div>
+        <adm-image-field #cover label="Capa" hint="Opcional. Miniatura ao lado do título." [initial]="initialCover()"
+                         [error]="err('cover_media_id')" (changed)="coverEdited()" />
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Textos</h2>
+      <adm-locale-bar [current]="tab()" [states]="data()?.translation_states ?? null" (selected)="tab.set($event)" />
+      <div [formGroup]="texts.locale(tab())" class="ui-stack" style="--stack-gap: var(--space-5)">
+        <ui-form-field label="Título" [required]="tab() === 'pt-BR'" [error]="terr('title')">
+          <input uiInput type="text" formControlName="title" maxlength="250" />
+        </ui-form-field>
+        <ui-form-field label="Resumo" [error]="terr('summary')">
+          <textarea uiInput formControlName="summary" rows="4" maxlength="5000"></textarea>
+        </ui-form-field>
+      </div>
+    </section>
+
+    <div class="adm-actions">
+      @if (itemId()) {
+        <button uiButton="link" type="button" class="adm-actions__note" (click)="confirmDelete.set(true)">Excluir item</button>
+      } @else {
+        <span class="adm-actions__note">Salvar publica no site na hora.</span>
+      }
+      <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </form>
+}
+
+<ui-confirm-dialog
+  [open]="confirmDelete()"
+  title="Excluir item de imprensa?"
+  message="O item sai do site e o PDF deixa de ser público. Esta ação não pode ser desfeita."
+  confirmLabel="Excluir"
+  [busy]="deleting()"
+  (confirmed)="remove()"
+  (closed)="confirmDelete.set(false)" />

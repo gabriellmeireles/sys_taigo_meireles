@@ -41,6 +41,11 @@ export class TranslationsPage {
     { value: 'series', label: 'Séries' },
     { value: 'technique', label: 'Técnicas' },
     { value: 'category', label: 'Categorias' },
+    { value: 'exhibition', label: 'Exposições' },
+    { value: 'page', label: 'Páginas' },
+    { value: 'page_section', label: 'Seções de página' },
+    { value: 'studio_item', label: 'Ateliê' },
+    { value: 'press_item', label: 'Imprensa' },
   ];
 
   protected readonly filters = inject(FormBuilder).nonNullable.group({
@@ -94,6 +99,15 @@ export class TranslationsPage {
         return { path: ['/series'], query: {} };
       case 'technique':
         return { path: ['/tecnicas'], query: {} };
+      case 'exhibition':
+        return { path: ['/exposicoes', item.id], query: { idioma: item.locale } };
+      case 'page':
+      case 'page_section':
+        return { path: ['/paginas', item.page_key ?? ''], query: { idioma: item.locale } };
+      case 'studio_item':
+        return { path: ['/atelie'], query: {} };
+      case 'press_item':
+        return { path: ['/imprensa', item.id], query: { idioma: item.locale } };
       default:
         return { path: ['/categorias'], query: {} };
     }
