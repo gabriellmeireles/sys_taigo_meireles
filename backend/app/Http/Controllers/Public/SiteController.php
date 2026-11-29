@@ -40,15 +40,6 @@ class SiteController extends PublicController
         ]]), 300);
     }
 
-    /** Página fixa no idioma: título, introdução e corpo (Disponíveis, Privacidade…). */
-    public function page(Request $request, string $key): JsonResponse
-    {
-        $page = $this->content->page($key, $this->locale($request));
-        abort_unless($page, 404);
-
-        return $this->cached(response()->json(['data' => $page]));
-    }
-
     /**
      * Resolve um caminho do site: tipo, idioma, alternativas e meta (título, descrição, OG,
      * canonical, hreflang). O mesmo cálculo alimenta o HTML inicial da meta dinâmica.

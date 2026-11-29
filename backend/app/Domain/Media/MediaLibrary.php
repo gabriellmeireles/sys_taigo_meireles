@@ -78,6 +78,40 @@ class MediaLibrary
         return $media->refresh();
     }
 
+    /**
+     * Documento PDF (imprensa). Fica no disco privado e é servido por rota pública só
+     * quando um item de imprensa o usa (DocumentController).
+     *   storage/app/private/documents/{aa}/{uuid}.pdf
+     */
+    public function storeUploadedDocument(UploadedFile $file, ?Admin $by = null): MediaFile
+    {
+        $path = $file->getRealPath();
+        if ((mime_content_type($path) ?: '') !== 'application/pdf') {
+            throw ValidationException::withMessages(['file' => 'Envie um arquivo PDF.']);
+        }
+
+        $uuid = (string) Str::uuid();
+        $relative = sprintf('documents/%s/%s.pdf', substr($uuid, 0, 2), $uuid);
+        $stream = fopen($path, 'rb');
+        Storage::disk('local')->put($relative, $stream);
+        if (is_resource($stream)) {
+            fclose($stream);
+        }
+
+        return MediaFile::create([
+            'uuid' => $uuid,
+            'kind' => 'document',
+            'disk' => 'local',
+            'original_path' => $relative,
+            'original_filename' => mb_substr($file->getClientOriginalName(), 0, 255),
+            'mime_type' => 'application/pdf',
+            'size_bytes' => filesize($path),
+            'checksum_sha256' => hash_file('sha256', $path),
+            'processing_status' => MediaFile::STATUS_READY,
+            'uploaded_by_admin_id' => $by?->getKey(),
+        ]);
+    }
+
     /** Apaga original e variantes (só quando a mídia não está em uso). */
     public function delete(MediaFile $media): void
     {

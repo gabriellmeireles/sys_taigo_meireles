@@ -35,7 +35,7 @@ class ArtworkWriter
                 'status', 'price_brl', 'price_usd', 'show_price', 'sort_order',
             ]);
             if (array_key_exists('video_url', $data)) {
-                $attributes['youtube_video_id'] = $this->video($data['video_url']);
+                $attributes['youtube_video_id'] = YoutubeVideo::idFromUrl($data['video_url']);
             }
             if (isset($attributes['status']) && $artwork->status?->value !== $attributes['status']) {
                 $attributes['status_changed_at'] = now();
@@ -137,18 +137,6 @@ class ArtworkWriter
                 'is_primary' => $index === $primaryIndex,
             ]);
         }
-    }
-
-    private function video(?string $url): ?int
-    {
-        $url = trim((string) $url);
-        if ($url === '') {
-            return null;
-        }
-
-        $id = YoutubeVideo::parseId($url);
-
-        return YoutubeVideo::firstOrCreate(['youtube_id' => $id], ['original_url' => $url])->getKey();
     }
 
     public static function locales(): array

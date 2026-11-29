@@ -5,14 +5,16 @@ namespace App\Http\Controllers\Public;
 use App\Domain\Site\PublicCatalog;
 use App\Domain\Site\PublicPresenter;
 use App\Domain\Site\SiteContent;
+use App\Models\Exhibition;
 use App\Models\MediaFile;
+use App\Models\StudioItem;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
  * Início (tela 3.1) num único pedido: destaque, seções editáveis, obras recentes e contagem
  * de disponíveis. Seções sem conteúdo simplesmente não vêm (o site as oculta).
- * Exposições, ateliê e Instagram entram nas etapas 7 e seguintes.
+ * Instagram fica para a integração (P-22).
  */
 class HomeController extends PublicController
 {
@@ -22,7 +24,7 @@ class HomeController extends PublicController
         private SiteContent $content,
     ) {}
 
-    public function show(Request $request): JsonResponse
+    public function show(Request $request, ContentController $content): JsonResponse
     {
         $locale = $this->locale($request);
 
@@ -49,7 +51,23 @@ class HomeController extends PublicController
                 return $s;
             })->values();
 
+        // Exposições: em cartaz/próxima em destaque e as 3 anteriores mais recentes
+        $exhibitions = Exhibition::with(['translations', 'cover.variants', 'cover.translations', 'images.variants', 'images.translations'])
+            ->orderByDesc('start_date')->get();
+        $byWhen = $exhibitions->groupBy(fn ($e) => $e->when());
+        $featured = $byWhen->get('current', collect())->first() ?? $byWhen->get('upcoming', collect())->last();
+
+        // Ateliê: a primeira foto (chamada "Entre no ateliê")
+        $studio = StudioItem::with(['media.variants', 'media.translations'])->where('item_type', 'photo')
+            ->whereHas('media', fn ($q) => $q->where('processing_status', 'ready'))
+            ->orderByRaw("layout_hint = 'wide' desc")->orderBy('sort_order')->first();
+
         return $this->cached(response()->json(['data' => [
+            'exhibitions' => [
+                'featured' => $featured ? $content->exhibitionCard($featured, $locale) : null,
+                'past' => $byWhen->get('past', collect())->take(3)->map(fn ($e) => $content->exhibitionCard($e, $locale))->values(),
+            ],
+            'studio' => $studio ? ['image' => $this->presenter->image($studio->media, $locale)] : null,
             'hero' => $hero ? [
                 'artwork' => $this->presenter->card($hero->load(PublicPresenter::CARD_RELATIONS), $locale),
                 'tone' => $heroSection['settings']['tone'] ?? 'light',

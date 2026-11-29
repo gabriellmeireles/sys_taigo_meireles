@@ -114,7 +114,7 @@ class TranslationController extends Controller
                 'type_label' => $def['label'],
                 'type_order' => $order,
                 'id' => $r->id,
-                'title' => $r->title,
+                'title' => $r->title ?? '(sem texto)',
                 'translated_title' => $r->translated_title,
                 'locale' => $locale,
                 'state' => $rowState,

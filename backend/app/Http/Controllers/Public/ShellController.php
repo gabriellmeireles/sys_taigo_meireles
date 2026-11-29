@@ -7,6 +7,7 @@ use App\Domain\Site\PublicRoutes;
 use App\Domain\Site\SeoResolver;
 use App\Domain\Site\SiteShell;
 use App\Http\Controllers\Controller;
+use App\Models\Exhibition;
 use App\Models\Locale;
 use Illuminate\Http\Response;
 
@@ -36,9 +37,6 @@ class ShellController extends Controller
     {
         $entries = [];
         foreach (array_keys($routes->pageSlugs()) as $key) {
-            if (in_array($key, ['about', 'exhibitions', 'studio', 'press'], true)) {
-                continue; // páginas ainda não publicadas (etapa 7)
-            }
             $alternates = [];
             foreach ($routes->locales() as $code) {
                 $alternates[$code] = $routes->pagePath($key, $code);
@@ -57,6 +55,16 @@ class ShellController extends Controller
                 }
                 $entries[] = ['alternates' => $alternates, 'lastmod' => $artwork->updated_at?->toDateString()];
             }
+        });
+
+        Exhibition::with('translations')->orderBy('id')->each(function (Exhibition $e) use (&$entries, $routes) {
+            $alternates = [];
+            foreach ($routes->locales() as $code) {
+                if ($slug = $e->translation($code)?->slug) {
+                    $alternates[$code] = $routes->exhibitionPath($slug, $code);
+                }
+            }
+            $entries[] = ['alternates' => $alternates, 'lastmod' => $e->updated_at?->toDateString()];
         });
 
         $fallback = $routes->fallbackLocale();

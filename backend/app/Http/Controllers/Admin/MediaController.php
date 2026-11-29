@@ -30,6 +30,22 @@ class MediaController extends Controller
         return (new MediaResource($media->load('variants')))->response()->setStatusCode(201);
     }
 
+    /** PDF para a Imprensa (até o mesmo limite de upload). */
+    public function storeDocument(Request $request, MediaLibrary $library): JsonResponse
+    {
+        $maxKb = config('platform.media_max_upload_mb') * 1024;
+        $request->validate([
+            'file' => ['required', 'file', "max:{$maxKb}", 'mimetypes:application/pdf'],
+        ], [
+            'file.max' => 'O PDF passa do limite de '.config('platform.media_max_upload_mb').' MB.',
+            'file.mimetypes' => 'Envie um arquivo PDF.',
+        ]);
+
+        $media = $library->storeUploadedDocument($request->file('file'), $request->user());
+
+        return (new MediaResource($media))->response()->setStatusCode(201);
+    }
+
     /** O painel consulta até o status ficar "ready" (ou "failed"). */
     public function show(MediaFile $media): MediaResource
     {

@@ -14,6 +14,20 @@ class YoutubeVideo extends Model
 
     protected $guarded = ['id'];
 
+    /** Cadastra (ou reaproveita) o vídeo de um link; vazio → null. Link inválido deve ser barrado na validação. */
+    public static function idFromUrl(?string $url): ?int
+    {
+        $url = trim((string) $url);
+        $id = $url === '' ? null : self::parseId($url);
+
+        return $id ? self::firstOrCreate(['youtube_id' => $id], ['original_url' => $url])->getKey() : null;
+    }
+
+    public function watchUrl(): string
+    {
+        return "https://www.youtube.com/watch?v={$this->youtube_id}";
+    }
+
     /**
      * Extrai o ID de 11 caracteres de links do YouTube
      * (watch?v=, youtu.be/, embed/, shorts/, live/). Devolve null se não reconhecer.

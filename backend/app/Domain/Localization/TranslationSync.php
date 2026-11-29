@@ -34,6 +34,9 @@ class TranslationSync
         foreach ($def['fields'] as $field) {
             $values[$field] = trim((string) ($source->{$field} ?? ''));
         }
+        foreach ($def['json'] ?? [] as $field => $key) {
+            $values[$field] = $source->{$field} ?? null;
+        }
 
         return hash('sha256', json_encode($values, JSON_UNESCAPED_UNICODE));
     }
@@ -78,8 +81,11 @@ class TranslationSync
             'is_outdated' => false,
             'source_hash' => $this->sourceHash($model),
         ];
-        if ($def['audit']) {
-            $values += ['reviewed_at' => now(), 'reviewed_by_admin_id' => $by?->getKey()];
+        if (in_array('reviewed_at', $def['audit'], true)) {
+            $values['reviewed_at'] = now();
+        }
+        if (in_array('reviewed_by_admin_id', $def['audit'], true)) {
+            $values['reviewed_by_admin_id'] = $by?->getKey();
         }
         $this->update($def, $model->getKey(), $locale, $values);
     }
@@ -102,22 +108,43 @@ class TranslationSync
         foreach ($def['fields'] as $field) {
             $texts[$field] = (string) ($source->{$field} ?? '');
         }
+        // Textos dentro de JSON (ex.: linha do tempo [{"year":2016,"text":"…"}]) viram chaves "items.0"
+        $jsonItems = [];
+        foreach ($def['json'] ?? [] as $field => $key) {
+            $jsonItems[$field] = json_decode((string) ($source->{$field} ?? 'null'), true) ?: [];
+            foreach ($jsonItems[$field] as $i => $item) {
+                $texts["{$field}.{$i}"] = (string) ($item[$key] ?? '');
+            }
+        }
         $translated = $this->translator->translate($texts, Locale::SOURCE, $locale);
 
         $values = [];
         foreach ($def['fields'] as $field) {
             $values[$field] = $translated[$field] ?? null;
         }
-        $title = trim((string) ($values[$def['title']] ?? '')) ?: $source->{$def['title']};
-        $values[$def['title']] = $title;
-        $values['slug'] = $this->slugger->unique($def['table'], $def['fk'], $model->getKey(), $locale, $title, $def['slug_max']);
+        foreach ($def['json'] ?? [] as $field => $key) {
+            foreach ($jsonItems[$field] as $i => $item) {
+                $jsonItems[$field][$i][$key] = $translated["{$field}.{$i}"] ?? $item[$key] ?? null;
+            }
+            $values[$field] = $jsonItems[$field] ? json_encode($jsonItems[$field], JSON_UNESCAPED_UNICODE) : null;
+        }
+        if ($def['title_required'] ?? true) {
+            $values[$def['title']] = trim((string) ($values[$def['title']] ?? '')) ?: $source->{$def['title']};
+        }
+        if ($def['slug']) {
+            $values['slug'] = $this->slugger->unique($def['table'], $def['fk'], $model->getKey(), $locale, $values[$def['title']], $def['slug_max']);
+        } elseif (isset($current->slug)) {
+            $values['slug'] = $current->slug; // slug fixo (páginas): mantém o segmento da URL
+        } elseif ($def['table'] === 'page_translations') {
+            return false; // página sem linha no idioma: o segmento da URL vem só da migração
+        }
         $values['translation_status'] = 'auto';
         $values['is_outdated'] = false;
         $values['source_hash'] = $this->sourceHash($model);
-        if ($def['audit']) {
-            $values['translated_at'] = now();
-            $values['reviewed_at'] = null;
-            $values['reviewed_by_admin_id'] = null;
+        foreach (['translated_at' => now(), 'reviewed_at' => null, 'reviewed_by_admin_id' => null] as $column => $value) {
+            if (in_array($column, $def['audit'], true)) {
+                $values[$column] = $value;
+            }
         }
 
         DB::table($def['table'])->upsert(

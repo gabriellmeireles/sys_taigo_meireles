@@ -156,9 +156,10 @@ class TranslationTest extends TestCase
             ->assertJsonPath('data.0.auto', false);
 
         $progress = $this->fromPanel()->getJson('/api/v1/admin/translations/progress')->assertOk()->json('data.en');
-        $this->assertSame(1, $progress['auto']);
+        // As 10 páginas fixas também contam (EN criado pela migração, a traduzir automaticamente)
+        $this->assertSame(1 + 10, $progress['auto']);
         $this->assertSame(1 + 3, $progress['missing']); // Odisseu + série, técnica, categoria
-        $this->assertSame(5, $progress['total']);
+        $this->assertSame(5 + 10, $progress['total']);
         $this->assertNotNull($a);
     }
 

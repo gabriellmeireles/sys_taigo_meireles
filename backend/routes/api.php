@@ -4,8 +4,12 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ArtworkController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactSettingsController;
+use App\Http\Controllers\Admin\ExhibitionController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MessageController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\PressItemController;
+use App\Http\Controllers\Admin\StudioItemController;
 use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\TechniqueController;
 use App\Http\Controllers\Admin\TranslationController;
@@ -13,6 +17,8 @@ use App\Http\Controllers\Admin\Auth\PasswordController;
 use App\Http\Controllers\Admin\Auth\SessionController;
 use App\Http\Controllers\Public\ArtworkController as PublicArtworkController;
 use App\Http\Controllers\Public\ContactController;
+use App\Http\Controllers\Public\ContentController;
+use App\Http\Controllers\Public\DocumentController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\SiteController;
 use Illuminate\Support\Facades\Route;
@@ -29,7 +35,12 @@ use Illuminate\Support\Facades\Route;
 // Site público
 Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('site', [SiteController::class, 'show']);
-    Route::get('pages/{key}', [SiteController::class, 'page'])->where('key', '[a-z]+');
+    Route::get('pages/{key}', [ContentController::class, 'page'])->where('key', '[a-z]+');
+    Route::get('exhibitions', [ContentController::class, 'exhibitions']);
+    Route::get('exhibitions/{slug}', [ContentController::class, 'exhibition']);
+    Route::get('studio-items', [ContentController::class, 'studio']);
+    Route::get('press-items', [ContentController::class, 'press']);
+    Route::get('documents/{uuid}', [DocumentController::class, 'show'])->whereUuid('uuid');
     Route::get('routes/resolve', [SiteController::class, 'resolve']);
     Route::get('home', [HomeController::class, 'show']);
     Route::get('filters', [PublicArtworkController::class, 'filters']);
@@ -97,8 +108,22 @@ Route::prefix('admin')->group(function () {
         Route::put('settings/auto-replies/{locale}', [ContactSettingsController::class, 'updateAutoReply']);
         Route::post('settings/auto-replies/{locale}/test', [ContactSettingsController::class, 'testAutoReply'])->middleware('throttle:5,1');
 
-        // Mídia (imagens)
+        // Conteúdo (etapa 7)
+        Route::get('pages', [PageController::class, 'index']);
+        Route::get('pages/{key}', [PageController::class, 'show'])->where('key', '[a-z]+');
+        Route::put('pages/{key}', [PageController::class, 'update'])->where('key', '[a-z]+');
+        Route::post('pages/{key}/sections', [PageController::class, 'storeSection'])->where('key', '[a-z]+');
+        Route::put('pages/{key}/sections/order', [PageController::class, 'orderSections'])->where('key', '[a-z]+');
+        Route::put('pages/{key}/sections/{id}', [PageController::class, 'updateSection'])->where('key', '[a-z]+')->whereNumber('id');
+        Route::delete('pages/{key}/sections/{id}', [PageController::class, 'destroySection'])->where('key', '[a-z]+')->whereNumber('id');
+        Route::apiResource('exhibitions', ExhibitionController::class);
+        Route::put('studio-items/order', [StudioItemController::class, 'order']);
+        Route::apiResource('studio-items', StudioItemController::class)->except('show');
+        Route::apiResource('press-items', PressItemController::class);
+
+        // Mídia (imagens e PDFs)
         Route::post('media', [MediaController::class, 'store']);
+        Route::post('media/documents', [MediaController::class, 'storeDocument']);
         Route::get('media/{media}', [MediaController::class, 'show']);
         Route::get('media/{media}/original', [MediaController::class, 'original']);
     });

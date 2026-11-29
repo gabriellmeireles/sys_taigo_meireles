@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
  *   /pt                      Início
  *   /pt/galeria              página fixa (slug em page_translations)
  *   /pt/obras/{slug}         obra (slug em artwork_translations)
+ *   /pt/exposicoes/{slug}    exposição (slug em exhibition_translations)
  * Usado pela API (alternativas de idioma), pela meta dinâmica e pelo sitemap.
  */
 class PublicRoutes
@@ -86,9 +87,15 @@ class PublicRoutes
         return $this->homePath($locale).'/'.$this->artworkSegment($locale).'/'.$slug;
     }
 
+    /** /pt/exposicoes/{slug} — dentro do segmento da página Exposições. */
+    public function exhibitionPath(string $slug, string $locale): string
+    {
+        return $this->pagePath('exhibitions', $locale).'/'.$slug;
+    }
+
     /**
      * Interpreta um caminho do site.
-     * @return array{locale: string, type: 'home'|'page'|'artwork'|'unknown', key?: string, slug?: string}|null
+     * @return array{locale: string, type: 'home'|'page'|'artwork'|'exhibition'|'unknown', key?: string, slug?: string}|null
      *         null quando nem o idioma é reconhecido.
      */
     public function parse(string $path): ?array
@@ -114,6 +121,10 @@ class PublicRoutes
 
         if (count($rest) === 2 && $rest[0] === $this->artworkSegment($locale)) {
             return ['locale' => $locale, 'type' => 'artwork', 'slug' => rawurldecode($rest[1])];
+        }
+
+        if (count($rest) === 2 && $rest[0] === ($this->pageSlugs()['exhibitions'][$locale] ?? null)) {
+            return ['locale' => $locale, 'type' => 'exhibition', 'slug' => rawurldecode($rest[1])];
         }
 
         return ['locale' => $locale, 'type' => 'unknown'];

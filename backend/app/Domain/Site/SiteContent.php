@@ -73,6 +73,13 @@ class SiteContent
         if (! $row) {
             return null;
         }
+        // Campo ainda vazio no idioma (tradução pendente): usa o do idioma de origem (P-11)
+        $source = $rows[Locale::SOURCE] ?? null;
+        foreach (['title', 'intro', 'body'] as $field) {
+            if (($row->{$field} ?? null) === null || trim((string) $row->{$field}) === '') {
+                $row->{$field} = $source?->{$field};
+            }
+        }
 
         return [
             'key' => $key,
@@ -84,6 +91,7 @@ class SiteContent
             'og_title' => $row->og_title,
             'og_description' => $row->og_description,
             'og_image_media_id' => $row->og_image_media_id,
+            'updated_at' => DB::table('pages')->where('page_key', $key)->value('updated_at'),
         ];
     }
 

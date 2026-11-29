@@ -4,6 +4,8 @@ namespace App\Domain\Site;
 
 use App\Models\Artwork;
 use App\Models\ArtworkTranslation;
+use App\Models\Exhibition;
+use App\Models\ExhibitionTranslation;
 use App\Models\Locale;
 use App\Models\MediaFile;
 use Illuminate\Support\Facades\DB;
@@ -49,6 +51,7 @@ class SeoResolver
             'home' => $this->home($route['locale']),
             'page' => $this->page($route['key'], $route['locale']),
             'artwork' => $this->artwork($route['slug'], $route['locale']),
+            'exhibition' => $this->exhibition($route['slug'], $route['locale']),
             default => $this->notFound($route['locale']),
         };
     }
@@ -179,6 +182,72 @@ class SeoResolver
                     [$detail['title'], $path],
                 ]),
             ],
+        ]);
+    }
+
+    private function exhibition(string $slug, string $locale): array
+    {
+        $id = ExhibitionTranslation::query()
+            ->whereIn('locale_code', array_unique([$locale, Locale::SOURCE]))
+            ->where('slug', $slug)
+            ->orderByRaw('locale_code = ? desc', [$locale])
+            ->value('exhibition_id');
+        $e = $id ? Exhibition::with(['translations', 'cover.variants', 'images.variants'])->find($id) : null;
+        if (! $e) {
+            return $this->notFound($locale);
+        }
+
+        $t = $e->translation($locale);
+        if ($t->slug !== $slug) {
+            return ['status' => 301, 'location' => $this->routes->exhibitionPath($t->slug, $locale)];
+        }
+
+        $texts = $this->content->texts($locale);
+        $path = $this->routes->exhibitionPath($t->slug, $locale);
+        $listPath = $this->routes->pagePath('exhibitions', $locale);
+        $cover = $e->cover ?? $e->images->first();
+        $alternates = [];
+        foreach ($this->routes->locales() as $code) {
+            if ($s = $e->translation($code)?->slug) {
+                $alternates[$code] = $this->routes->exhibitionPath($s, $code);
+            }
+        }
+        $place = implode(', ', array_filter([$e->venue_name, $e->city]));
+        $dates = $e->start_date->format('d/m/Y').($e->end_date ? ' – '.$e->end_date->format('d/m/Y') : '');
+
+        $event = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'ExhibitionEvent',
+            'name' => $t->title,
+            'url' => $this->absolute($path),
+            'startDate' => $e->start_date->toDateString(),
+            'endDate' => ($e->end_date ?? $e->start_date)->toDateString(),
+            'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+            'location' => array_filter([
+                '@type' => 'Place',
+                'name' => $e->venue_name,
+                'url' => $e->venue_url,
+                'address' => array_filter(['@type' => 'PostalAddress', 'addressLocality' => $e->city, 'addressCountry' => $e->country_code]),
+            ]),
+            'image' => $cover?->variants->firstWhere('variant', 'og')?->url(),
+            'description' => $this->excerpt($t->summary ?: $t->description, 300),
+            'organizer' => ['@type' => 'Person', 'name' => $texts['site_name']],
+        ]);
+
+        return $this->meta($locale, [
+            'type' => 'exhibition',
+            'title' => $t->seo_title ?: $t->title.$texts['seo_title_suffix'],
+            'description' => $t->seo_description ?: Str::limit(trim("{$place} · {$dates}. ".($this->excerpt($t->summary ?: $t->description, 120) ?? '')), 165),
+            'og_title' => $t->og_title,
+            'og_description' => $t->og_description,
+            'og_type' => 'article',
+            'image' => $this->ogImage($t->og_image_media_id) ?? $cover?->variants->firstWhere('variant', 'og')?->url(),
+            'path' => $path,
+            'alternates' => $alternates,
+            'json_ld' => [$event, $this->breadcrumbs($locale, [
+                [$this->content->page('exhibitions', $locale)['title'] ?? 'Exposições', $listPath],
+                [$t->title, $path],
+            ])],
         ]);
     }
 
