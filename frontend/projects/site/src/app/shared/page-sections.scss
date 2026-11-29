@@ -1,0 +1,150 @@
+.tm-sec {
+  display: block;
+  margin: 0 auto;
+  padding-block: calc(var(--section-gap) / 2);
+}
+
+.tm-sec__img {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--color-mist);
+  cursor: zoom-in;
+
+  img {
+    width: 100%;
+    height: auto;
+  }
+}
+
+// Imagem + texto: celular empilhado; desktop 7 + 4 colunas, lado configurável
+.tm-sec--split {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 7fr 1fr 4fr;
+
+    .tm-sec__text {
+      grid-column: 3;
+    }
+
+    &.tm-sec--right {
+      grid-template-columns: 4fr 1fr 7fr;
+
+      .tm-sec__img {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .tm-sec__text {
+        grid-column: 1;
+        grid-row: 1;
+      }
+    }
+  }
+}
+
+.tm-sec__text {
+  display: grid;
+  gap: var(--space-4);
+}
+
+// Fotos altas não empurram o texto para longe: a imagem cabe na tela
+.tm-sec--split .tm-sec__img img,
+.tm-sec__pair img {
+  max-height: 75vh;
+  object-fit: contain;
+}
+
+.tm-sec--quote blockquote {
+  max-width: 880px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--space-5);
+  text-align: center;
+
+  p {
+    font-family: var(--font-title);
+    font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+    line-height: 1.3;
+    letter-spacing: var(--tracking-title);
+  }
+}
+
+.tm-sec--wide {
+  margin: 0;
+
+  figcaption {
+    margin-top: var(--space-3);
+  }
+}
+
+.tm-sec--pair {
+  margin-inline: auto;
+
+  figcaption {
+    margin-top: var(--space-3);
+  }
+}
+
+.tm-sec__pair {
+  display: grid;
+  gap: var(--grid-gutter);
+
+  @media (min-width: 768px) {
+    grid-template-columns: 5fr 4fr;
+    align-items: start;
+
+    // Desktop: segunda foto deslocada (composição assimétrica)
+    .tm-sec__img:nth-child(2) {
+      margin-top: var(--space-9);
+    }
+  }
+}
+
+.tm-sec__rule {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+  font-size: var(--fs-h4);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-decor);
+  }
+}
+
+.tm-sec--text tm-text {
+  max-width: 68ch;
+}
+
+.tm-sec--timeline ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--border-decor);
+
+  li {
+    display: grid;
+    gap: var(--space-1);
+    padding: 0 0 var(--space-5) var(--space-5);
+
+    @media (min-width: 768px) {
+      grid-template-columns: 96px 1fr;
+      gap: var(--space-5);
+    }
+  }
+}
+
+.tm-sec__year {
+  font-family: var(--font-title);
+  font-size: var(--fs-h4);
+}

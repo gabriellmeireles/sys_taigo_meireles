@@ -78,8 +78,71 @@ export interface HomeSection {
   body: string | null;
   attribution: string | null;
   cta_label: string | null;
-  settings: Record<string, unknown>;
+  items?: { year: string; text: string }[] | null;
+  settings: { image_side?: 'left' | 'right'; tone?: 'light' | 'dark' } & Record<string, unknown>;
   image: PublicImage | null;
+  image_2?: PublicImage | null;
+}
+
+export type When = 'current' | 'upcoming' | 'past';
+
+export interface ExhibitionCard {
+  id: number;
+  slug: string;
+  path: string;
+  title: string;
+  summary: string | null;
+  venue_name: string;
+  city: string | null;
+  country_code: string | null;
+  start_date: string;
+  end_date: string | null;
+  when: When;
+  image: PublicImage | null;
+}
+
+export interface ExhibitionDetail extends ExhibitionCard {
+  description: string | null;
+  location_note: string | null;
+  venue_url: string | null;
+  images: PublicImage[];
+  video: { youtube_id: string; title: string | null } | null;
+  artworks: ArtworkCardData[];
+  alternates: Partial<Record<SiteLocale, string>>;
+}
+
+export type StudioTheme = 'space' | 'process' | 'backstage';
+
+export interface StudioItem {
+  id: number;
+  type: 'photo' | 'video';
+  theme: StudioTheme;
+  layout: 'normal' | 'wide' | 'tall';
+  title: string | null;
+  caption: string | null;
+  image: PublicImage | null;
+  video: { youtube_id: string; title: string | null } | null;
+}
+
+export type PressType = 'article' | 'interview' | 'video' | 'document' | 'link';
+
+export interface PressItem {
+  id: number;
+  type: PressType;
+  title: string;
+  summary: string | null;
+  outlet_name: string | null;
+  published_on: string | null;
+  external_url: string | null;
+  video: { youtube_id: string } | null;
+  document: { url: string; size_bytes: number; locale: SiteLocale | null } | null;
+  cover: PublicImage | null;
+}
+
+export interface PressData {
+  items: PressItem[];
+  press_kit: PressItem[];
+  types: PressType[];
 }
 
 export interface HomeData {
@@ -87,6 +150,8 @@ export interface HomeData {
   sections: HomeSection[];
   recent: ArtworkCardData[];
   available_count: number;
+  exhibitions: { featured: ExhibitionCard | null; past: ExhibitionCard[] };
+  studio: { image: PublicImage } | null;
 }
 
 export interface SiteTexts {
@@ -128,6 +193,8 @@ export interface PageData {
   title: string;
   intro: string | null;
   body: string | null;
+  updated_at: string | null;
+  sections: HomeSection[];
 }
 
 export interface RouteMeta {

@@ -1,6 +1,6 @@
 # Como continuar o desenvolvimento
 
-Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 29/11/2026, após a etapa 6.
+Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 29/11/2026, após a etapa 7.
 
 ## 1. Preparar o computador
 
@@ -15,6 +15,10 @@ Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro 
 4. Rodar:
    ```bash
    bash scripts/setup-dev.sh
+   ```
+   Para ver o site completo com textos de exemplo (Sobre, exposições, ateliê, imprensa), depois das obras de teste:
+   ```bash
+   docker compose run --rm api php artisan dev:sample-content
    ```
    Cria os `.env`, instala dependências (Composer e npm, dentro dos contêineres), gera a `APP_KEY`, cria os bancos (desenvolvimento e testes), roda migrações e seeders, sobe tudo, importa e traduz as obras de teste (se `dev-data/series` existir) e confere se cada serviço responde.
 
@@ -38,14 +42,14 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | 3b — Painel: estrutura, login, obras, séries/técnicas/categorias | Pronta | `36ebe88` |
 | 4 — Traduções automáticas (LibreTranslate), central de traduções, interruptor | Pronta | `2593f30` |
 | 5 — Site público: rotas por idioma, Início, Galeria, Disponíveis, página da obra, SEO (meta pelo Laravel, sitemap) | Pronta | `663f4ac` |
-| 6 — Contato: formulário com anti-spam, e-mails, caixa de entrada, configurações, retenção de 24 meses | Pronta | (este commit) |
-| **7 — Demais conteúdos** | **Próxima** | — |
+| 6 — Contato: formulário com anti-spam, e-mails, caixa de entrada, configurações, retenção de 24 meses | Pronta | `4bb9299` |
+| 7 — Sobre, Exposições, Ateliê, Imprensa, Privacidade/Termos (API `006b3db`, painel `edaa619`, site) | Pronta | (este commit) |
+| **8 — Métricas e dashboard** | **Próxima** | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
 ## 3. Próximas etapas (ordem combinada)
 
-7. **Demais conteúdos**: Sobre (seções), Exposições, Ateliê, Imprensa, Privacidade e Termos.
 8. **Métricas e dashboard**: coleta sem cookies (hash diário, sem IP), agregação diária, gráficos.
 9. **Acabamento e publicação**: sitemap, JSON-LD, acessibilidade, testes em celular/tablet, hospedagem (P-15) e deploy.
 
@@ -63,6 +67,7 @@ Detalhes em `docs/09-decisoes-e-pendencias.md`.
 - Sem banner de cookies; fontes locais; YouTube só após clique.
 - Site público (etapa 5): segmentos das páginas em `page_translations` (editáveis na etapa 7); obra em `/pt/obras`, `/en/artworks`, `/es/obras` (`config/platform.php`). A API pública aplica a regra de preço e nunca expõe o e-mail destinatário. A meta dinâmica fica em `routes/site.php` (`/_shell/{caminho}`, `sitemap.xml`, `robots.txt`), sem sessão nem cookies; em produção o servidor do site encaminha para `/_shell` tudo que não é arquivo (modelo em `docker/nginx/default.conf`, porta 4300). Indexação liga com `SITE_INDEXABLE=true`.
 - Contato (etapa 6): `POST /api/v1/public/contact-messages` com campo armadilha `website`, tempo mínimo (`elapsed_ms`, `CONTACT_MIN_SECONDS`) e limite por IP (5 a cada 10 min, 30 por dia); envio de robô recebe 201 e é descartado. Notificação (Reply-To = visitante) e confirmação no idioma saem pela fila; falha fica registrada e tem [Reenviar] no painel. `contact:prune` roda todo dia às 03:15 (retenção em `site_settings.message_retention_days`). Os e-mails de desenvolvimento chegam no Mailpit.
+- Conteúdos (etapa 7): textos do painel são texto puro — linha em branco separa parágrafos, `## ` título, `### ` subtítulo, `- ` lista (formatados no site por `shared/text-blocks.ts`, sem HTML). Tradução automática também para páginas, seções, exposições, ateliê e imprensa (`TranslatableTypes`); o segmento de URL das páginas nunca muda. PDFs da imprensa só são públicos enquanto um item os usa (`/api/v1/public/documents/{uuid}`).
 - **Só o painel usa sessão**: `SANCTUM_STATEFUL_DOMAINS=localhost:4201`. Se o site estiver na lista, o formulário recebe 419 (CSRF). Em outro computador com `backend/.env` antigo, tire `localhost:4200` dessa linha.
 - Ainda abertos: hospedagem de produção (P-15) e fornecedores de e-mail, Instagram, geolocalização e anti-spam (P-28).
 

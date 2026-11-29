@@ -1,0 +1,70 @@
+@for (s of sections(); track s.id; let i = $index) {
+  @switch (s.type) {
+    @case ('image_text') {
+      <section class="ui-container tm-sec tm-sec--split" [class.tm-sec--right]="s.settings.image_side === 'right'">
+        @if (s.image?.src) {
+          <button type="button" class="tm-sec__img" [attr.aria-label]="i18n.t('lightbox.photo', { n: i + 1 })" (click)="open(s.image)">
+            <img [src]="s.image!.src" [attr.srcset]="s.image!.srcset" sizes="(min-width: 1024px) 55vw, 100vw"
+                 [alt]="s.image!.alt ?? ''" [attr.width]="s.image!.width" [attr.height]="s.image!.height" loading="lazy" />
+          </button>
+        }
+        <div class="tm-sec__text">
+          @if (s.heading) { <h2 class="ui-eyebrow">{{ s.heading }}</h2> }
+          <tm-text class="ui-body-lg" [text]="s.body" />
+        </div>
+      </section>
+    }
+    @case ('quote') {
+      <section class="ui-container tm-sec tm-sec--quote">
+        <blockquote>
+          <p>{{ s.body }}</p>
+          @if (s.attribution) { <footer class="ui-muted">— {{ s.attribution }}</footer> }
+        </blockquote>
+      </section>
+    }
+    @case ('wide_image') {
+      <figure class="tm-sec tm-sec--wide">
+        @if (s.image?.src) {
+          <button type="button" class="tm-sec__img" [attr.aria-label]="i18n.t('lightbox.photo', { n: i + 1 })" (click)="open(s.image)">
+            <img [src]="s.image!.src" [attr.srcset]="s.image!.srcset" sizes="100vw" [alt]="s.image!.alt ?? ''"
+                 [attr.width]="s.image!.width" [attr.height]="s.image!.height" loading="lazy" />
+          </button>
+        }
+        @if (s.body) { <figcaption class="ui-container ui-caption">{{ s.body }}</figcaption> }
+      </figure>
+    }
+    @case ('image_pair') {
+      <figure class="ui-container tm-sec tm-sec--pair">
+        <div class="tm-sec__pair">
+          @for (img of [s.image, s.image_2]; track $index) {
+            @if (img?.src) {
+              <button type="button" class="tm-sec__img" [attr.aria-label]="i18n.t('lightbox.photo', { n: i + 1 })" (click)="open(img)">
+                <img [src]="img!.src" [attr.srcset]="img!.srcset" sizes="(min-width: 768px) 45vw, 100vw" [alt]="img!.alt ?? ''"
+                     [attr.width]="img!.width" [attr.height]="img!.height" loading="lazy" />
+              </button>
+            }
+          }
+        </div>
+        @if (s.body) { <figcaption class="ui-caption">{{ s.body }}</figcaption> }
+      </figure>
+    }
+    @case ('timeline') {
+      <section class="ui-container tm-sec tm-sec--timeline">
+        @if (s.heading) { <h2 class="tm-sec__rule"><span>{{ s.heading }}</span></h2> }
+        <ol>
+          @for (item of s.items ?? []; track $index) {
+            <li><span class="tm-sec__year">{{ item.year }}</span><p>{{ item.text }}</p></li>
+          }
+        </ol>
+      </section>
+    }
+    @default {
+      <section class="ui-container tm-sec tm-sec--text">
+        @if (s.heading) { <h2 class="tm-sec__rule"><span>{{ s.heading }}</span></h2> }
+        <tm-text class="ui-body-lg" [text]="s.body" />
+      </section>
+    }
+  }
+}
+
+<tm-artwork-viewer [images]="images()" />

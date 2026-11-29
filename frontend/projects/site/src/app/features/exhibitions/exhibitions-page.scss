@@ -1,0 +1,166 @@
+.tm-exh {
+  padding-block: var(--space-7) var(--section-gap);
+}
+
+.tm-exh__head {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 68ch;
+  margin-bottom: var(--space-7);
+}
+
+.tm-exh__block {
+  margin-top: var(--space-8);
+
+  > .ui-eyebrow,
+  .tm-exh__past-head {
+    margin-bottom: var(--space-5);
+  }
+}
+
+.tm-exh__feature {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+
+  & + & {
+    margin-top: var(--space-8);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 7fr 5fr;
+    gap: var(--space-8);
+  }
+}
+
+.tm-exh__media img,
+.tm-exh__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tm-exh__media {
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--color-mist);
+  overflow: hidden;
+}
+
+.tm-exh__info {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+
+  h3 a {
+    text-decoration: none;
+  }
+}
+
+.tm-exh__grid {
+  display: grid;
+  gap: var(--space-7) var(--grid-gutter);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tm-exh__card {
+  display: grid;
+  gap: var(--space-2);
+  text-decoration: none;
+  color: inherit;
+
+  &:hover .tm-exh__title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.tm-exh__thumb {
+  display: block;
+  aspect-ratio: 4 / 3;
+  margin-bottom: var(--space-2);
+  background: var(--color-mist);
+  overflow: hidden;
+}
+
+.tm-exh__date {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.tm-exh__title {
+  font-family: var(--font-title);
+  font-size: var(--fs-h4);
+  letter-spacing: 0.08em;
+}
+
+.tm-exh__past-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.tm-exh__year select {
+  width: auto;
+  min-width: 160px;
+}
+
+// Lista tipográfica de anteriores: ano · título · local
+.tm-exh__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-decor);
+
+  a {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border-decor);
+    text-decoration: none;
+    color: inherit;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 80px 2fr 2fr auto;
+      align-items: center;
+      gap: var(--space-5);
+    }
+
+    &:hover .tm-exh__list-title {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    tm-icon {
+      display: none;
+
+      @media (min-width: 768px) {
+        display: inline-flex;
+      }
+    }
+  }
+}
+
+.tm-exh__list-year {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+}
+
+.tm-exh__list-title {
+  font-family: var(--font-title);
+  font-size: var(--fs-h4);
+  letter-spacing: 0.06em;
+}

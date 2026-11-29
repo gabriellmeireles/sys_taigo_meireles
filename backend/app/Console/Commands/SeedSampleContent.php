@@ -59,6 +59,7 @@ class SeedSampleContent extends Command
             $this->exhibitions($writer, $img, $artworks);
             $this->studio($writer, $img);
             $this->press($writer, $img);
+            $this->legal($writer);
         });
 
         $this->info('Conteúdo de exemplo criado. As traduções EN/ES seguem pela fila.');
@@ -100,6 +101,16 @@ class SeedSampleContent extends Command
             ['wide_image', null, $img(3), null, ['body' => 'O ateliê em São Paulo.']],
         ];
         $this->sections($writer, $page, $sections);
+    }
+
+    /** Texto de exemplo (o texto real vem do advogado — P-25). */
+    private function legal(TranslationWriter $writer): void
+    {
+        $writer->save(Page::where('page_key', 'privacy')->firstOrFail(), [Locale::SOURCE => [
+            'title' => 'Política de Privacidade',
+            'intro' => 'Texto de exemplo para o desenvolvimento. O texto definitivo será fornecido pelo jurídico.',
+            'body' => "## Quem somos\nEste site apresenta as obras de Taigo Meireles.\n\n## Formulário de contato\nGuardamos nome, e-mail, telefone (opcional) e a mensagem para responder ao seu contato.\n- As mensagens são excluídas após 24 meses.\n- Você pode pedir a exclusão a qualquer momento.\n\n## Métricas\nContamos visitas sem cookies e sem guardar o endereço IP.\n\n## Vídeos e Instagram\nVídeos do YouTube só são carregados depois do seu clique.",
+        ]]);
     }
 
     private function home(TranslationWriter $writer, array $artworks): void

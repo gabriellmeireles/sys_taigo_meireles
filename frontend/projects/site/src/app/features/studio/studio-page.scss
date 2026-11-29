@@ -1,0 +1,104 @@
+.tm-studio {
+  padding-block: var(--space-7) var(--section-gap);
+}
+
+.tm-studio__head {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 60ch;
+
+  p {
+    font-family: var(--font-title);
+    font-size: var(--fs-h4);
+    letter-spacing: 0.04em;
+  }
+}
+
+// Abas de filtro em texto: Todos · O espaço · Processo · Bastidores
+.tm-studio__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  margin: var(--space-6) 0 var(--space-7);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    font-size: var(--fs-button);
+    letter-spacing: var(--tracking-button);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--text-muted);
+    border-bottom: 1px solid transparent;
+
+    &:hover,
+    &[aria-current='page'] {
+      color: var(--text);
+      border-bottom-color: currentColor;
+    }
+  }
+}
+
+// Mosaico: celular 1 coluna; tablet 2; desktop 3 (larga ocupa 2, alta ocupa 2 linhas)
+.tm-studio__grid {
+  display: grid;
+  gap: var(--space-6) var(--grid-gutter);
+  grid-auto-flow: dense;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.tm-studio__item {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+
+  @media (min-width: 768px) {
+    &--wide {
+      grid-column: span 2;
+    }
+
+    &--tall {
+      grid-row: span 2;
+    }
+  }
+}
+
+.tm-studio__photo {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--color-mist);
+  cursor: zoom-in;
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  .tm-studio__item--tall & img {
+    aspect-ratio: 3 / 4;
+  }
+
+  .tm-studio__item--wide & img {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.tm-studio__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-8);
+}

@@ -1,0 +1,92 @@
+<section class="ui-container tm-exh">
+  <header class="tm-exh__head">
+    <h1>{{ page()?.title ?? config.pageTitle('exhibitions', i18n.locale()) }}</h1>
+    @if (page()?.intro) { <p class="ui-body-lg ui-muted">{{ page()!.intro }}</p> }
+  </header>
+
+  @if (error()) {
+    <ui-state kind="error" [title]="i18n.t('error.title')" [message]="i18n.t('error.text')">
+      <button uiButton="primary" type="button" (click)="load()">{{ i18n.t('common.retry') }}</button>
+      <tm-direct-channels />
+    </ui-state>
+  } @else if (!data()) {
+    <div aria-busy="true"><ui-skeleton shape="block" height="360px" /></div>
+  } @else if (empty()) {
+    <ui-state [title]="i18n.t('exh.empty')" />
+  } @else {
+    @if (data()!.current.length) {
+      <section class="tm-exh__block" aria-labelledby="exh-current">
+        <h2 id="exh-current" class="ui-eyebrow">{{ i18n.t('exh.current') }}</h2>
+        @for (e of data()!.current; track e.id) {
+          <article class="tm-exh__feature">
+            <a class="tm-exh__media" [routerLink]="e.path" tabindex="-1" aria-hidden="true">
+              @if (e.image?.src) {
+                <img [src]="e.image!.src" [attr.srcset]="e.image!.srcset" sizes="(min-width: 1024px) 55vw, 100vw" [alt]="e.image!.alt ?? ''"
+                     [attr.width]="e.image!.width" [attr.height]="e.image!.height" />
+              }
+            </a>
+            <div class="tm-exh__info">
+              <h3><a [routerLink]="e.path">{{ e.title }}</a></h3>
+              <p>{{ place(e) }}</p>
+              <p class="ui-muted">{{ range(e) }}</p>
+              @if (e.summary) { <p class="ui-body-lg">{{ e.summary }}</p> }
+              <a uiButton="secondary" [routerLink]="e.path">{{ i18n.t('exh.view') }}</a>
+            </div>
+          </article>
+        }
+      </section>
+    }
+
+    @if (data()!.upcoming.length) {
+      <section class="tm-exh__block" aria-labelledby="exh-upcoming">
+        <h2 id="exh-upcoming" class="ui-eyebrow">{{ i18n.t('exh.upcoming') }}</h2>
+        <ul class="tm-exh__grid">
+          @for (e of data()!.upcoming; track e.id) {
+            <li>
+              <a class="tm-exh__card" [routerLink]="e.path">
+                <span class="tm-exh__thumb">
+                  @if (e.image?.src) {
+                    <img [src]="e.image!.src" [attr.srcset]="e.image!.srcset" sizes="(min-width: 1024px) 30vw, (min-width: 768px) 45vw, 100vw"
+                         [alt]="e.image!.alt ?? ''" loading="lazy" />
+                  }
+                </span>
+                <span class="tm-exh__date">{{ from(e) }}</span>
+                <span class="tm-exh__title">{{ e.title }}</span>
+                <span class="ui-muted ui-body-sm">{{ place(e) }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (data()!.past.length) {
+      <section class="tm-exh__block" aria-labelledby="exh-past">
+        <div class="tm-exh__past-head">
+          <h2 id="exh-past" class="ui-eyebrow">{{ i18n.t('exh.past') }}</h2>
+          @if (years().length > 1) {
+            <label class="tm-exh__year">
+              <span class="ui-visually-hidden">{{ i18n.t('gallery.year') }}</span>
+              <select class="ui-input" [value]="year()" (change)="year.set($any($event.target).value)">
+                <option value="">{{ i18n.t('exh.allYears') }}</option>
+                @for (y of years(); track y) { <option [value]="y">{{ y }}</option> }
+              </select>
+            </label>
+          }
+        </div>
+        <ul class="tm-exh__list">
+          @for (e of past(); track e.id) {
+            <li>
+              <a [routerLink]="e.path">
+                <span class="tm-exh__list-year">{{ yearOf(e.start_date) }}</span>
+                <span class="tm-exh__list-title">{{ e.title }}</span>
+                <span class="ui-muted">{{ place(e) }}</span>
+                <tm-icon name="arrow-right" />
+              </a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

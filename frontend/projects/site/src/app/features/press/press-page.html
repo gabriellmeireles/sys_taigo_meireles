@@ -1,0 +1,77 @@
+<section class="ui-container tm-press">
+  <header class="tm-press__head">
+    <h1>{{ page()?.title ?? config.pageTitle('press', i18n.locale()) }}</h1>
+    @if (page()?.intro) { <p class="ui-body-lg ui-muted">{{ page()!.intro }}</p> }
+  </header>
+
+  @if (error()) {
+    <ui-state kind="error" [title]="i18n.t('error.title')" [message]="i18n.t('error.text')">
+      <button uiButton="primary" type="button" (click)="load()">{{ i18n.t('common.retry') }}</button>
+      <tm-direct-channels />
+    </ui-state>
+  } @else if (!data()) {
+    <div aria-busy="true"><ui-skeleton shape="text" [lines]="8" /></div>
+  } @else {
+    @if (types().length > 1) {
+      <nav class="tm-press__tabs" [attr.aria-label]="i18n.t('gallery.filters')">
+        <a [routerLink]="[]" [queryParams]="{ tipo: null }" [attr.aria-current]="type() === null ? 'page' : null">{{ i18n.t('press.all') }}</a>
+        @for (t of types(); track t) {
+          <a [routerLink]="[]" [queryParams]="{ tipo: t }" [attr.aria-current]="type() === t ? 'page' : null">{{ label(t) }}</a>
+        }
+      </nav>
+    }
+
+    @if (items().length === 0) {
+      <ui-state [title]="i18n.t('press.empty')" />
+    } @else {
+      <ol class="tm-press__list">
+        @for (item of items(); track item.id; let i = $index) {
+          <li class="tm-press__item">
+            <span class="tm-press__year">{{ (i === 0 || year(items()[i - 1]) !== year(item)) ? year(item) : '' }}</span>
+            <div class="tm-press__cover">
+              @if (item.cover?.src) {
+                <img [src]="item.cover!.src" [attr.srcset]="item.cover!.srcset" sizes="(min-width: 768px) 200px, 100vw" [alt]="''" loading="lazy" />
+              }
+            </div>
+            <div class="tm-press__body">
+              @if (item.outlet_name) { <p class="ui-eyebrow">{{ item.outlet_name }}</p> }
+              <h2 class="tm-press__title">{{ item.title }}</h2>
+              @if (item.summary) { <p>{{ item.summary }}</p> }
+              @if (item.video) {
+                <tm-youtube-facade class="tm-press__video" [videoId]="item.video.youtube_id" [title]="item.title" />
+              }
+              <p class="tm-press__actions">
+                @if (item.external_url) {
+                  <a [href]="item.external_url" target="_blank" rel="noopener">{{ i18n.t('press.read') }} <tm-icon name="external" /><span class="ui-visually-hidden"> {{ i18n.t('common.newTab') }}</span></a>
+                }
+                @if (item.document) {
+                  <a [href]="item.document.url" target="_blank" rel="noopener">{{ download(item) }} ↓</a>
+                }
+              </p>
+            </div>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (data()!.press_kit.length) {
+      <section class="tm-press__kit" aria-labelledby="press-kit">
+        <h2 id="press-kit">{{ i18n.t('press.kit') }}</h2>
+        <ul>
+          @for (k of data()!.press_kit; track k.id) {
+            <li>
+              @if (k.document) {
+                <a [href]="k.document.url" target="_blank" rel="noopener">{{ k.title }} — {{ download(k) }} ↓</a>
+              } @else if (k.external_url) {
+                <a [href]="k.external_url" target="_blank" rel="noopener">{{ k.title }} <tm-icon name="external" /></a>
+              } @else {
+                <span>{{ k.title }}</span>
+              }
+              @if (k.summary) { <p class="ui-caption">{{ k.summary }}</p> }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</section>

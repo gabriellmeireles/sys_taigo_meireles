@@ -36,6 +36,15 @@ export function artworkMatcher(segments: UrlSegment[]): UrlMatchResult | null {
   return segments[1].path === segment ? { consumed: segments, posParams: { slug: segments[2] } } : null;
 }
 
+/** /pt/exposicoes/{slug} — dentro do segmento traduzido da página Exposições. */
+export function exhibitionMatcher(segments: UrlSegment[]): UrlMatchResult | null {
+  const locale = localeOf(segments);
+  if (!locale || segments.length !== 3) return null;
+  return activeConfig.pages.exhibitions?.[locale]?.slug === segments[1].path
+    ? { consumed: segments, posParams: { slug: segments[2] } }
+    : null;
+}
+
 /** Qualquer outro endereço com prefixo de idioma válido → 404 naquele idioma. */
 export function localizedNotFoundMatcher(segments: UrlSegment[]): UrlMatchResult | null {
   return segments.length > 0 && localeOf(segments) ? { consumed: segments } : null;

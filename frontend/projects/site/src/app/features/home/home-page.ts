@@ -8,12 +8,13 @@ import { LayoutState } from '../../core/layout-state';
 import { SiteConfig } from '../../core/site-config';
 import { ArtworkTile } from '../../shared/artwork-tile';
 import { DirectChannels } from '../../shared/direct-channels';
+import { formatRange } from '../../shared/dates';
 import { Icon } from '../../shared/icon';
 
 /**
  * Início (docs/02 §3.1): obra em destaque, manifesto e apresentação (se cadastrados),
  * obras recentes, chamada para disponíveis e contato. Seções vazias ficam ocultas.
- * Exposições, ateliê e Instagram entram nas próximas etapas.
+ * Instagram depende da integração (P-22).
  */
 @Component({
   selector: 'tm-home-page',
@@ -49,6 +50,14 @@ export class HomePage {
       next: (d) => this.data.set(d),
       error: () => this.error.set(true),
     });
+  }
+
+  protected place(e: { venue_name: string; city: string | null }): string {
+    return [e.venue_name, e.city].filter(Boolean).join(', ');
+  }
+
+  protected range(start: string, end: string | null): string {
+    return formatRange(start, end, this.i18n.locale());
   }
 
   private section(type: string): HomeSection | null {

@@ -81,6 +81,55 @@
     </section>
   }
 
+  @if (data()!.exhibitions.featured || data()!.exhibitions.past.length) {
+    <section class="ui-container ui-section tm-hexh" aria-labelledby="tm-hexh-title">
+      <div class="ui-section-heading">
+        <h2 id="tm-hexh-title">{{ i18n.t('home.exhibitions') }}</h2>
+        <a class="tm-link" [routerLink]="path('exhibitions')">{{ i18n.t('home.allExhibitions') }} <tm-icon name="arrow-right" /></a>
+      </div>
+      @if (data()!.exhibitions.featured; as e) {
+        <article class="tm-hexh__feature">
+          <a class="tm-hexh__media" [routerLink]="e.path" tabindex="-1" aria-hidden="true">
+            @if (e.image?.src) {
+              <img [src]="e.image!.src" [attr.srcset]="e.image!.srcset" sizes="(min-width: 1024px) 55vw, 100vw" [alt]="''" loading="lazy" />
+            }
+          </a>
+          <div class="ui-stack">
+            <p class="ui-eyebrow">{{ i18n.t(e.when === 'current' ? 'exh.current' : 'exh.upcoming') }}</p>
+            <h3><a [routerLink]="e.path">{{ e.title }}</a></h3>
+            <p>{{ place(e) }}</p>
+            <p class="ui-muted">{{ range(e.start_date, e.end_date) }}</p>
+            <a uiButton="link" [routerLink]="e.path">{{ i18n.t('exh.details') }} →</a>
+          </div>
+        </article>
+      }
+      @if (data()!.exhibitions.past.length) {
+        <ul class="tm-hexh__past">
+          @for (e of data()!.exhibitions.past; track e.id) {
+            <li>
+              <a [routerLink]="e.path">
+                <span class="ui-muted">{{ e.start_date.slice(0, 4) }}</span>
+                <span class="tm-hexh__title">{{ e.title }}</span>
+                <span class="ui-muted">{{ place(e) }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  @if (data()!.studio; as st) {
+    <section class="tm-hstudio">
+      <img [src]="st.image.src" [attr.srcset]="st.image.srcset" sizes="100vw" [alt]="st.image.alt ?? ''" loading="lazy" />
+      <div class="tm-hstudio__box">
+        <p class="ui-eyebrow">{{ i18n.t('home.studio') }}</p>
+        <h2>{{ i18n.t('home.studioTitle') }}</h2>
+        <a uiButton="secondary" [routerLink]="path('studio')">{{ i18n.t('home.studioCta') }} →</a>
+      </div>
+    </section>
+  }
+
   <section class="ui-on-dark tm-cta">
     <div class="ui-container tm-cta__inner">
       <div class="ui-stack">

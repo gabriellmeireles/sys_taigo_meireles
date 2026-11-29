@@ -13,6 +13,7 @@ import { SiteConfig } from '../../core/site-config';
 import { ArtworkTile, priceLabel } from '../../shared/artwork-tile';
 import { DirectChannels } from '../../shared/direct-channels';
 import { Icon } from '../../shared/icon';
+import { TextBlocks } from '../../shared/text-blocks';
 import { YoutubeFacade } from '../../shared/youtube-facade';
 import { ArtworkViewer } from './artwork-viewer';
 
@@ -31,7 +32,7 @@ export function formatDimensions(d: ArtworkDetail['dimensions'], locale: SiteLoc
 @Component({
   selector: 'tm-artwork-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, UiStatusBadge, ArtworkTile, DirectChannels, Icon, YoutubeFacade, ArtworkViewer],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, UiStatusBadge, ArtworkTile, DirectChannels, Icon, YoutubeFacade, ArtworkViewer, TextBlocks],
   host: { '(window:scroll)': 'onScroll()' },
   templateUrl: './artwork-page.html',
   styleUrl: './artwork-page.scss',

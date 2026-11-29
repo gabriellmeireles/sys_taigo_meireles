@@ -1,0 +1,54 @@
+<section class="ui-container tm-studio">
+  <header class="tm-studio__head">
+    <h1>{{ page()?.title ?? config.pageTitle('studio', i18n.locale()) }}</h1>
+    @if (page()?.intro) { <p class="ui-body-lg">{{ page()!.intro }}</p> }
+  </header>
+
+  <nav class="tm-studio__tabs" [attr.aria-label]="i18n.t('gallery.filters')">
+    <a [routerLink]="[]" [queryParams]="{ tema: null }" [attr.aria-current]="theme() === null ? 'page' : null">{{ i18n.t('studio.all') }}</a>
+    @for (t of themes; track t) {
+      <a [routerLink]="[]" [queryParams]="{ tema: t }" [attr.aria-current]="theme() === t ? 'page' : null">{{ label(t) }}</a>
+    }
+  </nav>
+
+  @if (error()) {
+    <ui-state kind="error" [title]="i18n.t('error.title')" [message]="i18n.t('error.text')">
+      <button uiButton="primary" type="button" (click)="load()">{{ i18n.t('common.retry') }}</button>
+      <tm-direct-channels />
+    </ui-state>
+  } @else if (items() === null) {
+    <div aria-busy="true"><ui-skeleton shape="block" height="420px" /></div>
+  } @else if (items()!.length === 0) {
+    <ui-state [title]="i18n.t('studio.empty')" />
+  } @else {
+    <ul class="tm-studio__grid">
+      @for (item of items(); track item.id) {
+        <li class="tm-studio__item" [class.tm-studio__item--wide]="item.layout === 'wide' || item.type === 'video'"
+            [class.tm-studio__item--tall]="item.layout === 'tall' && item.type === 'photo'">
+          @if (item.type === 'video' && item.video) {
+            <tm-youtube-facade [videoId]="item.video.youtube_id" [title]="item.title || item.caption || item.video.title || ''" />
+          } @else if (item.image) {
+            <button type="button" class="tm-studio__photo" (click)="open(item.image)"
+                    [attr.aria-label]="i18n.t('studio.openPhoto', { caption: item.caption || item.title || label(item.theme) })">
+              <img [src]="item.image.src" [attr.srcset]="item.image.srcset"
+                   [attr.sizes]="item.layout === 'wide' ? '(min-width: 1024px) 66vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw'"
+                   [alt]="item.image.alt ?? item.caption ?? ''" loading="lazy" />
+            </button>
+          }
+          @if (item.title || item.caption) {
+            <p class="ui-caption">@if (item.title) { <strong>{{ item.title }}</strong> · }{{ item.caption }}</p>
+          }
+        </li>
+      }
+    </ul>
+    @if (meta(); as m) {
+      @if (m.current_page < m.last_page) {
+        <div class="tm-studio__more">
+          <button uiButton="secondary" type="button" [loading]="loadingMore()" (click)="more()">{{ i18n.t('studio.loadMore') }}</button>
+        </div>
+      }
+    }
+  }
+</section>
+
+<tm-artwork-viewer [images]="photos()" [title]="page()?.title ?? ''" />

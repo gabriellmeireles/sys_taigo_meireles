@@ -1,0 +1,92 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="ui-container ui-section" aria-busy="true">
+      <h1 class="ui-visually-hidden">{{ i18n.t('common.loading') }}</h1>
+      <ui-skeleton shape="text" [lines]="3" />
+      <ui-skeleton shape="block" height="420px" />
+    </div>
+  }
+  @case ('not-found') {
+    <section class="ui-container ui-section">
+      <h1 class="ui-visually-hidden">{{ i18n.t('exh.notFound') }}</h1>
+      <ui-state [title]="i18n.t('exh.notFound')" [message]="i18n.t('notFound.text')">
+        <a uiButton="primary" [routerLink]="listPath()">{{ config.pageTitle('exhibitions', i18n.locale()) }}</a>
+      </ui-state>
+    </section>
+  }
+  @case ('error') {
+    <section class="ui-container ui-section">
+      <h1 class="ui-visually-hidden">{{ i18n.t('error.title') }}</h1>
+      <ui-state kind="error" [title]="i18n.t('error.title')" [message]="i18n.t('error.text')">
+        <button uiButton="primary" type="button" (click)="load()">{{ i18n.t('common.retry') }}</button>
+        <tm-direct-channels />
+      </ui-state>
+    </section>
+  }
+  @case ('ready') {
+    @if (data(); as e) {
+      <article class="tm-exhd">
+        <header class="ui-container tm-exhd__head">
+          <nav class="tm-exhd__crumbs" [attr.aria-label]="i18n.t('artwork.breadcrumb')">
+            <a [routerLink]="listPath()">{{ config.pageTitle('exhibitions', i18n.locale()) }}</a>
+          </nav>
+          <p class="ui-eyebrow">{{ i18n.t(e.when === 'current' ? 'exh.current' : e.when === 'upcoming' ? 'exh.upcoming' : 'exh.past') }}</p>
+          <h1>{{ e.title }}</h1>
+          <p class="ui-body-lg">{{ place() }}@if (e.location_note) { · {{ e.location_note }} }</p>
+          <p class="ui-muted">{{ dates() }}</p>
+          @if (e.venue_url) {
+            <a class="tm-exhd__link" [href]="e.venue_url" target="_blank" rel="noopener">
+              {{ i18n.t('exh.venueSite') }} <tm-icon name="external" /><span class="ui-visually-hidden"> {{ i18n.t('common.newTab') }}</span>
+            </a>
+          }
+        </header>
+
+        @if (e.images.length) {
+          <div class="ui-container">
+            <button type="button" class="tm-exhd__hero" [attr.aria-label]="i18n.t('lightbox.photo', { n: 1 })" (click)="open(0)">
+              <img [src]="e.images[0].src" [attr.srcset]="e.images[0].srcset" sizes="100vw" [alt]="e.images[0].alt ?? e.title"
+                   [attr.width]="e.images[0].width" [attr.height]="e.images[0].height" fetchpriority="high" />
+            </button>
+          </div>
+        }
+
+        @if (e.description) {
+          <section class="ui-container ui-section"><tm-text class="ui-prose ui-body-lg" [text]="e.description" /></section>
+        }
+
+        @if (e.images.length > 1) {
+          <section class="ui-container tm-exhd__block" aria-labelledby="exhd-images">
+            <h2 id="exhd-images" class="ui-eyebrow">{{ i18n.t('exh.images') }}</h2>
+            <ul class="tm-exhd__images">
+              @for (img of e.images.slice(1); track img.id; let i = $index) {
+                <li>
+                  <button type="button" [attr.aria-label]="i18n.t('lightbox.photo', { n: i + 2 })" (click)="open(i + 1)">
+                    <img [src]="img.src" [attr.srcset]="img.srcset" sizes="(min-width: 768px) 45vw, 100vw" [alt]="img.alt ?? ''" loading="lazy" />
+                  </button>
+                  @if (img.caption) { <p class="ui-caption">{{ img.caption }}</p> }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        @if (e.video; as v) {
+          <section class="ui-container tm-exhd__block tm-exhd__video">
+            <tm-youtube-facade [videoId]="v.youtube_id" [title]="v.title || e.title" />
+          </section>
+        }
+
+        @if (e.artworks.length) {
+          <section class="ui-container tm-exhd__block" aria-labelledby="exhd-works">
+            <h2 id="exhd-works">{{ i18n.t('exh.works') }}</h2>
+            <ul class="ui-artwork-grid tm-exhd__works">
+              @for (a of e.artworks; track a.id) { <li><tm-artwork-tile [artwork]="a" /></li> }
+            </ul>
+          </section>
+        }
+
+        <tm-artwork-viewer [images]="e.images" [title]="e.title" />
+      </article>
+    }
+  }
+}

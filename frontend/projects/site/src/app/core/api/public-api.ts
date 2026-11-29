@@ -4,7 +4,8 @@ import { Observable, map } from 'rxjs';
 import type { SiteLocale } from '@tm/ui';
 import { environment } from '../../../environments/environment';
 import type {
-  ArtworkCardData, ArtworkDetail, FilterOptions, HomeData, PageData, PageKey, Paginated, RouteMeta, SiteConfigData,
+  ArtworkCardData, ArtworkDetail, ExhibitionCard, ExhibitionDetail, FilterOptions, HomeData, PageData, PageKey, Paginated,
+  PressData, RouteMeta, SiteConfigData, StudioItem, StudioTheme, When,
 } from './models';
 
 export interface ArtworkQuery {
@@ -69,6 +70,24 @@ export class PublicApi {
 
   related(slug: string, locale: SiteLocale): Observable<ArtworkCardData[]> {
     return this.get<ArtworkCardData[]>(`artworks/${encodeURIComponent(slug)}/related`, locale);
+  }
+
+  exhibitions(locale: SiteLocale): Observable<Record<When, ExhibitionCard[]>> {
+    return this.get<Record<When, ExhibitionCard[]>>('exhibitions', locale);
+  }
+
+  exhibition(slug: string, locale: SiteLocale): Observable<ExhibitionDetail> {
+    return this.get<ExhibitionDetail>(`exhibitions/${encodeURIComponent(slug)}`, locale);
+  }
+
+  studio(locale: SiteLocale, theme: StudioTheme | null, page: number): Observable<Paginated<StudioItem>> {
+    const params: Record<string, string> = { locale, page: String(page) };
+    if (theme) params['theme'] = theme;
+    return this.http.get<Paginated<StudioItem>>(`${this.base}/studio-items`, { params });
+  }
+
+  press(locale: SiteLocale): Observable<PressData> {
+    return this.get<PressData>('press-items', locale);
   }
 
   /** Formulário de contato (anti-spam: campo armadilha "website" e tempo de preenchimento). */

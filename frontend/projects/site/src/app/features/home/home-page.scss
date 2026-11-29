@@ -91,21 +91,6 @@
   }
 }
 
-.tm-link {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target);
-  font-size: var(--fs-button);
-  letter-spacing: var(--tracking-button);
-  text-transform: uppercase;
-  text-decoration: none;
-
-  &:hover {
-    text-decoration: underline;
-  }
-}
-
 .tm-recent .ui-section-heading {
   margin-bottom: var(--space-6);
 }
@@ -178,5 +163,95 @@
       flex-direction: column;
       align-items: stretch;
     }
+  }
+}
+
+// Exposições no Início: destaque (atual ou próxima) + até 3 anteriores
+.tm-hexh .ui-section-heading {
+  margin-bottom: var(--space-6);
+}
+
+.tm-hexh__feature {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 7fr 5fr;
+    gap: var(--space-8);
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  .ui-stack {
+    align-items: flex-start;
+  }
+}
+
+.tm-hexh__media {
+  display: block;
+  aspect-ratio: 3 / 2;
+  background: var(--color-mist);
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.tm-hexh__past {
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border-decor);
+
+  a {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--border-decor);
+    text-decoration: none;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 80px 1fr 1fr;
+      gap: var(--space-5);
+    }
+  }
+}
+
+.tm-hexh__title {
+  font-family: var(--font-title);
+  letter-spacing: 0.06em;
+}
+
+// Ateliê: imagem larga com texto sobreposto no canto
+.tm-hstudio {
+  position: relative;
+  margin-block: var(--section-gap);
+
+  img {
+    width: 100%;
+    max-height: 80vh;
+    object-fit: cover;
+  }
+}
+
+.tm-hstudio__box {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding: var(--space-6) var(--page-margin);
+  background: var(--color-paper);
+
+  @media (min-width: 768px) {
+    position: absolute;
+    left: var(--page-margin);
+    bottom: var(--space-7);
+    max-width: 420px;
+    padding: var(--space-6);
   }
 }
