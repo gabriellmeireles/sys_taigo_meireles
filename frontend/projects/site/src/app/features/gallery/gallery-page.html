@@ -1,0 +1,111 @@
+<section class="ui-container tm-gallery">
+  <header class="tm-gallery__head">
+    <h1>{{ title() }}</h1>
+    @if (results(); as r) {
+      <p class="ui-muted tm-gallery__count" aria-live="polite">{{ i18n.count('gallery.count', r.total) }}</p>
+    }
+  </header>
+
+  @if (available() && page()?.intro) {
+    <p class="ui-body-lg ui-prose tm-gallery__intro">{{ page()!.intro }}</p>
+  }
+
+  <div class="tm-gallery__tools" role="search">
+    <label class="tm-search">
+      <span class="ui-visually-hidden">{{ i18n.t('gallery.search') }}</span>
+      <input type="search" class="tm-search__input" [placeholder]="i18n.t('gallery.searchPlaceholder')"
+             [value]="searchText()" (input)="onSearch($any($event.target).value)" autocomplete="off" enterkeyhint="search" />
+      <tm-icon name="search" />
+    </label>
+
+    @if (groups().length) {
+      <div class="tm-filters" [attr.aria-label]="i18n.t('gallery.filters')" role="group">
+        @for (g of groups(); track g.key) {
+          <tm-filter-dropdown [label]="g.label" [options]="g.options" [selected]="g.selected"
+                              (changed)="setGroup(g.key, $event)" />
+        }
+        @if (filterCount() || state().q) {
+          <button type="button" uiButton="link" (click)="clearFilters()">{{ i18n.t('gallery.clear') }}</button>
+        }
+      </div>
+      <button type="button" uiButton="secondary" class="tm-filters__open" aria-haspopup="dialog" (click)="openSheet()">
+        {{ filterCount() ? i18n.t('gallery.filtersButton', { n: filterCount() }) : i18n.t('gallery.filters') }}
+      </button>
+    }
+  </div>
+
+  @if (chips().length) {
+    <ul class="tm-chips" [attr.aria-label]="i18n.t('gallery.activeFilters')">
+      @for (c of chips(); track c.group + c.value) {
+        <li><ui-chip [removeLabel]="i18n.t('gallery.removeFilter', { name: c.label })" (remove)="removeChip(c.group, c.value)">{{ c.label }}</ui-chip></li>
+      }
+    </ul>
+  }
+
+  @if (error()) {
+    <ui-state kind="error" [title]="i18n.t('gallery.error')" [message]="i18n.t('error.text')">
+      <button uiButton="primary" type="button" (click)="retry()">{{ i18n.t('common.retry') }}</button>
+      <tm-direct-channels />
+    </ui-state>
+  } @else if (loading()) {
+    <div class="ui-artwork-grid" aria-busy="true">
+      @for (i of skeletons; track i) {
+        <div class="ui-stack" style="--stack-gap: var(--space-3)">
+          <ui-skeleton shape="card" />
+          <ui-skeleton shape="text" [lines]="2" />
+        </div>
+      }
+    </div>
+  } @else if (results(); as r) {
+    @if (r.items.length === 0) {
+      @if (available() && !filterCount() && !state().q) {
+        <ui-state kind="empty" [title]="i18n.t('available.empty')" [message]="i18n.t('available.emptyText')">
+          <a uiButton="primary" [routerLink]="config.pagePath('contact', i18n.locale())">{{ i18n.t('nav.contact') }}</a>
+        </ui-state>
+      } @else {
+        <ui-state kind="empty" [title]="i18n.t('gallery.empty')">
+          <button uiButton="secondary" type="button" (click)="clearFilters()">{{ i18n.t('gallery.clearFilters') }}</button>
+        </ui-state>
+      }
+    } @else {
+      <ul class="ui-artwork-grid tm-gallery__grid">
+        @for (a of r.items; track a.id; let i = $index) {
+          <li class="tm-gallery__item">
+            <tm-artwork-tile [artwork]="a" [withPrice]="available()" [eager]="i < 4" />
+            @if (available()) {
+              <tm-direct-channels class="tm-gallery__actions" [artwork]="a" [compact]="true" />
+            }
+          </li>
+        }
+      </ul>
+      @if (r.page < r.lastPage) {
+        <div class="tm-gallery__more">
+          <button uiButton="secondary" type="button" [loading]="loadingMore()" (click)="loadMore()">
+            {{ i18n.t('gallery.loadMore') }}
+          </button>
+        </div>
+      }
+    }
+  }
+</section>
+
+<!-- Celular: filtros em painel inferior de tela cheia -->
+<dialog #sheet class="tm-sheet" [attr.aria-label]="i18n.t('gallery.filters')">
+  <div class="tm-sheet__head">
+    <h2>{{ i18n.t('gallery.filters') }}</h2>
+    <button type="button" uiButton="link" (click)="closeSheet()">{{ i18n.t('menu.close') }}</button>
+  </div>
+  <div class="tm-sheet__body">
+    @for (g of groups(); track g.key) {
+      <tm-filter-options [label]="g.label" [options]="g.options" [selected]="g.selected" (changed)="setGroup(g.key, $event)" />
+    }
+  </div>
+  <div class="tm-sheet__foot">
+    @if (filterCount()) {
+      <button type="button" uiButton="link" (click)="clearFilters()">{{ i18n.t('gallery.clearFilters') }}</button>
+    }
+    <button type="button" uiButton="primary" (click)="closeSheet()">
+      {{ i18n.count('gallery.showResults', results()?.total ?? 0) }}
+    </button>
+  </div>
+</dialog>

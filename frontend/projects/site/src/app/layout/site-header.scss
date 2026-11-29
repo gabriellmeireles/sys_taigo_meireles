@@ -1,0 +1,189 @@
+:host {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: block;
+  background: var(--surface);
+  color: var(--text);
+  border-bottom: 1px solid transparent;
+  transition: background-color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease);
+}
+
+:host(.tm-header--compact) {
+  border-bottom-color: var(--color-mist);
+}
+
+// Sobre a obra em destaque: some o fundo, texto branco
+:host(.tm-header--overlay) {
+  position: fixed;
+  inset: 0 0 auto;
+  background: transparent;
+  color: var(--color-paper);
+  --text: var(--color-paper);
+  --text-muted: var(--color-stone);
+  --focus: var(--color-paper);
+}
+
+.tm-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  height: 72px;
+  transition: height var(--dur-base) var(--ease);
+
+  @media (min-width: 1024px) {
+    height: 88px;
+  }
+}
+
+:host(.tm-header--compact) .tm-header__bar {
+  height: 64px;
+}
+
+.tm-header__brand {
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  color: inherit;
+  white-space: nowrap;
+
+  @media (min-width: 1280px) {
+    font-size: 1.25rem;
+  }
+}
+
+.tm-header__nav {
+  display: none;
+  align-items: center;
+  gap: var(--space-4);
+
+  @media (min-width: 1024px) {
+    display: flex;
+  }
+
+  ul {
+    display: flex;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-block;
+    padding-block: var(--space-2);
+    font-size: var(--fs-button);
+    letter-spacing: var(--tracking-button);
+    text-transform: uppercase;
+    text-decoration: none;
+    color: inherit;
+    border-bottom: 1px solid transparent;
+
+    &:hover,
+    &.is-active {
+      border-bottom-color: currentColor;
+    }
+  }
+}
+
+.tm-header__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-decor);
+}
+
+.tm-header__menu-btn {
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  margin-right: calc(-1 * var(--space-3));
+  border: 0;
+  background: none;
+  font-size: var(--fs-button);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+  cursor: pointer;
+
+  @media (min-width: 1024px) {
+    display: none;
+  }
+}
+
+// Menu em tela cheia (T/M)
+.tm-menu {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-paper);
+  color: var(--color-charcoal);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &::backdrop {
+    background: var(--color-paper);
+  }
+}
+
+.tm-menu__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 72px;
+}
+
+.tm-menu__close {
+  display: inline-flex;
+}
+
+.tm-menu__nav {
+  flex: 1;
+  overflow-y: auto;
+  padding-block: var(--space-6);
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    font-family: var(--font-title);
+    font-size: clamp(1.75rem, 1.3rem + 2vw, 2rem);
+    letter-spacing: var(--tracking-title);
+    text-decoration: none;
+
+    &.is-active {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 8px;
+    }
+  }
+}
+
+.tm-menu__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--color-mist);
+}
+
+.tm-menu__channel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  font-size: 1.25rem;
+}

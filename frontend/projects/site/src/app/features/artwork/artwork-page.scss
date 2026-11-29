@@ -1,0 +1,242 @@
+.tm-crumbs {
+  padding-block: var(--space-5) var(--space-4);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li::before {
+    content: '/';
+    margin-right: var(--space-2);
+    color: var(--border-decor);
+  }
+
+  a {
+    color: inherit;
+  }
+}
+
+// Celular: coluna única. Tablet: imagem 8 col e ficha abaixo. Desktop: 7 + 4 com ficha fixa.
+.tm-art {
+  display: grid;
+  gap: var(--space-7);
+  padding-bottom: var(--space-8);
+
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .tm-art__media {
+      width: 84%;
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    grid-template-columns: 7fr 1fr 4fr;
+    gap: var(--grid-gutter);
+
+    .tm-art__info {
+      grid-column: 3;
+    }
+  }
+
+  &--loading {
+    padding-top: var(--space-7);
+  }
+}
+
+.tm-art__images {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-art__main {
+  grid-column: 1 / -1;
+  margin-bottom: var(--space-2);
+
+  img {
+    max-height: 85vh;
+    width: auto;
+    margin-inline: auto;
+  }
+}
+
+.tm-art__thumb {
+  .tm-art__open {
+    aspect-ratio: 1;
+    padding: 8%;
+    background: var(--color-mist);
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
+
+.tm-art__open {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+
+  &:hover .tm-art__expand,
+  &:focus-visible .tm-art__expand {
+    opacity: 1;
+  }
+}
+
+.tm-art__expand {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  display: inline-flex;
+  padding: var(--space-2);
+  background: rgb(255 255 255 / 85%);
+  opacity: 0;
+  transition: opacity var(--dur-fast);
+
+  @media (hover: none) {
+    opacity: 1;
+  }
+}
+
+.tm-art__failed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  background: var(--color-mist);
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  text-align: center;
+}
+
+.tm-art__sticky {
+  display: grid;
+  gap: var(--space-6);
+
+  @media (min-width: 1280px) {
+    position: sticky;
+    top: calc(64px + var(--space-6));
+  }
+
+  // Tablet: ficha em duas colunas (dados | ações)
+  @media (min-width: 768px) and (max-width: 1279px) {
+    grid-template-columns: 1fr 1fr;
+    column-gap: var(--grid-gutter);
+
+    header,
+    .tm-art__facts,
+    .tm-art__status {
+      grid-column: 1;
+    }
+
+    .tm-art__actions {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+  }
+}
+
+.tm-art__facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+
+  div {
+    display: flex;
+    gap: var(--space-2);
+  }
+
+  dt {
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.tm-art__status {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.tm-art__price {
+  font-size: var(--fs-h4);
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-art__actions {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.tm-art__about,
+.tm-art__video {
+  padding-top: 0;
+
+  .ui-eyebrow {
+    margin-bottom: var(--space-4);
+  }
+}
+
+.tm-art__video tm-youtube-facade {
+  display: block;
+  max-width: 960px;
+}
+
+.tm-art__related-head {
+  margin-bottom: var(--space-6);
+}
+
+.tm-art__related {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-art__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-button);
+  letter-spacing: var(--tracking-button);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+// Barra fixa de contato (somente celular)
+.tm-floatbar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  padding: var(--space-3) var(--page-margin) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--color-mist);
+
+  tm-direct-channels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (min-width: 768px) {
+    display: none;
+  }
+}

@@ -1,0 +1,165 @@
+.tm-gallery {
+  padding-block: var(--space-7) var(--section-gap);
+}
+
+.tm-gallery__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.tm-gallery__intro {
+  margin-top: var(--space-4);
+}
+
+.tm-gallery__tools {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+
+  @media (min-width: 768px) {
+    grid-template-columns: minmax(240px, 360px) 1fr;
+    align-items: center;
+  }
+}
+
+.tm-search {
+  position: relative;
+  display: block;
+
+  tm-icon {
+    position: absolute;
+    right: var(--space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+}
+
+.tm-search__input {
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-7) 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: 0;
+  background: var(--surface);
+}
+
+// Tablet/desktop: dropdowns numa linha (rolável no tablet)
+.tm-filters {
+  display: none;
+
+  @media (min-width: 768px) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    overflow-x: auto;
+    padding-block: var(--space-1);
+  }
+
+  @media (min-width: 1024px) {
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+}
+
+// O painel do dropdown não pode ser cortado pela rolagem do tablet
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tm-filters {
+    overflow: visible;
+    flex-wrap: wrap;
+  }
+}
+
+.tm-filters__open {
+  justify-self: start;
+
+  @media (min-width: 768px) {
+    display: none;
+  }
+}
+
+.tm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-gallery__grid {
+  margin: var(--space-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+ui-state,
+.ui-artwork-grid[aria-busy] {
+  margin-top: var(--space-7);
+}
+
+.tm-gallery__item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tm-gallery__more {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-8);
+}
+
+.tm-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--surface);
+
+  &[open] {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+.tm-sheet__head,
+.tm-sheet__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--page-margin);
+}
+
+.tm-sheet__head {
+  border-bottom: 1px solid var(--color-mist);
+
+  h2 {
+    font-size: var(--fs-h3);
+  }
+}
+
+.tm-sheet__body {
+  flex: 1;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: var(--space-6);
+  padding: var(--space-5) var(--page-margin);
+}
+
+.tm-sheet__foot {
+  border-top: 1px solid var(--color-mist);
+
+  [uiButton='primary'] {
+    flex: 1;
+  }
+}

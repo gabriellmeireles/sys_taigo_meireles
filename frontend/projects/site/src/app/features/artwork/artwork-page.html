@@ -1,0 +1,148 @@
+@switch (state()) {
+  @case ('loading') {
+    <div class="ui-container tm-art tm-art--loading" aria-busy="true">
+      <h1 class="ui-visually-hidden">{{ i18n.t('common.loading') }}</h1>
+      <ui-skeleton class="tm-art__media" shape="block" height="70vh" />
+      <div class="tm-art__info"><ui-skeleton shape="text" [lines]="6" /></div>
+    </div>
+  }
+  @case ('not-found') {
+    <section class="ui-container ui-section">
+      <h1 class="ui-visually-hidden">{{ i18n.t('artwork.notFound') }}</h1>
+      <ui-state kind="empty" [title]="i18n.t('artwork.notFound')" [message]="i18n.t('artwork.notFoundText')">
+        <a uiButton="primary" [routerLink]="path('gallery')">{{ i18n.t('notFound.gallery') }}</a>
+        <a uiButton="link" [routerLink]="path('available')">{{ i18n.t('artwork.viewAvailable') }}</a>
+      </ui-state>
+    </section>
+  }
+  @case ('error') {
+    <section class="ui-container ui-section">
+      <h1 class="ui-visually-hidden">{{ i18n.t('error.title') }}</h1>
+      <ui-state kind="error" [title]="i18n.t('error.title')" [message]="i18n.t('error.text')">
+        <button uiButton="primary" type="button" (click)="load()">{{ i18n.t('common.retry') }}</button>
+        <tm-direct-channels />
+      </ui-state>
+    </section>
+  }
+  @case ('ready') {
+    @if (artwork(); as a) {
+      <div class="ui-container">
+        <nav class="tm-crumbs" [attr.aria-label]="i18n.t('artwork.breadcrumb')">
+          <ol>
+            <li><a [routerLink]="path('gallery')">{{ i18n.t('nav.gallery') }}</a></li>
+            @if (seriesLink(); as s) {
+              <li><a [routerLink]="s.path" [queryParams]="s.query">{{ a.series!.name }}</a></li>
+            }
+            <li aria-current="page">{{ a.title }}</li>
+          </ol>
+        </nav>
+      </div>
+
+      <article class="ui-container tm-art">
+        <div class="tm-art__media">
+          <ul class="tm-art__images" [attr.aria-label]="i18n.t('artwork.images')">
+            @for (img of a.images; track img.id; let i = $index; let first = $first) {
+              <li [class.tm-art__main]="first" [class.tm-art__thumb]="!first">
+                @if (failed().has(img.id)) {
+                  <div class="tm-art__failed" [style.aspect-ratio]="first ? ratio() : '1'">
+                    <span>{{ img.alt || i18n.t('artwork.imageFailed') }}</span>
+                  </div>
+                } @else {
+                  <button type="button" class="tm-art__open" [attr.aria-label]="i18n.t('artwork.openImage', { n: i + 1 })"
+                          (click)="openViewer(i)">
+                    <img [src]="img.src" [attr.srcset]="img.srcset"
+                         [attr.sizes]="first ? '(min-width: 1280px) 58vw, (min-width: 768px) 66vw, 100vw' : '(min-width: 1024px) 18vw, 33vw'"
+                         [alt]="img.alt ?? a.title" [attr.width]="img.width" [attr.height]="img.height"
+                         [attr.fetchpriority]="first ? 'high' : null" [attr.loading]="first ? 'eager' : 'lazy'"
+                         decoding="async" (error)="imageFailed(img.id)" />
+                    <span class="tm-art__expand" aria-hidden="true"><tm-icon name="expand" /></span>
+                  </button>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+
+        <div class="tm-art__info">
+          <div class="tm-art__sticky">
+            <header class="ui-stack" style="--stack-gap: var(--space-2)">
+              <h1>{{ a.title }}</h1>
+              <p class="ui-body-lg">{{ a.year }}</p>
+            </header>
+
+            <dl class="tm-art__facts">
+              @if (a.technique) { <div><dt class="ui-visually-hidden">{{ i18n.t('gallery.technique') }}</dt><dd>{{ a.technique }}</dd></div> }
+              @if (dimensions()) { <div><dt class="ui-visually-hidden">cm</dt><dd>{{ dimensions() }}</dd></div> }
+              @if (a.dimensions.note) { <div><dt class="ui-visually-hidden">cm</dt><dd class="ui-muted">{{ a.dimensions.note }}</dd></div> }
+              @if (a.category) { <div><dt>{{ i18n.t('artwork.category') }}:</dt> <dd>{{ a.category.name }}</dd></div> }
+              @if (a.series) { <div><dt>{{ i18n.t('artwork.series') }}:</dt> <dd>{{ a.series.name }}</dd></div> }
+            </dl>
+
+            <div class="tm-art__status">
+              <ui-status-badge [status]="a.status" [label]="statusLabel()" />
+              @if (price()) { <p class="tm-art__price">{{ price() }}</p> }
+            </div>
+
+            <div #actions class="tm-art__actions">
+              @switch (a.status) {
+                @case ('available') {
+                  <tm-direct-channels [artwork]="a" [stacked]="true" [primary]="true" [showEmail]="true" />
+                }
+                @case ('reserved') {
+                  <p>{{ texts().reserved_notice || i18n.t('artwork.reservedNotice') }}</p>
+                  <tm-direct-channels [artwork]="a" [stacked]="true" />
+                  <div class="ui-cluster">
+                    <a uiButton="link" [routerLink]="path('available')">{{ i18n.t('artwork.viewAvailable') }} →</a>
+                  </div>
+                }
+                @case ('sold') {
+                  <p>{{ texts().sold_notice || i18n.t('artwork.soldNotice') }}</p>
+                  <p class="ui-muted">{{ i18n.t('artwork.commission') }}</p>
+                  <tm-direct-channels [artwork]="a" [stacked]="true" />
+                }
+              }
+            </div>
+          </div>
+        </div>
+      </article>
+
+      @if (a.description) {
+        <section class="ui-container ui-section tm-art__about" aria-labelledby="tm-art-about">
+          <h2 id="tm-art-about" class="ui-eyebrow">{{ i18n.t('artwork.about') }}</h2>
+          <div class="ui-prose ui-body-lg" [innerHTML]="a.description"></div>
+        </section>
+      }
+
+      @if (a.video; as v) {
+        <section class="ui-container ui-section tm-art__video" aria-labelledby="tm-art-video">
+          <h2 id="tm-art-video" class="ui-eyebrow">{{ i18n.t('artwork.video') }}</h2>
+          <tm-youtube-facade [videoId]="v.youtube_id" [title]="v.title || a.title" />
+        </section>
+      }
+
+      @if (related().length) {
+        <section class="ui-container ui-section" aria-labelledby="tm-art-related">
+          <div class="ui-section-heading tm-art__related-head">
+            <h2 id="tm-art-related">{{ relatedTitle() }}</h2>
+            @if (seriesLink(); as s) {
+              <a class="tm-art__link" [routerLink]="s.path" [queryParams]="s.query">{{ i18n.t('artwork.viewSeries') }} <tm-icon name="arrow-right" /></a>
+            }
+          </div>
+          <ul class="ui-artwork-grid tm-art__related">
+            @for (r of related(); track r.id) {
+              <li><tm-artwork-tile [artwork]="r" /></li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (showFloatingBar() && a.status === 'available') {
+        <div class="tm-floatbar">
+          <tm-direct-channels [artwork]="a" [short]="true" />
+        </div>
+      }
+
+      <tm-artwork-viewer [images]="a.images" [title]="a.title" />
+    }
+  }
+}

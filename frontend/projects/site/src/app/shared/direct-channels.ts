@@ -1,0 +1,60 @@
+import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { UiButton } from '@tm/ui';
+import type { ArtworkCardData } from '../core/api/models';
+import { ContactLinks } from '../core/contact-links';
+import { I18n } from '../core/i18n';
+import { Icon } from './icon';
+
+/**
+ * Botões WhatsApp / Instagram (e e-mail opcional). Com obra, a mensagem já cita a obra
+ * e o Instagram copia a referência (P-10). Não dependem da API além da configuração inicial.
+ */
+@Component({
+  selector: 'tm-direct-channels',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [UiButton, Icon],
+  host: { class: 'tm-channels', '[class.tm-channels--stacked]': 'stacked()' },
+  template: `
+    @if (contact.whatsapp(artwork()); as wa) {
+      <a [uiButton]="primary() ? 'primary' : 'channel'" [block]="stacked()" [href]="wa" target="_blank" rel="noopener"
+         [attr.aria-label]="compact() ? 'WhatsApp' : null">
+        <tm-icon name="whatsapp" />
+        @if (!compact()) { <span>{{ artwork() && !short() ? i18n.t('artwork.askWhatsapp') : 'WhatsApp' }}</span> }
+      </a>
+    }
+    @if (contact.instagram(); as ig) {
+      <a uiButton="channel" [block]="stacked()" [href]="ig" target="_blank" rel="noopener"
+         [attr.aria-label]="compact() ? 'Instagram' : null" (click)="onInstagram()">
+        <tm-icon name="instagram" />
+        @if (!compact()) { <span>{{ artwork() && !short() ? i18n.t('artwork.askInstagram') : 'Instagram' }}</span> }
+      </a>
+    }
+    @if (showEmail()) {
+      @if (contact.email(artwork()); as mail) {
+        <a uiButton="link" [href]="mail">{{ i18n.t('artwork.askEmail') }} →</a>
+      }
+    }
+  `,
+  styles: `
+    :host { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
+    :host(.tm-channels--stacked) { flex-direction: column; align-items: stretch; }
+    a { gap: var(--space-2); }
+  `,
+})
+export class DirectChannels {
+  protected readonly contact = inject(ContactLinks);
+  protected readonly i18n = inject(I18n);
+
+  readonly artwork = input<ArtworkCardData | null>(null);
+  readonly stacked = input(false);
+  readonly compact = input(false);
+  /** Só o nome do canal (barra fixa do celular), mesmo com obra. */
+  readonly short = input(false);
+  readonly primary = input(false);
+  readonly showEmail = input(false);
+
+  protected onInstagram(): void {
+    const a = this.artwork();
+    if (a) this.contact.copyInstagramReference(a);
+  }
+}

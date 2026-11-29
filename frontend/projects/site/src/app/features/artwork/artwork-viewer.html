@@ -1,0 +1,42 @@
+<dialog #dialog class="tm-viewer" [attr.aria-label]="i18n.t('viewer.label') + (title() ? ': ' + title() : '')"
+        (close)="onClosed()" (keydown)="onKey($event)">
+  <div class="tm-viewer__bar">
+    <span class="tm-viewer__counter" aria-live="polite">
+      @if (images().length > 1) {
+        {{ i18n.t('viewer.counter', { n: index() + 1, total: images().length }) }}
+      }
+    </span>
+    <div class="tm-viewer__tools">
+      <button type="button" class="tm-viewer__btn" [attr.aria-label]="i18n.t('viewer.zoomOut')" [disabled]="scale() <= 1" (click)="zoomBy(1 / 1.5)">
+        <tm-icon name="minus" />
+      </button>
+      <button type="button" class="tm-viewer__btn tm-viewer__pct" [attr.aria-label]="i18n.t('viewer.reset')" (click)="reset()">
+        {{ (scale() * 100).toFixed(0) }}%
+      </button>
+      <button type="button" class="tm-viewer__btn" [attr.aria-label]="i18n.t('viewer.zoomIn')" [disabled]="scale() >= maxScale()" (click)="zoomBy(1.5)">
+        <tm-icon name="plus" />
+      </button>
+      <button type="button" class="tm-viewer__btn tm-viewer__close" (click)="close()">
+        <span>{{ i18n.t('viewer.close') }}</span> <tm-icon name="close" />
+      </button>
+    </div>
+  </div>
+
+  <div #stage class="tm-viewer__stage" [class.is-zoomed]="scale() > 1" [class.is-dragging]="dragging()"
+       (wheel)="onWheel($event)" (dblclick)="onDoubleClick()"
+       (pointerdown)="onPointerDown($event)" (pointermove)="onPointerMove($event)"
+       (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)">
+    @if (current(); as img) {
+      <img class="tm-viewer__img" [src]="src()" [alt]="img.alt ?? title()" [style.transform]="transform()" draggable="false" />
+    }
+  </div>
+
+  @if (images().length > 1) {
+    <button type="button" class="tm-viewer__nav tm-viewer__nav--prev" [attr.aria-label]="i18n.t('viewer.prev')" (click)="prev()">
+      <tm-icon name="chevron-left" />
+    </button>
+    <button type="button" class="tm-viewer__nav tm-viewer__nav--next" [attr.aria-label]="i18n.t('viewer.next')" (click)="next()">
+      <tm-icon name="chevron-right" />
+    </button>
+  }
+</dialog>

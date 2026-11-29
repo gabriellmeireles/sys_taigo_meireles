@@ -9,16 +9,32 @@ use App\Http\Controllers\Admin\TechniqueController;
 use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\Auth\PasswordController;
 use App\Http\Controllers\Admin\Auth\SessionController;
+use App\Http\Controllers\Public\ArtworkController as PublicArtworkController;
+use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\SiteController;
 use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
 | API REST — prefixo /api/v1 (bootstrap/app.php)
 |--------------------------------------------------------------------------
-| /api/v1/public/...  site público (sem login) — próximas etapas
+| /api/v1/public/...  site público (sem login, somente leitura)
 | /api/v1/admin/...   painel (login por sessão, Sanctum modo SPA)
 | Organização por domínio: docs/05-arquitetura.md §6.3
 */
+
+// Site público
+Route::prefix('public')->middleware('throttle:public')->group(function () {
+    Route::get('site', [SiteController::class, 'show']);
+    Route::get('pages/{key}', [SiteController::class, 'page'])->where('key', '[a-z]+');
+    Route::get('routes/resolve', [SiteController::class, 'resolve']);
+    Route::get('home', [HomeController::class, 'show']);
+    Route::get('filters', [PublicArtworkController::class, 'filters']);
+    Route::get('artworks', [PublicArtworkController::class, 'index']);
+    Route::get('artworks/available', [PublicArtworkController::class, 'available']);
+    Route::get('artworks/{slug}', [PublicArtworkController::class, 'show']);
+    Route::get('artworks/{slug}/related', [PublicArtworkController::class, 'related']);
+});
 
 Route::prefix('admin')->group(function () {
 

@@ -1,0 +1,73 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+import type { SiteLocale } from '@tm/ui';
+import { environment } from '../../../environments/environment';
+import type {
+  ArtworkCardData, ArtworkDetail, FilterOptions, HomeData, PageData, PageKey, Paginated, RouteMeta, SiteConfigData,
+} from './models';
+
+export interface ArtworkQuery {
+  q?: string;
+  category?: string[];
+  technique?: string[];
+  series?: string[];
+  year?: number[];
+  status?: string[];
+  page?: number;
+}
+
+/** Cliente HTTP da API pública (somente leitura, sem cookies). */
+@Injectable({ providedIn: 'root' })
+export class PublicApi {
+  private readonly http = inject(HttpClient);
+  private readonly base = `${environment.apiBaseUrl}/api/v1/public`;
+
+  site(): Observable<SiteConfigData> {
+    return this.http.get<{ data: SiteConfigData }>(`${this.base}/site`).pipe(map((r) => r.data));
+  }
+
+  page(key: PageKey, locale: SiteLocale): Observable<PageData> {
+    return this.get<PageData>(`pages/${key}`, locale);
+  }
+
+  home(locale: SiteLocale): Observable<HomeData> {
+    return this.get<HomeData>('home', locale);
+  }
+
+  filters(locale: SiteLocale, onlyAvailable = false): Observable<FilterOptions> {
+    return this.get<FilterOptions>('filters', locale, onlyAvailable ? { available: '1' } : {});
+  }
+
+  artworks(locale: SiteLocale, query: ArtworkQuery, onlyAvailable = false): Observable<Paginated<ArtworkCardData>> {
+    const params: Record<string, string> = { locale };
+    if (query.q) params['q'] = query.q;
+    for (const key of ['category', 'technique', 'series', 'year', 'status'] as const) {
+      const values = query[key];
+      if (values?.length) params[key] = values.join(',');
+    }
+    if (query.page && query.page > 1) params['page'] = String(query.page);
+    const url = `${this.base}/artworks${onlyAvailable ? '/available' : ''}`;
+    return this.http.get<Paginated<ArtworkCardData>>(url, { params: new HttpParams({ fromObject: params }) });
+  }
+
+  artwork(slug: string, locale: SiteLocale): Observable<ArtworkDetail> {
+    return this.get<ArtworkDetail>(`artworks/${encodeURIComponent(slug)}`, locale);
+  }
+
+  related(slug: string, locale: SiteLocale): Observable<ArtworkCardData[]> {
+    return this.get<ArtworkCardData[]>(`artworks/${encodeURIComponent(slug)}/related`, locale);
+  }
+
+  resolve(path: string): Observable<RouteMeta> {
+    return this.http
+      .get<{ data: RouteMeta }>(`${this.base}/routes/resolve`, { params: { path } })
+      .pipe(map((r) => r.data));
+  }
+
+  private get<T>(path: string, locale: SiteLocale, extra: Record<string, string> = {}): Observable<T> {
+    return this.http
+      .get<{ data: T }>(`${this.base}/${path}`, { params: { locale, ...extra } })
+      .pipe(map((r) => r.data));
+  }
+}

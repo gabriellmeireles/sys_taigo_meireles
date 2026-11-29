@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+// Estilos globais do site público (os do design system vêm de projects/ui/styles).
+
+// Menu em tela cheia aberto: a página por trás não rola
+body.tm-no-scroll {
+  overflow: hidden;
+}
+
+// Seções sem espaço extra quando seguem o destaque do Início
+main > * {
+  display: block;
+}
+
+// Título recebe o foco por script ao trocar de página (leitores de tela); sem contorno visual
+main h1[tabindex='-1']:focus {
+  outline: none;
+}

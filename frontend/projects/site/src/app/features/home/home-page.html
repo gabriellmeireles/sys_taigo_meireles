@@ -1,0 +1,96 @@
+@if (error()) {
+  <section class="ui-container ui-section">
+    <h1 class="ui-visually-hidden">Taigo Meireles</h1>
+    <ui-state kind="error" [title]="i18n.t('error.title')" [message]="i18n.t('error.text')">
+      <button uiButton="primary" type="button" (click)="load()">{{ i18n.t('common.retry') }}</button>
+      <tm-direct-channels />
+    </ui-state>
+  </section>
+} @else if (!data()) {
+  <div class="tm-hero tm-hero--loading" aria-busy="true">
+    <h1 class="ui-visually-hidden">Taigo Meireles</h1>
+    <ui-skeleton shape="block" height="100%" />
+  </div>
+} @else {
+  @if (hero(); as h) {
+    <section class="tm-hero" [class.tm-hero--dark]="h.tone === 'dark'" [style.--hero-color]="h.artwork.image?.color">
+      <div class="tm-hero__frame">
+        @if (h.artwork.image; as img) {
+          <img class="tm-hero__img" [src]="img.src" [attr.srcset]="img.srcset" sizes="100vw"
+               [alt]="img.alt ?? h.artwork.title" [attr.width]="img.width" [attr.height]="img.height"
+               fetchpriority="high" decoding="async" />
+        }
+      </div>
+      <div class="tm-hero__caption ui-container">
+        <h1 class="tm-hero__title">
+          <span class="ui-visually-hidden">Taigo Meireles — </span>{{ h.artwork.title }}, {{ h.artwork.year }}
+        </h1>
+        <a uiButton="secondary" [routerLink]="h.artwork.path">{{ i18n.t('home.viewArtwork') }}</a>
+      </div>
+    </section>
+  } @else {
+    <h1 class="ui-visually-hidden">Taigo Meireles</h1>
+  }
+
+  @if (manifesto(); as m) {
+    <section class="ui-container ui-section tm-manifesto">
+      <blockquote>
+        <p class="tm-manifesto__quote">{{ m.body || m.heading }}</p>
+        @if (m.attribution) {
+          <footer class="ui-muted">— {{ m.attribution }}</footer>
+        }
+      </blockquote>
+    </section>
+  }
+
+  @if (intro(); as s) {
+    <section class="ui-container ui-section tm-intro">
+      @if (s.image; as img) {
+        <img class="tm-intro__img" [src]="img.src" [attr.srcset]="img.srcset" sizes="(min-width: 1024px) 40vw, 100vw"
+             [alt]="img.alt ?? ''" loading="lazy" />
+      }
+      <div class="ui-stack">
+        <p class="ui-eyebrow">{{ i18n.t('home.about') }}</p>
+        @if (s.heading) { <h2>{{ s.heading }}</h2> }
+        @if (s.body) { <p class="ui-body-lg">{{ s.body }}</p> }
+        <a uiButton="link" [routerLink]="path('about')">{{ s.cta_label || i18n.t('home.aboutCta') }} →</a>
+      </div>
+    </section>
+  }
+
+  @if (data()!.recent.length) {
+    <section class="ui-container ui-section tm-recent" aria-labelledby="tm-recent-title">
+      <div class="ui-section-heading">
+        <h2 id="tm-recent-title">{{ i18n.t('home.recent') }}</h2>
+        <a class="tm-link" [routerLink]="path('gallery')">{{ i18n.t('home.viewGallery') }} <tm-icon name="arrow-right" /></a>
+      </div>
+      <ul class="tm-recent__list">
+        @for (a of data()!.recent; track a.id) {
+          <li><tm-artwork-tile [artwork]="a" sizes="(min-width: 1024px) 25vw, (min-width: 768px) 50vw, 70vw" /></li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (data()!.available_count > 0) {
+    <section class="tm-band">
+      <div class="ui-container tm-band__inner">
+        <p class="ui-body-lg">{{ i18n.count('home.availableCount', data()!.available_count) }}</p>
+        <a uiButton="primary" [routerLink]="path('available')">{{ i18n.t('home.viewAvailable') }}</a>
+      </div>
+    </section>
+  }
+
+  <section class="ui-on-dark tm-cta">
+    <div class="ui-container tm-cta__inner">
+      <div class="ui-stack">
+        <h2>{{ i18n.t('home.ctaTitle') }}</h2>
+        <p class="ui-muted">{{ i18n.t('home.ctaText') }}</p>
+      </div>
+      <div class="tm-cta__actions">
+        <tm-direct-channels />
+        <a uiButton="secondary" [routerLink]="path('contact')">{{ i18n.t('home.form') }}</a>
+      </div>
+    </div>
+  </section>
+}

@@ -35,5 +35,37 @@ class ContactSettingsSeeder extends Seeder
         foreach ($replies as $locale => $reply) {
             DB::table('auto_reply_templates')->updateOrInsert(['locale_code' => $locale], $reply + ['is_enabled' => 1]);
         }
+
+        // Mensagens pré-preenchidas do WhatsApp e referência copiada para o Instagram (P-10).
+        // Variáveis: {titulo}, {ano}, {url}. Só cria se ainda não existirem.
+        $messages = [
+            'pt-BR' => [
+                'whatsapp_general_message' => 'Olá! Vim pelo site e gostaria de mais informações sobre as obras.',
+                'whatsapp_artwork_message' => 'Olá! Tenho interesse na obra "{titulo}" ({ano}): {url}',
+                'instagram_copy_text' => 'Olá! Tenho interesse na obra "{titulo}" ({ano}): {url}',
+            ],
+            'en' => [
+                'whatsapp_general_message' => 'Hello! I found your website and would like more information about the works.',
+                'whatsapp_artwork_message' => 'Hello! I am interested in the work "{titulo}" ({ano}): {url}',
+                'instagram_copy_text' => 'Hello! I am interested in the work "{titulo}" ({ano}): {url}',
+            ],
+            'es' => [
+                'whatsapp_general_message' => '¡Hola! Vi el sitio y me gustaría más información sobre las obras.',
+                'whatsapp_artwork_message' => '¡Hola! Me interesa la obra "{titulo}" ({ano}): {url}',
+                'instagram_copy_text' => '¡Hola! Me interesa la obra "{titulo}" ({ano}): {url}',
+            ],
+        ];
+        foreach ($messages as $locale => $values) {
+            DB::table('contact_setting_translations')->insertOrIgnore(['contact_setting_id' => 1, 'locale_code' => $locale] + $values);
+        }
+
+        // Canais de exemplo só no desenvolvimento local (os reais são cadastrados no painel, etapa 6).
+        if (app()->environment('local')) {
+            DB::table('contact_settings')->where('id', 1)->whereNull('whatsapp_number')->update([
+                'whatsapp_number' => '5511999999999',
+                'instagram_username' => 'taigomeireles',
+                'public_email' => 'contato@taigomeireles.com',
+            ]);
+        }
     }
 }

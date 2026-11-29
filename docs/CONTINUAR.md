@@ -1,6 +1,6 @@
 # Como continuar o desenvolvimento
 
-Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 27/11/2026, após a etapa 4.
+Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 29/11/2026, após a etapa 5.
 
 ## 1. Preparar o computador
 
@@ -18,7 +18,7 @@ Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro 
    ```
    Cria os `.env`, instala dependências (Composer e npm, dentro dos contêineres), gera a `APP_KEY`, cria os bancos (desenvolvimento e testes), roda migrações e seeders, sobe tudo, importa e traduz as obras de teste (se `dev-data/series` existir) e confere se cada serviço responde.
 
-Endereços: site http://localhost:4200 · painel http://localhost:4201 (login em `backend/database/seeders/DevAdminSeeder.php`) · API http://localhost:8000 · e-mails http://localhost:8025 · banco `localhost:3307`.
+Endereços: site http://localhost:4200 (desenvolvimento) · site como em produção http://localhost:4300 (build + meta dinâmica; gere antes com `bash scripts/ng.sh npx ng build site`) · painel http://localhost:4201 (login em `backend/database/seeders/DevAdminSeeder.php`) · API http://localhost:8000 · e-mails http://localhost:8025 · banco `localhost:3307`.
 
 Se o push pedir senha no WSL, use o login do GitHub CLI como credencial do repositório:
 ```bash
@@ -37,19 +37,13 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | 3a — API do catálogo, imagens (Imagick), importador de obras de teste | Pronta | `7d90982` |
 | 3b — Painel: estrutura, login, obras, séries/técnicas/categorias | Pronta | `36ebe88` |
 | 4 — Traduções automáticas (LibreTranslate), central de traduções, interruptor | Pronta | `2593f30` |
-| **5 — Site público: rotas por idioma, Início, Galeria, Disponíveis, página da obra, SEO** | **Próxima** | — |
+| 5 — Site público: rotas por idioma, Início, Galeria, Disponíveis, página da obra, SEO (meta pelo Laravel, sitemap) | Pronta | (este commit) |
+| **6 — Contato** | **Próxima** | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
 ## 3. Próximas etapas (ordem combinada)
 
-5. **Site público, parte principal**
-   - Rotas `/pt`, `/en`, `/es` com slugs traduzidos; `/` detecta o idioma do navegador (sem PT/EN/ES → inglês); escolha manual lembrada no `localStorage`; seletor PT | EN | ES leva à página equivalente.
-   - API pública `/api/v1/public/...` (somente leitura): Início, obras (busca, filtros, disponíveis), obra por slug com slugs dos outros idiomas, filtros.
-   - Telas: Início, Galeria, Obras disponíveis, página da obra (sem carrossel; zoom e tela cheia; vídeo YouTube por clique em `youtube-nocookie`).
-   - Preço e moeda por idioma: usar `displayPrice` de `@tm/ui` (preço só de disponíveis, P-05).
-   - SEO: **meta dinâmica pelo Laravel** (P-16, opção C): o servidor devolve o `index.html` do Angular com título, descrição, Open Graph, canonical e hreflang por rota; `sitemap.xml`.
-   - Remover o redirecionamento provisório da raiz para `/design-system`.
 6. **Contato**: formulário com anti-spam (honeypot + tempo + limite), caixa de entrada no painel, notificação por e-mail, confirmação automática nos 3 idiomas, configurações de WhatsApp/Instagram; tarefa diária que apaga mensagens com mais de 24 meses (P-20).
 7. **Demais conteúdos**: Sobre (seções), Exposições, Ateliê, Imprensa, Privacidade e Termos.
 8. **Métricas e dashboard**: coleta sem cookies (hash diário, sem IP), agregação diária, gráficos.
@@ -67,6 +61,7 @@ Detalhes em `docs/09-decisoes-e-pendencias.md`.
 - Sessão do painel expira após 1 h; tokens de senha 60 min, convite 72 h.
 - Mensagens de contato apagadas após 24 meses (`site_settings.message_retention_days = 730`).
 - Sem banner de cookies; fontes locais; YouTube só após clique.
+- Site público (etapa 5): segmentos das páginas em `page_translations` (editáveis na etapa 7); obra em `/pt/obras`, `/en/artworks`, `/es/obras` (`config/platform.php`). A API pública aplica a regra de preço e nunca expõe o e-mail destinatário. A meta dinâmica fica em `routes/site.php` (`/_shell/{caminho}`, `sitemap.xml`, `robots.txt`), sem sessão nem cookies; em produção o servidor do site encaminha para `/_shell` tudo que não é arquivo (modelo em `docker/nginx/default.conf`, porta 4300). Indexação liga com `SITE_INDEXABLE=true`.
 - Ainda abertos: hospedagem de produção (P-15) e fornecedores de e-mail, Instagram, geolocalização e anti-spam (P-28).
 
 ## 5. Como trabalhamos

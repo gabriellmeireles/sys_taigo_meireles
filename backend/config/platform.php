@@ -9,6 +9,19 @@ return [
     'site_url' => rtrim((string) env('SITE_URL', 'http://localhost:4200'), '/'),
     'admin_url' => rtrim((string) env('ADMIN_URL', 'http://localhost:4201'), '/'),
 
+    // index.html do build do site Angular, usado pela meta dinâmica (P-16, opção C).
+    // Sem o arquivo, o servidor devolve um HTML mínimo com a mesma meta.
+    'site_index_path' => env('SITE_INDEX_PATH', base_path('../frontend/dist/site/browser/index.html')),
+
+    // Indexação por buscadores: desligada fora de produção (robots.txt e meta robots).
+    'site_indexable' => (bool) env('SITE_INDEXABLE', false),
+
+    // Segmento das páginas de obra por idioma: /pt/obras/{slug}, /en/artworks/{slug}.
+    'artwork_segment' => ['pt-BR' => 'obras', 'en' => 'artworks', 'es' => 'obras'],
+
+    // Itens por página na galeria e em "disponíveis" (docs/06 §7.2).
+    'gallery_per_page' => 24,
+
     // Fuso usado no painel e nos cortes diários das métricas (P-17).
     'timezone' => env('SITE_TIMEZONE', 'America/Sao_Paulo'),
 
