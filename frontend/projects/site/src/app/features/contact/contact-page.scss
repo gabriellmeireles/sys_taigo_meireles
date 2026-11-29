@@ -1,0 +1,128 @@
+.tm-contact {
+  padding-block: var(--space-7) var(--section-gap);
+}
+
+.tm-contact__head {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 68ch;
+}
+
+// Celular e tablet: canais acima do formulário. Desktop: duas colunas.
+.tm-contact__grid {
+  display: grid;
+  gap: var(--space-8);
+  margin-top: var(--space-8);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 4fr 1fr 7fr;
+    gap: var(--grid-gutter);
+
+    .tm-contact__form {
+      grid-column: 3;
+    }
+  }
+}
+
+.tm-contact__direct,
+.tm-contact__form {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+.tm-contact__form {
+  @media (min-width: 768px) and (max-width: 1023px) {
+    max-width: 75%;
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-5);
+  }
+}
+
+.tm-contact__info {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+.tm-contact__artwork {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3);
+  background: var(--color-mist);
+
+  img {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    background: var(--color-paper);
+  }
+
+  div {
+    flex: 1;
+    min-width: 140px;
+  }
+}
+
+.tm-contact__summary,
+.tm-contact__error {
+  padding: var(--space-4);
+  border: 1px solid var(--color-error);
+  border-left-width: 4px;
+  color: var(--color-error);
+  outline: none;
+
+  ul {
+    margin: var(--space-2) 0 0;
+    padding-left: var(--space-5);
+  }
+}
+
+// Fora da tela (não "display:none", que alguns robôs detectam)
+.tm-contact__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.tm-contact__actions [uiButton] {
+  @media (max-width: 767px) {
+    width: 100%;
+  }
+}
+
+.tm-contact__success {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+
+  h2 {
+    outline: none;
+  }
+}
+
+.tm-contact__check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 1.25rem;
+}

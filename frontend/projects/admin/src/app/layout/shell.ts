@@ -1,15 +1,18 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter } from 'rxjs';
+import { filter, interval } from 'rxjs';
 import { UiLogo } from '@tm/ui';
 import { SITE_URL } from '../core/api/api-config';
+import { ContactApi } from '../core/api/contact.api';
 import { AuthService } from '../core/auth/auth.service';
 import { SessionState } from '../core/auth/session-state';
 
 interface NavItem {
   label: string;
   link?: string;
+  /** Mostra o número de mensagens não lidas. */
+  badge?: boolean;
 }
 
 /** Estrutura do painel (tela 4.0): menu lateral escuro + barra superior. */
@@ -22,6 +25,7 @@ interface NavItem {
 export class Shell {
   protected readonly session = inject(SessionState);
   protected readonly siteUrl = inject(SITE_URL);
+  protected readonly contact = inject(ContactApi);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
@@ -29,7 +33,7 @@ export class Shell {
 
   /** Itens sem link chegam nas próximas etapas. */
   protected readonly groups: { title: string | null; items: NavItem[] }[] = [
-    { title: null, items: [{ label: 'Dashboard' }, { label: 'Mensagens' }] },
+    { title: null, items: [{ label: 'Dashboard' }, { label: 'Mensagens', link: '/mensagens', badge: true }] },
     {
       title: 'Conteúdo',
       items: [
@@ -47,15 +51,27 @@ export class Shell {
     { title: 'Idiomas', items: [{ label: 'Traduções', link: '/traducoes' }, { label: 'SEO' }] },
     {
       title: 'Ajustes',
-      items: [{ label: 'Contato' }, { label: 'Respostas automáticas' }, { label: 'Site' }, { label: 'Administradores' }],
+      items: [
+        { label: 'Contato', link: '/configuracoes/contato' },
+        { label: 'Respostas automáticas', link: '/configuracoes/respostas-automaticas' },
+        { label: 'Site' },
+        { label: 'Administradores' },
+      ],
     },
   ];
 
   constructor() {
-    // No celular, o menu fecha ao navegar
+    // No celular, o menu fecha ao navegar; o contador de não lidas é atualizado
     this.router.events
       .pipe(filter((e) => e instanceof NavigationEnd), takeUntilDestroyed())
-      .subscribe(() => this.menuOpen.set(false));
+      .subscribe(() => {
+        this.menuOpen.set(false);
+        this.contact.refreshUnread();
+      });
+    // Mensagens chegam a qualquer momento: confere a cada minuto com a aba visível
+    interval(60_000).pipe(takeUntilDestroyed()).subscribe(() => {
+      if (document.visibilityState === 'visible') this.contact.refreshUnread();
+    });
   }
 
   protected logout(): void {

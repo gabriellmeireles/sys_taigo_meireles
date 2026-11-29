@@ -1,8 +1,10 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Tarefas agendadas (o worker roda "schedule:work"; em produção, cron a cada minuto).
+*/
+
+// P-20: mensagens de contato com mais de 24 meses são excluídas todo dia
+Schedule::command('contact:prune')->dailyAt('03:15')->timezone(config('platform.timezone'))->withoutOverlapping();

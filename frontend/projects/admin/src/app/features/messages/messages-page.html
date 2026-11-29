@@ -1,0 +1,138 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Caixa de entrada</span>
+    <h1>Mensagens</h1>
+  </div>
+</div>
+
+<div class="adm-inbox" [class.adm-inbox--reading]="selectedId() !== null">
+  <section class="adm-panel adm-inbox__list" aria-label="Lista de mensagens">
+    <div class="adm-inbox__tools">
+      <label class="adm-inbox__search">
+        <span class="ui-visually-hidden">Buscar mensagens</span>
+        <input class="ui-input" type="search" placeholder="Buscar por nome, e-mail ou texto…" (input)="onSearch($any($event.target).value)" />
+      </label>
+      <div class="adm-segmented" role="group" aria-label="Filtrar por leitura">
+        @for (f of filters; track f.value) {
+          <button type="button" [attr.aria-pressed]="status() === f.value" (click)="setStatus(f.value)">{{ f.label }}</button>
+        }
+      </div>
+    </div>
+
+    @if (checked().size) {
+      <div class="adm-inbox__bulk" role="region" aria-label="Ações em lote">
+        <span>{{ checked().size }} selecionada(s)</span>
+        <button uiButton="secondary" type="button" [disabled]="working()" (click)="bulk('read')">Marcar lidas</button>
+        <button uiButton="secondary" type="button" [disabled]="working()" (click)="bulk('unread')">Marcar não lidas</button>
+        <button uiButton="secondary" type="button" [disabled]="working()" (click)="askDelete([...checked()])">Excluir</button>
+      </div>
+    }
+
+    @if (listError()) {
+      <ui-state kind="error" [title]="listError()!">
+        <button uiButton="secondary" type="button" (click)="reloadList()">Tentar novamente</button>
+      </ui-state>
+    } @else if (list() === null) {
+      <ui-skeleton shape="text" [lines]="6" />
+    } @else if (list()!.length === 0) {
+      <ui-state title="Nenhuma mensagem por aqui." />
+    } @else {
+      <label class="adm-inbox__all">
+        <input type="checkbox" [checked]="allChecked()" (change)="toggleAll()" /> Selecionar todas desta página
+      </label>
+      <ul class="adm-inbox__items">
+        @for (m of list(); track m.id) {
+          <li class="adm-inbox__item" [class.is-unread]="!m.is_read" [class.is-active]="m.id === selectedId()">
+            <input type="checkbox" [checked]="checked().has(m.id)" (change)="toggle(m.id)"
+                   [attr.aria-label]="'Selecionar mensagem de ' + m.name" />
+            <a class="adm-inbox__link" [routerLink]="['/mensagens', m.id]">
+              <span class="adm-inbox__row">
+                <span class="adm-inbox__name">
+                  @if (!m.is_read) { <span class="adm-inbox__dot" aria-hidden="true">●</span><span class="ui-visually-hidden">Não lida: </span> }
+                  {{ m.name }}
+                </span>
+                <span class="adm-inbox__date">{{ when(m.created_at) }}</span>
+              </span>
+              @if (m.artwork_title) { <span class="adm-inbox__subject">Interesse em “{{ m.artwork_title }}”</span> }
+              <span class="adm-inbox__excerpt">{{ m.excerpt }}</span>
+              @if (m.has_mail_problem) { <span class="adm-inbox__warn">! Falha no envio de e-mail</span> }
+            </a>
+          </li>
+        }
+      </ul>
+      @if (meta(); as mt) {
+        @if (mt.last_page > 1) {
+          <div class="adm-pagination">
+            <button uiButton="secondary" type="button" [disabled]="mt.current_page <= 1" (click)="goPage(-1)">Anteriores</button>
+            <span>Página {{ mt.current_page }} de {{ mt.last_page }} · {{ mt.total }} mensagens</span>
+            <button uiButton="secondary" type="button" [disabled]="mt.current_page >= mt.last_page" (click)="goPage(1)">Seguintes</button>
+          </div>
+        }
+      }
+    }
+  </section>
+
+  <section class="adm-panel adm-inbox__reader" aria-label="Mensagem selecionada" aria-live="polite">
+    @if (selectedId() === null) {
+      <p class="ui-muted adm-inbox__placeholder">Selecione uma mensagem para ler.</p>
+    } @else if (detailError()) {
+      <ui-state kind="error" [title]="detailError()!">
+        <a uiButton="secondary" routerLink="/mensagens">Voltar às mensagens</a>
+      </ui-state>
+    } @else if (!detail()) {
+      <ui-skeleton shape="text" [lines]="8" />
+    } @else {
+      @let m = detail()!;
+      <a class="adm-inbox__back" routerLink="/mensagens">← Mensagens</a>
+      <h2 class="adm-inbox__title">{{ m.name }}</h2>
+      <p class="adm-inbox__meta">
+        <a [href]="'mailto:' + m.email">{{ m.email }}</a>
+        @if (m.phone) { · {{ m.phone }} }
+        · {{ localeLabels[m.locale] }}
+      </p>
+      <p class="adm-inbox__meta">{{ when(m.created_at, true) }}</p>
+      @if (m.artwork) {
+        <p class="adm-inbox__meta">Obra:
+          @if (m.artwork.site_url) {
+            <a [href]="m.artwork.site_url" target="_blank" rel="noopener">{{ m.artwork.title }} ({{ m.artwork.year }}) ↗</a>
+          } @else { {{ m.artwork.title }} ({{ m.artwork.year }}) }
+          · <a [routerLink]="['/obras', m.artwork.id]">editar obra</a>
+        </p>
+      }
+      @if (m.source_path) { <p class="adm-inbox__meta">Página de origem: {{ m.source_path }}</p> }
+
+      <div class="adm-inbox__body">{{ m.message }}</div>
+
+      <div class="ui-cluster adm-inbox__actions">
+        <a uiButton="primary" [href]="replyMail(m)">Responder por e-mail</a>
+        @if (whatsapp(m); as wa) {
+          <a uiButton="secondary" [href]="wa" target="_blank" rel="noopener">WhatsApp ↗</a>
+        }
+      </div>
+      <div class="ui-cluster adm-inbox__actions">
+        <button uiButton="link" type="button" (click)="markUnread(m)">Marcar como não lida</button>
+        <button uiButton="link" type="button" (click)="askDelete([m.id])">Excluir</button>
+      </div>
+
+      <dl class="adm-inbox__mail">
+        <div><dt>Notificação para o ateliê:</dt> <dd [class.is-failed]="m.notification_status === 'failed'">{{ mailLabels[m.notification_status] }}</dd></div>
+        <div><dt>Confirmação para o visitante:</dt> <dd [class.is-failed]="m.auto_reply_status === 'failed'">{{ mailLabels[m.auto_reply_status] }}</dd></div>
+      </dl>
+      @if (m.notification_status === 'failed' || m.auto_reply_status === 'failed') {
+        <div class="adm-notice adm-notice--error">
+          <p>{{ m.last_mail_error || 'O envio de e-mail falhou.' }}</p>
+          <button uiButton="secondary" type="button" [loading]="working()" (click)="resend(m)" style="margin-top: var(--space-3)">Reenviar</button>
+        </div>
+      }
+    }
+  </section>
+</div>
+
+<ui-confirm-dialog
+  [open]="confirm() !== null"
+  [title]="(confirm()?.ids?.length ?? 0) > 1 ? 'Excluir mensagens?' : 'Excluir mensagem?'"
+  [message]="confirm()?.text ?? ''"
+  confirmLabel="Excluir"
+  [busy]="working()"
+  (confirmed)="confirmDelete()"
+  (closed)="confirm.set(null)" />

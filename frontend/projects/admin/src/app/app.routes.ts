@@ -55,6 +55,26 @@ export const routes: Routes = [
         loadComponent: () => import('./features/artworks/artwork-editor-page').then((m) => m.ArtworkEditorPage),
       },
       {
+        path: 'mensagens',
+        title: t('Mensagens'),
+        loadComponent: () => import('./features/messages/messages-page').then((m) => m.MessagesPage),
+      },
+      {
+        path: 'mensagens/:id',
+        title: t('Mensagem'),
+        loadComponent: () => import('./features/messages/messages-page').then((m) => m.MessagesPage),
+      },
+      {
+        path: 'configuracoes/contato',
+        title: t('Contato'),
+        loadComponent: () => import('./features/settings/contact-settings-page').then((m) => m.ContactSettingsPage),
+      },
+      {
+        path: 'configuracoes/respostas-automaticas',
+        title: t('Respostas automáticas'),
+        loadComponent: () => import('./features/settings/auto-replies-page').then((m) => m.AutoRepliesPage),
+      },
+      {
         path: 'traducoes',
         title: t('Traduções'),
         loadComponent: () => import('./features/translations/translations-page').then((m) => m.TranslationsPage),

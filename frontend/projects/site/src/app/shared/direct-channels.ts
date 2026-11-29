@@ -1,8 +1,10 @@
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { UiButton } from '@tm/ui';
 import type { ArtworkCardData } from '../core/api/models';
 import { ContactLinks } from '../core/contact-links';
 import { I18n } from '../core/i18n';
+import { SiteConfig } from '../core/site-config';
 import { Icon } from './icon';
 
 /**
@@ -12,7 +14,7 @@ import { Icon } from './icon';
 @Component({
   selector: 'tm-direct-channels',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UiButton, Icon],
+  imports: [UiButton, Icon, RouterLink],
   host: { class: 'tm-channels', '[class.tm-channels--stacked]': 'stacked()' },
   template: `
     @if (contact.whatsapp(artwork()); as wa) {
@@ -30,9 +32,10 @@ import { Icon } from './icon';
       </a>
     }
     @if (showEmail()) {
-      @if (contact.email(artwork()); as mail) {
-        <a uiButton="link" [href]="mail">{{ i18n.t('artwork.askEmail') }} →</a>
-      }
+      <!-- Formulário de contato já ligado à obra (a mensagem chega no painel com a obra) -->
+      <a uiButton="link" [routerLink]="contactPath()" [queryParams]="artwork() ? { obra: artwork()!.slug } : null">
+        {{ i18n.t('artwork.askEmail') }} →
+      </a>
     }
   `,
   styles: `
@@ -44,6 +47,8 @@ import { Icon } from './icon';
 export class DirectChannels {
   protected readonly contact = inject(ContactLinks);
   protected readonly i18n = inject(I18n);
+  private readonly config = inject(SiteConfig);
+  protected readonly contactPath = computed(() => this.config.pagePath('contact', this.i18n.locale()));
 
   readonly artwork = input<ArtworkCardData | null>(null);
   readonly stacked = input(false);

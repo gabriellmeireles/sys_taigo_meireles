@@ -36,8 +36,8 @@ class ShellController extends Controller
     {
         $entries = [];
         foreach (array_keys($routes->pageSlugs()) as $key) {
-            if (in_array($key, ['about', 'exhibitions', 'studio', 'press', 'contact'], true)) {
-                continue; // páginas ainda não publicadas (etapas 6 e 7)
+            if (in_array($key, ['about', 'exhibitions', 'studio', 'press'], true)) {
+                continue; // páginas ainda não publicadas (etapa 7)
             }
             $alternates = [];
             foreach ($routes->locales() as $code) {

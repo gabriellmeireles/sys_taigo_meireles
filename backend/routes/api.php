@@ -3,13 +3,16 @@
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ArtworkController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContactSettingsController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\TechniqueController;
 use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\Auth\PasswordController;
 use App\Http\Controllers\Admin\Auth\SessionController;
 use App\Http\Controllers\Public\ArtworkController as PublicArtworkController;
+use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\SiteController;
 use Illuminate\Support\Facades\Route;
@@ -18,7 +21,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | API REST — prefixo /api/v1 (bootstrap/app.php)
 |--------------------------------------------------------------------------
-| /api/v1/public/...  site público (sem login, somente leitura)
+| /api/v1/public/...  site público (sem login; leitura + formulário de contato)
 | /api/v1/admin/...   painel (login por sessão, Sanctum modo SPA)
 | Organização por domínio: docs/05-arquitetura.md §6.3
 */
@@ -34,6 +37,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('artworks/available', [PublicArtworkController::class, 'available']);
     Route::get('artworks/{slug}', [PublicArtworkController::class, 'show']);
     Route::get('artworks/{slug}/related', [PublicArtworkController::class, 'related']);
+    Route::post('contact-messages', [ContactController::class, 'store'])->middleware('throttle:contact');
 });
 
 Route::prefix('admin')->group(function () {
@@ -75,6 +79,23 @@ Route::prefix('admin')->group(function () {
         Route::get('translations/progress', [TranslationController::class, 'progress']);
         Route::post('translations/{type}/{id}/{locale}/auto', [TranslationController::class, 'auto'])
             ->whereNumber('id')->middleware('throttle:30,1');
+
+        // Mensagens do formulário (caixa de entrada)
+        Route::get('messages', [MessageController::class, 'index']);
+        Route::get('messages/unread-count', [MessageController::class, 'unreadCount']);
+        Route::patch('messages/bulk', [MessageController::class, 'bulk']);
+        Route::get('messages/{message}', [MessageController::class, 'show'])->whereNumber('message');
+        Route::patch('messages/{message}', [MessageController::class, 'update'])->whereNumber('message');
+        Route::delete('messages/{message}', [MessageController::class, 'destroy'])->whereNumber('message');
+        Route::post('messages/{message}/resend', [MessageController::class, 'resend'])->whereNumber('message')->middleware('throttle:10,1');
+
+        // Configurações de contato e respostas automáticas
+        Route::get('settings/contact', [ContactSettingsController::class, 'show']);
+        Route::put('settings/contact', [ContactSettingsController::class, 'update']);
+        Route::post('settings/contact/test-email', [ContactSettingsController::class, 'testEmail'])->middleware('throttle:5,1');
+        Route::get('settings/auto-replies', [ContactSettingsController::class, 'autoReplies']);
+        Route::put('settings/auto-replies/{locale}', [ContactSettingsController::class, 'updateAutoReply']);
+        Route::post('settings/auto-replies/{locale}/test', [ContactSettingsController::class, 'testAutoReply'])->middleware('throttle:5,1');
 
         // Mídia (imagens)
         Route::post('media', [MediaController::class, 'store']);

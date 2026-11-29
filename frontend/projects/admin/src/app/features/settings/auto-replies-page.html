@@ -1,0 +1,58 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Ajustes</span>
+    <h1>Respostas automáticas</h1>
+  </div>
+</div>
+
+@if (loadError()) {
+  <section class="adm-panel">
+    <ui-state kind="error" [title]="loadError()!">
+      <button uiButton="secondary" type="button" (click)="load()">Tentar novamente</button>
+    </ui-state>
+  </section>
+} @else if (!data()) {
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="8" /></section>
+} @else {
+  <p class="ui-body-sm ui-muted" style="margin-bottom: var(--space-5)">
+    Quem envia o formulário recebe esta confirmação no idioma em que estava navegando.
+    Variáveis: <code>{{ '{nome}' }}</code>, <code>{{ '{mensagem}' }}</code>, <code>{{ '{site}' }}</code>.
+  </p>
+
+  <div class="adm-locale-tabs" role="group" aria-label="Idioma">
+    @for (l of locales; track l) {
+      <button type="button" [attr.aria-pressed]="tab() === l" (click)="select(l)">
+        {{ localeLabels[l] }}
+        @if (!data()!.templates[l].is_enabled) { <span class="ui-caption">(desligada)</span> }
+      </button>
+    }
+  </div>
+
+  <div class="adm-reply">
+    <form class="adm-panel" [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label class="adm-switch">
+        <input type="checkbox" formControlName="is_enabled" />
+        <span>Enviar confirmação em {{ localeLabels[tab()] }}</span>
+      </label>
+      <div class="ui-stack" style="--stack-gap: var(--space-5); margin-top: var(--space-5)">
+        <ui-form-field label="Assunto" [required]="true" [error]="errors()['subject'] ?? null">
+          <input uiInput type="text" formControlName="subject" maxlength="200" />
+        </ui-form-field>
+        <ui-form-field label="Texto" [required]="true" [error]="errors()['body'] ?? null">
+          <textarea uiInput formControlName="body" rows="10" maxlength="5000"></textarea>
+        </ui-form-field>
+      </div>
+      <div class="ui-cluster" style="margin-top: var(--space-5); justify-content: flex-end">
+        <button uiButton="secondary" type="button" [loading]="testing()" [disabled]="form.dirty" (click)="sendTest()"
+                [attr.title]="form.dirty ? 'Salve antes de enviar o teste' : null">Enviar teste para mim</button>
+        <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+      </div>
+    </form>
+
+    <section class="adm-panel adm-reply__preview" aria-label="Pré-visualização">
+      <p class="ui-eyebrow">Pré-visualização</p>
+      <p class="adm-reply__subject">{{ preview().subject }}</p>
+      <div class="adm-reply__body">{{ preview().body }}</div>
+    </section>
+  </div>
+}

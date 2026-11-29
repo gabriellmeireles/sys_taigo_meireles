@@ -6,8 +6,8 @@ import type { PageKey } from './core/api/models';
 
 const soon = () => import('./features/soon/soon-page').then((m) => m.SoonPage);
 
-/** Páginas das próximas etapas (6 e 7): por enquanto, "Em breve" com os canais diretos. */
-const SOON_PAGES: PageKey[] = ['about', 'exhibitions', 'studio', 'press', 'contact', 'privacy', 'terms'];
+/** Páginas da etapa 7: por enquanto, "Em breve". */
+const SOON_PAGES: PageKey[] = ['about', 'exhibitions', 'studio', 'press', 'privacy', 'terms'];
 
 export const routes: Routes = [
   // Raiz: escolhe o idioma (lembrado → navegador → inglês) e redireciona
@@ -29,6 +29,7 @@ export const routes: Routes = [
     data: { mode: 'available' },
     loadComponent: () => import('./features/gallery/gallery-page').then((m) => m.GalleryPage),
   }),
+  localized({ matcher: pageMatcher('contact'), loadComponent: () => import('./features/contact/contact-page').then((m) => m.ContactPage) }),
   localized({ matcher: artworkMatcher, loadComponent: () => import('./features/artwork/artwork-page').then((m) => m.ArtworkPage) }),
   ...SOON_PAGES.map((key) => localized({ matcher: pageMatcher(key), data: { pageKey: key }, loadComponent: soon })),
 

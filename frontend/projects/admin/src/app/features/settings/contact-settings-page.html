@@ -1,0 +1,82 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Ajustes</span>
+    <h1>Contato</h1>
+  </div>
+</div>
+
+@if (loadError()) {
+  <section class="adm-panel">
+    <ui-state kind="error" [title]="loadError()!">
+      <button uiButton="secondary" type="button" (click)="load()">Tentar novamente</button>
+    </ui-state>
+  </section>
+} @else if (!loaded()) {
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="8" /></section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="adm-panel">
+      <h2>Formulário do site</h2>
+      <div class="adm-fields">
+        <ui-form-field label="E-mail que recebe as mensagens" [required]="true" [error]="err('recipient_email')"
+                       hint="Único destinatário. Não aparece no site.">
+          <input uiInput type="email" formControlName="recipient_email" autocomplete="off" />
+        </ui-form-field>
+        <div class="adm-test-mail">
+          <button uiButton="secondary" type="button" [loading]="testing()" (click)="sendTest()">Enviar e-mail de teste</button>
+          <p class="ui-caption">Envia para o e-mail salvo. Salve antes de testar um endereço novo.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Canais diretos</h2>
+      <div class="adm-fields">
+        <ui-form-field label="WhatsApp" [error]="err('whatsapp_number')" hint="Com código do país e DDD, ex.: +55 11 99999-9999. Vazio esconde o botão no site.">
+          <input uiInput type="tel" formControlName="whatsapp_number" autocomplete="off" />
+        </ui-form-field>
+        <ui-form-field label="Usuário do Instagram" [error]="err('instagram_username')" hint="Sem o @. Abre a conversa (DM) no Instagram.">
+          <input uiInput type="text" formControlName="instagram_username" autocomplete="off" />
+        </ui-form-field>
+        <ui-form-field label="Endereço do perfil no Instagram" [error]="err('instagram_url')" hint="Opcional. Sem ele, o site usa instagram.com/usuário.">
+          <input uiInput type="url" formControlName="instagram_url" placeholder="https://www.instagram.com/…" />
+        </ui-form-field>
+        <ui-form-field label="E-mail público" [error]="err('public_email')" hint="Opcional. Aparece no rodapé e na página Contato.">
+          <input uiInput type="email" formControlName="public_email" />
+        </ui-form-field>
+        <ui-form-field label="Telefone público" [error]="err('public_phone')" hint="Opcional.">
+          <input uiInput type="tel" formControlName="public_phone" />
+        </ui-form-field>
+        <ui-form-field label="Cidade / ateliê" [error]="err('studio_city')" hint="Opcional.">
+          <input uiInput type="text" formControlName="studio_city" />
+        </ui-form-field>
+      </div>
+    </section>
+
+    <section class="adm-panel" formGroupName="messages">
+      <h2>Mensagens pré-preenchidas</h2>
+      <p class="ui-body-sm ui-muted" style="margin-bottom: var(--space-4)">
+        Escritas à mão em cada idioma (sem tradução automática). O visitante pode mudar o texto antes de enviar.
+      </p>
+      <div class="adm-locale-tabs" role="group" aria-label="Idioma">
+        @for (l of locales; track l) {
+          <button type="button" [attr.aria-pressed]="tab() === l" (click)="tab.set(l)">{{ localeLabels[l] }}</button>
+        }
+      </div>
+      @for (l of locales; track l) {
+        <div [formGroupName]="l" [hidden]="tab() !== l" class="ui-stack" style="--stack-gap: var(--space-5)">
+          @for (f of messageFields; track f) {
+            <ui-form-field [label]="fieldLabels[f].label" [hint]="fieldLabels[f].hint" [error]="err('messages.' + l + '.' + f)">
+              <textarea uiInput [formControlName]="f" rows="2" maxlength="500"></textarea>
+            </ui-form-field>
+          }
+        </div>
+      }
+    </section>
+
+    <div class="adm-actions">
+      <span class="adm-actions__note">Salvar publica no site na hora.</span>
+      <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </form>
+}

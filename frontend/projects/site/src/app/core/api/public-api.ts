@@ -17,6 +17,18 @@ export interface ArtworkQuery {
   page?: number;
 }
 
+export interface ContactPayload {
+  name: string;
+  email: string;
+  phone: string | null;
+  message: string;
+  locale: SiteLocale;
+  artwork: string | null;
+  source_path: string;
+  website: string;
+  elapsed_ms: number;
+}
+
 /** Cliente HTTP da API pública (somente leitura, sem cookies). */
 @Injectable({ providedIn: 'root' })
 export class PublicApi {
@@ -57,6 +69,11 @@ export class PublicApi {
 
   related(slug: string, locale: SiteLocale): Observable<ArtworkCardData[]> {
     return this.get<ArtworkCardData[]>(`artworks/${encodeURIComponent(slug)}/related`, locale);
+  }
+
+  /** Formulário de contato (anti-spam: campo armadilha "website" e tempo de preenchimento). */
+  sendContact(payload: ContactPayload): Observable<unknown> {
+    return this.http.post(`${this.base}/contact-messages`, payload);
   }
 
   resolve(path: string): Observable<RouteMeta> {

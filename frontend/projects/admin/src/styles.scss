@@ -93,6 +93,17 @@ body {
   cursor: default;
 }
 
+.adm-sidebar__badge {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: var(--fs-caption);
+  line-height: 22px;
+  text-align: center;
+}
+
 .adm-sidebar__tag {
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
@@ -625,4 +636,63 @@ body {
 
 .adm-notice--error {
   border-left-color: var(--color-error);
+}
+
+// ---------- Configurações ----------
+.adm-test-mail {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+
+  @media (min-width: 768px) {
+    padding-top: 30px; // alinha com o campo ao lado (altura do rótulo)
+  }
+
+  [uiButton] {
+    justify-self: start;
+  }
+}
+
+.adm-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  cursor: pointer;
+
+  input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-charcoal);
+  }
+}
+
+// Respostas automáticas: formulário + pré-visualização
+.adm-reply {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 3fr 2fr;
+
+    .adm-panel + .adm-panel {
+      margin-top: 0;
+    }
+  }
+}
+
+.adm-reply__preview {
+  display: grid;
+  gap: var(--space-3);
+  background: var(--color-mist);
+}
+
+.adm-reply__subject {
+  font-weight: 600;
+}
+
+.adm-reply__body {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }

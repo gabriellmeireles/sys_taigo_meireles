@@ -37,12 +37,6 @@ export class ContactLinks {
     return this.channels().instagram_url;
   }
 
-  email(artwork?: Pick<ArtworkCardData, 'title' | 'year' | 'path'> | null): string | null {
-    const address = this.channels().public_email;
-    if (!address) return null;
-    return artwork ? `mailto:${address}?subject=${encodeURIComponent(`${artwork.title} (${artwork.year})`)}` : `mailto:${address}`;
-  }
-
   /** Antes de abrir a DM: copia a referência da obra e avisa. Não impede a navegação. */
   copyInstagramReference(artwork: Pick<ArtworkCardData, 'title' | 'year' | 'path'>): void {
     const template = this.channels().messages?.[this.i18n.locale()]?.instagram_copy_text ?? '{titulo} ({ano}) {url}';
