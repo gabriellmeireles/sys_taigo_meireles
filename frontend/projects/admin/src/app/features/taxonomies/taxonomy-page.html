@@ -41,7 +41,7 @@
       <button uiButton="primary" type="button" (click)="startNew()">Cadastrar a primeira</button>
     </ui-state>
   } @else {
-    <table class="adm-table">
+    <table class="adm-table adm-table--simple">
       <caption class="ui-visually-hidden">{{ title() }} na ordem em que aparecem no site</caption>
       <thead>
         <tr>
@@ -71,7 +71,7 @@
                         (click)="move(i, 1)" [attr.aria-label]="'Descer ' + item.name">↓</button>
               </span>
             </td>
-            <td>
+            <td class="adm-table__actions">
               <span class="ui-cluster" style="--cluster-gap: var(--space-4); justify-content: flex-end">
                 <button uiButton="link" type="button" (click)="startEdit(item)">Editar</button>
                 <button uiButton="link" type="button" (click)="toDelete.set(item)">Excluir</button>

@@ -331,6 +331,21 @@ body {
     .adm-table__thumb {
       grid-row: span 4;
     }
+
+    // Sem miniatura (categorias, técnicas, séries): uma coluna só
+    &--simple tbody tr {
+      grid-template-columns: 1fr;
+    }
+
+    // Ações lado a lado, alinhadas à esquerda, separadas do conteúdo
+    .adm-table__actions {
+      margin-top: var(--space-2);
+
+      .ui-cluster {
+        flex-wrap: nowrap;
+        justify-content: flex-start !important;
+      }
+    }
   }
 }
 

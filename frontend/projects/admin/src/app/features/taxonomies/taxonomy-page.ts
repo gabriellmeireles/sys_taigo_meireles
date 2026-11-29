@@ -31,7 +31,8 @@ export class TaxonomyPage {
   /** Singular, ex.: "série" / "técnica" / "categoria". */
   readonly noun = input.required<string>();
   /** Gênero para "Nova"/"Novo". */
-  readonly feminine = input(true);
+  // Com withComponentInputBinding, dado ausente na rota chega como undefined: vale o padrão (feminino)
+  readonly feminine = input(true, { transform: (v: boolean | undefined) => v ?? true });
 
   protected readonly items = signal<Taxonomy[] | null>(null);
   protected readonly loadError = signal<string | null>(null);
