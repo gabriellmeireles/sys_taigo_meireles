@@ -114,12 +114,23 @@
     <!-- 2. Imagens -->
     <section class="adm-panel" aria-labelledby="sec-imagens">
       <h2 id="sec-imagens">Imagens</h2>
-      <label class="adm-dropzone" [class.is-dragging]="dragging()"
-             (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
-        <input type="file" multiple [accept]="accept" class="ui-visually-hidden" (change)="onFiles($any($event.target).files); $any($event.target).value = ''" />
-        <span>Arraste imagens aqui ou <span class="ui-btn ui-btn--link">selecione os arquivos</span></span>
-        <span class="ui-caption">JPG, PNG, TIFF ou WebP, até {{ maxMb }} MB cada. A primeira vira a principal.</span>
-      </label>
+      <!-- Duas origens lado a lado: enviar do computador ou escolher na Mídia -->
+      <div class="adm-source">
+        <label class="adm-dropzone adm-source__option" [class.is-dragging]="dragging()"
+               (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+          <input type="file" multiple [accept]="accept" class="ui-visually-hidden" (change)="onFiles($any($event.target).files); $any($event.target).value = ''" />
+          <svg class="adm-source__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v4h14v-4" /></svg>
+          <span>Arraste imagens aqui ou <span class="ui-btn ui-btn--link">selecione os arquivos</span></span>
+          <span class="ui-caption">JPG, PNG, TIFF ou WebP, até {{ maxMb }} MB cada. A primeira vira a principal.</span>
+        </label>
+        <span class="adm-source__or" aria-hidden="true">ou</span>
+        <button type="button" class="adm-source__option adm-source__media" (click)="picker.open()">
+          <svg class="adm-source__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+          <span>Escolher da <span class="adm-source__strong">Mídia</span></span>
+          <span class="ui-caption">Imagens que já estão na biblioteca.</span>
+        </button>
+      </div>
+      <adm-media-picker #picker [multiple]="true" [excluded]="images.mediaIds()" (picked)="images.addExisting($event); uploadProblems.set([])" />
       @if (err('images')) {
         <p class="ui-field__error" style="margin-top: var(--space-3)">{{ err('images') }}</p>
       }

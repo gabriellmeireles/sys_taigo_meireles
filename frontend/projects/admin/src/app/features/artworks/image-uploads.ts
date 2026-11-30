@@ -48,6 +48,34 @@ export class ImageUploads {
     this.items().filter((i) => i.state === 'processing').forEach((i) => this.poll(i.key, i.media!.id));
   }
 
+  /**
+   * Imagens escolhidas da biblioteca (já enviadas): entram como prontas, sem novo upload.
+   * Com replace, trocam a atual (campos de uma imagem só). Repetidas são ignoradas.
+   */
+  addExisting(media: Media[], replace = false): void {
+    if (replace) {
+      this.subs.forEach((s) => s.unsubscribe());
+      this.subs.clear();
+      this.items.set([]);
+    }
+    const present = new Set(this.items().map((i) => i.media?.id));
+    for (const m of media) {
+      if (present.has(m.id)) continue;
+      present.add(m.id);
+      const key = `m${m.id}-${++this.counter}`;
+      const isFirst = this.items().length === 0;
+      const state: EditorImage['state'] = m.status === 'failed' ? 'failed' : m.status === 'ready' ? 'ready' : 'processing';
+      this.items.update((list) => [...list, { key, fileName: m.original_filename, state, progress: 100, error: m.error, media: m, isPrimary: isFirst }]);
+      if (state === 'processing') this.poll(key, m.id);
+    }
+    this.changed.set(true);
+  }
+
+  /** Ids das imagens que já estão no campo. */
+  mediaIds(): number[] {
+    return this.items().map((i) => i.media?.id).filter((id): id is number => id !== undefined);
+  }
+
   /** Valida no navegador (tipo e tamanho) e envia cada arquivo. */
   add(files: FileList | File[]): string[] {
     const problems: string[] = [];

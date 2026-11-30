@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, 
 import { UiButton, UiProgress } from '@tm/ui';
 import { Media } from '../core/api/models';
 import { ACCEPTED_TYPES, ImageUploads, MAX_UPLOAD_MB } from '../features/artworks/image-uploads';
+import { MediaPicker } from './media-picker';
 
 /**
  * Campo de imagem (uma ou várias) com envio, progresso, processamento e ordem.
@@ -10,19 +11,30 @@ import { ACCEPTED_TYPES, ImageUploads, MAX_UPLOAD_MB } from '../features/artwork
 @Component({
   selector: 'adm-image-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UiButton, UiProgress],
+  imports: [UiButton, UiProgress, MediaPicker],
   providers: [ImageUploads],
   template: `
     <p class="ui-field__label">{{ label() }} @if (required()) { <span class="ui-field__required" aria-hidden="true">*</span> }</p>
     @if (multiple() || images.items().length === 0) {
-      <label class="adm-dropzone adm-dropzone--compact" [class.is-dragging]="dragging()"
-             (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
-        <input type="file" [multiple]="multiple()" [accept]="accept" class="ui-visually-hidden"
-               (change)="onFiles($any($event.target).files); $any($event.target).value = ''" />
-        <span>Arraste {{ multiple() ? 'imagens' : 'a imagem' }} aqui ou <span class="ui-btn ui-btn--link">selecione</span></span>
-        <span class="ui-caption">{{ hint() || ('JPG, PNG, TIFF ou WebP, até ' + maxMb + ' MB.') }}</span>
-      </label>
+      <!-- Duas origens lado a lado: enviar do computador ou escolher na Mídia -->
+      <div class="adm-source">
+        <label class="adm-dropzone adm-dropzone--compact adm-source__option" [class.is-dragging]="dragging()"
+               (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+          <input type="file" [multiple]="multiple()" [accept]="accept" class="ui-visually-hidden"
+                 (change)="onFiles($any($event.target).files); $any($event.target).value = ''" />
+          <svg class="adm-source__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m0 0-4 4m4-4 4 4M5 15v4h14v-4" /></svg>
+          <span>Arraste {{ multiple() ? 'imagens' : 'a imagem' }} aqui ou <span class="ui-btn ui-btn--link">selecione</span></span>
+          <span class="ui-caption">{{ hint() || ('JPG, PNG, TIFF ou WebP, até ' + maxMb + ' MB.') }}</span>
+        </label>
+        <span class="adm-source__or" aria-hidden="true">ou</span>
+        <button type="button" class="adm-source__option adm-source__media" (click)="picker.open()">
+          <svg class="adm-source__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" /></svg>
+          <span>Escolher da <span class="adm-source__strong">Mídia</span></span>
+          <span class="ui-caption">{{ multiple() ? 'Imagens' : 'Uma imagem' }} que já {{ multiple() ? 'estão' : 'está' }} na biblioteca.</span>
+        </button>
+      </div>
     }
+    <adm-media-picker #picker [multiple]="multiple()" [excluded]="images.mediaIds()" (picked)="onPicked($event)" />
     @if (error()) { <p class="ui-field__error">{{ error() }}</p> }
     @for (p of problems(); track p) { <p class="ui-field__error">{{ p }}</p> }
 
@@ -111,6 +123,12 @@ export class ImageField {
     const list = this.multiple() ? Array.from(files) : [files[0]];
     if (!this.multiple()) this.images.items().forEach((i) => this.images.remove(i.key));
     this.problems.set(this.images.add(list));
+  }
+
+  /** Escolhidas na Mídia: entram sem novo envio (campo de uma imagem: substitui). */
+  protected onPicked(media: Media[]): void {
+    this.problems.set([]);
+    this.images.addExisting(media, !this.multiple());
   }
 
   protected onDrop(event: DragEvent): void {

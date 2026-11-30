@@ -40,6 +40,7 @@ import {
   TranslationState,
 } from '../../core/api/models';
 import { HasUnsavedChanges } from '../../core/auth/guards';
+import { MediaPicker } from '../../shared/media-picker';
 import { ACCEPTED_TYPES, ImageUploads, MAX_UPLOAD_MB } from './image-uploads';
 
 type TranslationForm = FormGroup<{
@@ -57,7 +58,7 @@ type TranslationForm = FormGroup<{
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiProgress,
-    UiSkeleton, UiState, UiTranslationBadge,
+    UiSkeleton, UiState, UiTranslationBadge, MediaPicker,
   ],
   providers: [ImageUploads],
   templateUrl: './artwork-editor-page.html',
