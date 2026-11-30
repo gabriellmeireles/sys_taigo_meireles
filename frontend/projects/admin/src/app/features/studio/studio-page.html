@@ -87,11 +87,16 @@
           </div>
           <span class="ui-caption">{{ themeLabels[item.theme] }}@if (item.layout_hint !== 'normal') { · {{ item.layout_hint === 'wide' ? 'larga' : 'alta' }} }</span>
           <span class="ui-body-sm">{{ item.translations['pt-BR']?.caption || item.translations['pt-BR']?.title || '(sem legenda)' }}</span>
-          <div class="adm-image__actions">
-            <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="first" (click)="move(item, -1)" aria-label="Mover para antes">←</button>
-            <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="last" (click)="move(item, 1)" aria-label="Mover para depois">→</button>
-            <button uiButton="link" type="button" (click)="open(item)">Editar</button>
-            <button uiButton="link" type="button" (click)="toDelete.set(item)">Excluir</button>
+          <!-- Ordem (setas) em cima; Editar e Excluir lado a lado embaixo -->
+          <div class="adm-studio-actions">
+            <div class="adm-studio-actions__order">
+              <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="first" (click)="move(item, -1)" aria-label="Mover para antes">←</button>
+              <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="last" (click)="move(item, 1)" aria-label="Mover para depois">→</button>
+            </div>
+            <div class="adm-studio-actions__links">
+              <button uiButton="link" type="button" (click)="open(item)">Editar</button>
+              <button uiButton="link" type="button" (click)="toDelete.set(item)">Excluir</button>
+            </div>
           </div>
         </li>
       }
