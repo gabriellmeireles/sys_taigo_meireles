@@ -31,7 +31,7 @@ export class Shell {
 
   protected readonly menuOpen = signal(false);
 
-  /** Itens sem link chegam nas próximas etapas. */
+  /** Menu lateral. Item sem link aparece como "em breve". */
   protected readonly groups: { title: string | null; items: NavItem[] }[] = [
     { title: null, items: [{ label: 'Dashboard', link: '/dashboard' },{ label: 'Mensagens', link: '/mensagens', badge: true }] },
     {
@@ -45,17 +45,18 @@ export class Shell {
         { label: 'Exposições', link: '/exposicoes' },
         { label: 'Ateliê', link: '/atelie' },
         { label: 'Imprensa', link: '/imprensa' },
-        { label: 'Mídia' },
+        { label: 'Mídia', link: '/midia' },
       ],
     },
-    { title: 'Idiomas', items: [{ label: 'Traduções', link: '/traducoes' }, { label: 'SEO' }] },
+    { title: 'Idiomas', items: [{ label: 'Traduções', link: '/traducoes' }, { label: 'SEO', link: '/seo' }] },
     {
       title: 'Ajustes',
       items: [
         { label: 'Contato', link: '/configuracoes/contato' },
         { label: 'Respostas automáticas', link: '/configuracoes/respostas-automaticas' },
-        { label: 'Site' },
-        { label: 'Administradores' },
+        { label: 'Site', link: '/configuracoes/site' },
+        { label: 'Administradores', link: '/administradores' },
+        { label: 'Minha conta', link: '/minha-conta' },
       ],
     },
   ];

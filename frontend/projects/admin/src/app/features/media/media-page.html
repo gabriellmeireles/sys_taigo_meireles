@@ -1,0 +1,206 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Conteúdo</span>
+    <h1>Mídia</h1>
+  </div>
+</div>
+
+<div class="mdl-layout" [class.has-detail]="selected() !== null">
+  <section class="adm-panel mdl-list" aria-label="Arquivos">
+    <!-- Envio: imagens e PDFs, vários de uma vez -->
+    <label class="adm-dropzone adm-dropzone--compact mdl-drop" [class.is-dragging]="dragging()"
+           (dragover)="$event.preventDefault(); dragging.set(true)" (dragleave)="dragging.set(false)" (drop)="onDrop($event)">
+      <input type="file" multiple [accept]="accept" class="ui-visually-hidden"
+             (change)="enqueue($any($event.target).files); $any($event.target).value = ''" />
+      <span>Arraste imagens ou PDFs aqui ou <span class="ui-btn ui-btn--link">selecione arquivos</span></span>
+      <span class="ui-caption">JPG, PNG, TIFF, WebP ou PDF, até {{ maxMb }} MB cada. As imagens ganham versões otimizadas em seguida.</span>
+    </label>
+
+    @if (uploads().length) {
+      <ul class="mdl-uploads" aria-live="polite">
+        @for (u of uploads(); track u.key) {
+          <li class="mdl-upload" [attr.data-state]="u.state">
+            <span class="mdl-upload__name">{{ u.name }}</span>
+            @switch (u.state) {
+              @case ('waiting') { <span class="ui-caption">Na fila</span> }
+              @case ('uploading') { <ui-progress [value]="u.progress" [label]="'Enviando ' + u.name" /> }
+              @case ('done') { <span class="ui-caption">✓ Enviado</span> }
+              @case ('failed') {
+                <span class="ui-field__error">{{ u.error }}</span>
+                <button uiButton="link" type="button" (click)="dismissUpload(u.key)" [attr.aria-label]="'Remover aviso de ' + u.name">Ok</button>
+              }
+            }
+          </li>
+        }
+      </ul>
+      @if (!uploading()) {
+        <button uiButton="link" type="button" class="mdl-uploads__clear" (click)="clearFinished()">Limpar lista de envios</button>
+      }
+    }
+
+    <div class="mdl-tools">
+      <label class="mdl-search">
+        <span class="ui-visually-hidden">Buscar pelo nome do arquivo</span>
+        <input class="ui-input" type="search" placeholder="Buscar pelo nome do arquivo…" (input)="onSearch($any($event.target).value)" />
+      </label>
+      <div class="adm-segmented" role="group" aria-label="Tipo de arquivo">
+        @for (k of kinds; track k.value) {
+          <button type="button" [attr.aria-pressed]="filters().kind === k.value" (click)="setFilter({ kind: k.value })">{{ k.label }}</button>
+        }
+      </div>
+      <label class="mdl-filter">
+        <span class="ui-visually-hidden">Mostrar</span>
+        <select class="ui-input" [value]="filters().filter" (change)="setFilter({ filter: $any($event.target).value })">
+          @for (o of filterOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
+        </select>
+      </label>
+    </div>
+
+    @if (meta(); as m) {
+      <p class="mdl-count" role="status">{{ m.total }} {{ m.total === 1 ? 'arquivo' : 'arquivos' }}</p>
+    }
+
+    @if (listError()) {
+      <ui-state kind="error" [title]="listError()!">
+        <button uiButton="secondary" type="button" (click)="load()">Tentar novamente</button>
+      </ui-state>
+    } @else if (items() === null) {
+      <ui-skeleton shape="text" [lines]="6" />
+    } @else if (items()!.length === 0) {
+      <ui-state title="Nenhum arquivo encontrado com estes filtros." />
+    } @else {
+      <ul class="mdl-grid" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
+        @for (m of items(); track m.id) {
+          <li>
+            <button type="button" class="mdl-card" [class.is-selected]="selected()?.id === m.id" (click)="open(m)"
+                    [attr.aria-label]="'Abrir ' + m.original_filename">
+              <span class="mdl-card__thumb" [style.background-color]="m.dominant_color">
+                @if (m.kind === 'document') {
+                  <span class="mdl-card__pdf" aria-hidden="true">PDF</span>
+                } @else if (m.preview_url) {
+                  <img [src]="m.preview_url" alt="" loading="lazy" />
+                }
+              </span>
+              <span class="mdl-card__name">{{ m.original_filename }}</span>
+              <span class="mdl-card__meta">
+                @if (m.status !== 'ready') { <span class="mdl-flag" [attr.data-status]="m.status">{{ statusLabels[m.status] }}</span> }
+                @if (m.kind === 'image' && !m.has_alt) { <span class="mdl-flag">Sem texto alt.</span> }
+                <span>{{ m.usage_count === 0 ? 'Sem uso' : 'Em uso' }}</span>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+
+      @if (meta(); as m) {
+        @if (m.last_page > 1) {
+          <nav class="adm-pagination" aria-label="Páginas">
+            <button uiButton="secondary" type="button" [disabled]="m.current_page <= 1" (click)="setFilter({ page: m.current_page - 1 })">← Anterior</button>
+            <span>Página {{ m.current_page }} de {{ m.last_page }}</span>
+            <button uiButton="secondary" type="button" [disabled]="m.current_page >= m.last_page" (click)="setFilter({ page: m.current_page + 1 })">Próxima →</button>
+          </nav>
+        }
+      }
+    }
+  </section>
+
+  @if (selected(); as d) {
+    <section class="adm-panel mdl-detail" id="media-detail" tabindex="-1" aria-labelledby="media-detail-title">
+      <div class="mdl-detail__head">
+        <h2 id="media-detail-title">{{ d.original_filename }}</h2>
+        <button uiButton="link" type="button" (click)="close()">Fechar</button>
+      </div>
+
+      <div class="mdl-detail__preview" [style.background-color]="d.dominant_color">
+        @if (d.kind === 'document') {
+          <span class="mdl-card__pdf">PDF</span>
+        } @else if (d.preview_url) {
+          <img [src]="d.preview_url" [alt]="d.translations['pt-BR'].alt_text || ''" />
+        }
+      </div>
+
+      <dl class="mdl-facts">
+        <div><dt>Situação</dt><dd>{{ statusLabels[d.status] }}@if (d.error) { — {{ d.error }} }</dd></div>
+        @if (d.width) { <div><dt>Dimensões</dt><dd>{{ d.width }} × {{ d.height }} px</dd></div> }
+        <div><dt>Original</dt><dd>{{ size(d.size_bytes) }}</dd></div>
+        @if (d.optimized_bytes) { <div><dt>Versões otimizadas</dt><dd>{{ size(d.optimized_bytes) }} no total (WebP)</dd></div> }
+        <div><dt>Enviado em</dt><dd>{{ date(d.created_at) }}</dd></div>
+      </dl>
+
+      <div class="ui-cluster" style="--cluster-gap: var(--space-3); margin-top: var(--space-4)">
+        <a uiButton="secondary" [href]="d.original_url" target="_blank" rel="noopener">Baixar original</a>
+        @if (d.kind === 'image' && d.status !== 'processing' && d.status !== 'pending') {
+          <button uiButton="secondary" type="button" [loading]="working()" (click)="reprocess()">
+            {{ d.status === 'failed' ? 'Reprocessar' : 'Gerar versões de novo' }}
+          </button>
+        }
+      </div>
+
+      <h3 class="mdl-h3">Onde é usado</h3>
+      @if (d.usage.length) {
+        <ul class="mdl-usage">
+          @for (u of d.usage; track $index) {
+            <li>
+              <span class="mdl-usage__type">{{ u.type }}</span>
+              @if (u.link) { <a [routerLink]="u.link">{{ u.title }}</a> } @else { {{ u.title }} }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="adm-form-note">Não é usado em nenhum lugar do site.</p>
+      }
+
+      @if (d.kind === 'image') {
+        <h3 class="mdl-h3">Texto alternativo e legenda</h3>
+        <p class="adm-form-note">
+          O texto alternativo descreve a imagem para quem usa leitor de tela e para buscadores. Escrito à mão em cada idioma;
+          vazio em inglês ou espanhol, o site usa o português (e, sem nenhum, o título da obra).
+        </p>
+        <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="adm-locale-tabs" role="group" aria-label="Idioma">
+            @for (l of locales; track l) {
+              <button type="button" [attr.aria-pressed]="tab() === l" (click)="tab.set(l)">
+                {{ localeLabels[l] }}@if (tabHasError(l)) { <span aria-hidden="true"> !</span> }
+              </button>
+            }
+          </div>
+          @for (l of locales; track l) {
+            <div [formGroupName]="l" [hidden]="tab() !== l" class="ui-stack" style="--stack-gap: var(--space-4)">
+              <ui-form-field label="Texto alternativo" [error]="errors()['translations.' + l + '.alt_text'] || null"
+                             hint="Ex.: “Pintura a óleo de um tigre laranja sobre fundo azul”.">
+                <textarea uiInput formControlName="alt_text" rows="2" maxlength="300"></textarea>
+              </ui-form-field>
+              <ui-form-field label="Legenda" hint="Opcional. Aparece sob a imagem onde o site mostra legendas."
+                             [error]="errors()['translations.' + l + '.caption'] || null">
+                <textarea uiInput formControlName="caption" rows="2" maxlength="500"></textarea>
+              </ui-form-field>
+            </div>
+          }
+          <div class="ui-cluster" style="justify-content: flex-end; margin-top: var(--space-4)">
+            <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar textos' }}</button>
+          </div>
+        </form>
+      }
+
+      <div class="mdl-danger">
+        @if (d.usage.length) {
+          <p class="adm-form-note">Para excluir, tire o arquivo dos lugares acima.</p>
+        }
+        <button uiButton="link" type="button" [disabled]="d.usage.length > 0" (click)="confirmDelete.set(true)">Excluir arquivo</button>
+      </div>
+    </section>
+  } @else if (detailError()) {
+    <section class="adm-panel mdl-detail">
+      <ui-state kind="error" [title]="detailError()!" />
+    </section>
+  }
+</div>
+
+<ui-confirm-dialog
+  [open]="confirmDelete()"
+  [title]="'Excluir “' + (selected()?.original_filename ?? '') + '”?'"
+  message="O original e todas as versões otimizadas são apagados. Esta ação não pode ser desfeita."
+  confirmLabel="Excluir"
+  [busy]="working()"
+  (confirmed)="remove()"
+  (closed)="confirmDelete.set(false)" />

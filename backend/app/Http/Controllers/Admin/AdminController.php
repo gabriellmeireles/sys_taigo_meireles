@@ -40,13 +40,16 @@ class AdminController extends Controller
 
     public function update(Request $request, Admin $admin): AdminResource
     {
+        if ($request->has('email')) {
+            $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
+        }
         $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'min:2', 'max:120'],
+            ...AdminAccounts::profileRules($admin),
             'is_active' => ['sometimes', 'boolean'],
-        ]);
+        ], AdminAccounts::profileMessages());
 
-        if (array_key_exists('name', $data)) {
-            $admin->update(['name' => $data['name']]);
+        if (array_key_exists('name', $data) || array_key_exists('email', $data)) {
+            $this->accounts->updateProfile($admin, $data, $request->user());
         }
 
         if (array_key_exists('is_active', $data)) {

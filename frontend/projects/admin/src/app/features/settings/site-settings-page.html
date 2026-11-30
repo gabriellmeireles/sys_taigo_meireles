@@ -1,0 +1,119 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Ajustes</span>
+    <h1>Site</h1>
+  </div>
+</div>
+
+@if (loadError()) {
+  <section class="adm-panel">
+    <ui-state kind="error" [title]="loadError()!">
+      <button uiButton="secondary" type="button" (click)="load()">Tentar novamente</button>
+    </ui-state>
+  </section>
+} @else if (!loaded()) {
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="8" /></section>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="adm-panel" formGroupName="translations">
+      <h2>Textos do site</h2>
+      <p class="adm-form-note">
+        Escritos à mão em cada idioma (sem tradução automática). Campo vazio em inglês ou espanhol: o site usa o português.
+      </p>
+      <div class="adm-locale-tabs" role="group" aria-label="Idioma">
+        @for (l of locales; track l) {
+          <button type="button" [attr.aria-pressed]="tab() === l" (click)="tab.set(l)">
+            {{ localeLabels[l] }}@if (tabHasError(l)) { <span aria-hidden="true"> !</span><span class="ui-visually-hidden"> (com erro)</span> }
+          </button>
+        }
+      </div>
+      @for (l of locales; track l) {
+        <div [formGroupName]="l" [hidden]="tab() !== l" class="ui-stack" style="--stack-gap: var(--space-5)">
+          @for (f of textFields; track f) {
+            <ui-form-field [label]="fieldInfo[f].label" [hint]="fieldInfo[f].hint"
+                           [required]="l === 'pt-BR' && f === 'site_name'" [error]="err('translations.' + l + '.' + f)">
+              @if (fieldInfo[f].multiline) {
+                <textarea uiInput [formControlName]="f" rows="2" [maxlength]="fieldInfo[f].max"></textarea>
+              } @else {
+                <input uiInput type="text" [formControlName]="f" [maxlength]="fieldInfo[f].max" />
+              }
+            </ui-form-field>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="adm-panel">
+      <h2>Obras e preços</h2>
+      <label class="ui-toggle">
+        <input type="checkbox" role="switch" formControlName="hide_price_unless_available" />
+        <span class="ui-toggle__track" aria-hidden="true"></span>
+        <span class="ui-toggle__label">Mostrar preço só em obras disponíveis</span>
+        <span class="ui-toggle__state" data-on="Ligado" data-off="Desligado" aria-hidden="true"></span>
+      </label>
+      <p class="adm-form-note" style="margin-top: var(--space-2)">
+        Recomendado ligado: obras vendidas ou reservadas nunca mostram preço, mesmo com "Exibir preço" marcado na obra.
+      </p>
+
+      <fieldset class="adm-fieldset" style="margin-top: var(--space-5)">
+        <legend>Fundo da moldura das obras</legend>
+        <div class="adm-segmented adm-site-choice" role="radiogroup">
+          <label><input type="radio" formControlName="artwork_frame_bg" value="white" /> Branco</label>
+          <label><input type="radio" formControlName="artwork_frame_bg" value="mist" /> Cinza-claro</label>
+        </div>
+      </fieldset>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Redes sociais</h2>
+      <p class="adm-form-note">
+        Outros perfis do artista (Facebook, YouTube, Behance…). Entram nos dados para buscadores, ligando o site aos perfis.
+        O Instagram fica em <a routerLink="/configuracoes/contato">Contato</a>.
+      </p>
+      <div formArrayName="social_links" class="ui-stack" style="--stack-gap: var(--space-3)">
+        @for (c of links.controls; track $index; let i = $index) {
+          <div class="adm-site-link">
+            <ui-form-field [label]="'Perfil ' + (i + 1)" [error]="err('social_links.' + i)">
+              <input uiInput type="url" [formControlName]="i" placeholder="https://…" />
+            </ui-form-field>
+            <button uiButton="link" type="button" (click)="removeLink(i)" [attr.aria-label]="'Remover perfil ' + (i + 1)">Remover</button>
+          </div>
+        }
+      </div>
+      @if (links.length < 8) {
+        <button uiButton="secondary" type="button" style="margin-top: var(--space-4)" (click)="addLink()">+ Adicionar perfil</button>
+      }
+    </section>
+
+    <section class="adm-panel">
+      <h2>Guarda de dados</h2>
+      <div class="adm-fields">
+        <ui-form-field label="Mensagens do formulário" hint="Depois disso, as mensagens são apagadas automaticamente." [error]="err('message_retention_days')">
+          <select uiInput formControlName="message_retention">
+            @for (o of retentionOptions; track o.value) { <option [ngValue]="o.value">{{ o.label }}</option> }
+          </select>
+        </ui-form-field>
+        <ui-form-field label="Detalhe das visitas (dias)" [error]="err('analytics_raw_retention_days')"
+                       hint="De 30 a 365. Os totais do Dashboard ficam para sempre; só o detalhe por visita é apagado.">
+          <input uiInput type="number" formControlName="analytics_raw_retention_days" min="30" max="365" />
+        </ui-form-field>
+      </div>
+    </section>
+
+    <section class="adm-panel">
+      <h2>Definidos pelo sistema</h2>
+      <dl class="adm-site-facts">
+        <div><dt>Idioma de origem do conteúdo</dt><dd>Português (Brasil)</dd></div>
+        <div><dt>Idioma para visitantes de outros países</dt><dd>Inglês</dd></div>
+        <div><dt>Fuso horário</dt><dd>{{ readOnly().timezone === 'America/Sao_Paulo' ? 'São Paulo (horário de Brasília)' : readOnly().timezone }}</dd></div>
+      </dl>
+    </section>
+
+    <div class="adm-actions">
+      <span class="adm-actions__note">
+        @if (form.dirty) { Alterações não salvas. } @else { Salvar publica no site. }
+      </span>
+      <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </form>
+}

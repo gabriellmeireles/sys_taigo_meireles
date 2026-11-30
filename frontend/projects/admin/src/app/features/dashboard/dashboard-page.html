@@ -14,9 +14,9 @@
   </div>
   @if (preset() === 'custom') {
     <form class="db-custom" (submit)="$event.preventDefault(); applyCustom()">
-      <label>De <input class="ui-input" type="date" [max]="today" [value]="customFrom()"
+      <label><span class="db-custom__label">De</span> <input class="ui-input" type="date" [max]="today" [value]="customFrom()"
                        (change)="customFrom.set($any($event.target).value)" /></label>
-      <label>Até <input class="ui-input" type="date" [max]="today" [value]="customTo()"
+      <label><span class="db-custom__label">Até</span> <input class="ui-input" type="date" [max]="today" [value]="customTo()"
                         (change)="customTo.set($any($event.target).value)" /></label>
       <button uiButton="secondary" type="submit">Aplicar</button>
     </form>
@@ -71,11 +71,11 @@
                       [ariaLabel]="'Acessos e visitantes únicos ' + (data()!.period.granularity === 'hour' ? 'por hora' : 'por dia') + '. Use as setas para ver cada ponto; os números estão na tabela abaixo.'" />
       <details class="db-table">
         <summary>Ver os números em tabela</summary>
-        <table class="adm-table">
-          <thead><tr><th scope="col">{{ data()!.period.granularity === 'hour' ? 'Hora' : 'Dia' }}</th><th scope="col" class="num">Acessos</th><th scope="col" class="num">Visitantes únicos</th></tr></thead>
+        <table class="adm-table adm-table--keep">
+          <thead><tr><th scope="col">{{ data()!.period.granularity === 'hour' ? 'Hora' : 'Dia' }}</th><th scope="col" class="adm-num">Acessos</th><th scope="col" class="adm-num">Visitantes únicos</th></tr></thead>
           <tbody>
             @for (s of data()!.series; track s.key) {
-              <tr><td>{{ tableDate(s.key) }}</td><td class="num">{{ fmt(s.page_views) }}</td><td class="num">{{ fmt(s.unique_visitors) }}</td></tr>
+              <tr><td>{{ tableDate(s.key) }}</td><td class="adm-num">{{ fmt(s.page_views) }}</td><td class="adm-num">{{ fmt(s.unique_visitors) }}</td></tr>
             }
           </tbody>
         </table>
@@ -93,12 +93,12 @@
             }
           </ul>
           <div class="db-scroll" tabindex="0" role="region" aria-label="Tabela de contato por obra (role para os lados no celular)">
-          <table class="adm-table db-contact">
+          <table class="adm-table adm-table--keep db-contact">
             <thead>
               <tr>
                 <th scope="col">Obra</th>
-                @for (s of contactSeries; track s.key) { <th scope="col" class="num">{{ s.key === 'email' ? 'Formulário' : s.label }}</th> }
-                <th scope="col" class="num">Total</th>
+                @for (s of contactSeries; track s.key) { <th scope="col" class="adm-num">{{ s.key === 'email' ? 'Formulário' : s.label }}</th> }
+                <th scope="col" class="adm-num">Total</th>
               </tr>
             </thead>
             <tbody>
@@ -112,10 +112,10 @@
                       }
                     </span>
                   </td>
-                  <td class="num">{{ fmt(r.whatsapp) }}</td>
-                  <td class="num">{{ fmt(r.instagram) }}</td>
-                  <td class="num">{{ fmt(r.email) }}</td>
-                  <td class="num"><strong>{{ fmt(r.total) }}</strong></td>
+                  <td class="adm-num">{{ fmt(r.whatsapp) }}</td>
+                  <td class="adm-num">{{ fmt(r.instagram) }}</td>
+                  <td class="adm-num">{{ fmt(r.email) }}</td>
+                  <td class="adm-num"><strong>{{ fmt(r.total) }}</strong></td>
                 </tr>
               }
             </tbody>

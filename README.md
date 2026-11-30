@@ -104,8 +104,13 @@ http://localhost:4201 — entre com o administrador de teste (`backend/database/
 | `/obras` | Lista com busca, filtros por status e série, status editável na linha, miniatura e selos de tradução |
 | `/obras/nova` · `/obras/:id` | Editor: dados, textos por idioma (PT/EN/ES), imagens (arrastar e soltar, progresso, processamento, ordem, principal), vídeo, status e preço, SEO com prévia; aviso de alterações não salvas |
 | `/series` · `/tecnicas` · `/categorias` | Nome por idioma, ordem, exclusão bloqueada quando em uso |
+| `/dashboard` | Tela inicial: métricas do site (etapa 8) |
+| `/midia` | Biblioteca: busca, filtros (tipo, sem uso, sem texto alternativo, com falha), onde cada arquivo é usado, texto alternativo e legenda por idioma, baixar original, reprocessar, excluir só sem uso |
+| `/seo` | Padrões (complemento do título, descrição padrão, imagem ao compartilhar, situação da indexação) e lista de todas as páginas públicas por idioma com o título/descrição reais, problemas (longo, curto, ausente, repetido, sem tradução) e edição rápida |
+| `/configuracoes/site` | Textos do site por idioma (nome, rodapé, avisos de vendida/reservada, preço sob consulta), regra de preço, fundo da moldura, redes sociais, prazos de guarda |
+| `/administradores` | Convidar, reenviar convite, desativar/reativar e excluir (não vale para si mesmo nem para o último ativo) |
 
-Os demais itens do menu aparecem como "em breve". A API fica em `environment.apiBaseUrl` (`frontend/projects/admin/src/environments/environment.ts`); o painel envia o cookie de sessão e o cabeçalho `X-XSRF-TOKEN` (interceptador em `core/api/api.interceptor.ts`).
+A API fica em `environment.apiBaseUrl` (`frontend/projects/admin/src/environments/environment.ts`); o painel envia o cookie de sessão e o cabeçalho `X-XSRF-TOKEN` (interceptador em `core/api/api.interceptor.ts`).
 
 Limites do PHP no ambiente: upload 30 MB, memória 1024 MB, 60 s (`docker/php/php.ini`).
 

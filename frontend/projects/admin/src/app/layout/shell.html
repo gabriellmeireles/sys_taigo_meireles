@@ -2,7 +2,7 @@
 
 <div class="adm-shell" [class.adm-shell--menu-open]="menuOpen()">
   <aside class="adm-sidebar ui-on-dark" id="menu-painel">
-    <a class="adm-sidebar__brand" routerLink="/obras">
+    <a class="adm-sidebar__brand" routerLink="/dashboard">
       <ui-logo variant="horizontal" label="Taigo Meireles — painel" />
     </a>
 
@@ -16,10 +16,12 @@
             <li>
               @if (item.link) {
                 <a [routerLink]="item.link" routerLinkActive="is-active" ariaCurrentWhenActive="page">
-                  {{ item.label }}
-                  @if (item.badge && contact.unread() > 0) {
-                    <span class="adm-sidebar__badge">{{ contact.unread() }}<span class="ui-visually-hidden"> não lidas</span></span>
-                  }
+                  <span>
+                    {{ item.label }}
+                    @if (item.badge && contact.unread() > 0) {
+                      <span class="adm-badge">{{ contact.unread() > 99 ? '99+' : contact.unread() }}<span class="ui-visually-hidden"> não lidas</span></span>
+                    }
+                  </span>
                 </a>
               } @else {
                 <span class="adm-sidebar__soon" aria-disabled="true">
@@ -43,7 +45,7 @@
       </button>
       <span class="adm-topbar__spacer"></span>
       <a class="adm-topbar__link" [href]="siteUrl" target="_blank" rel="noopener">Ver o site ↗</a>
-      <span class="adm-topbar__user" title="{{ session.admin()?.email }}">{{ session.admin()?.name }}</span>
+      <a class="adm-topbar__user" routerLink="/minha-conta" [title]="'Minha conta (' + (session.admin()?.email ?? '') + ')'">{{ session.admin()?.name }}</a>
       <button type="button" class="adm-topbar__link" (click)="logout()">Sair</button>
     </header>
 

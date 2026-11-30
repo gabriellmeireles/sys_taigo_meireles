@@ -11,7 +11,7 @@ export const authGuard: CanActivateFn = (_route, state) => {
     .pipe(map((admin) => admin ? true : router.createUrlTree(['/entrar'], { queryParams: { retorno: state.url } })));
 };
 
-/** Telas de login/senha: quem já está logado vai direto para as obras. */
+/** Telas de login/senha: quem já está logado vai direto para o Dashboard. */
 export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
   return inject(AuthService)

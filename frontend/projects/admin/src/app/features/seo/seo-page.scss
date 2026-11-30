@@ -1,0 +1,118 @@
+.seo-index {
+  margin: 0 0 var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
+  font-size: var(--fs-body-sm);
+}
+
+.seo-og {
+  margin-top: var(--space-5);
+  max-width: 560px;
+}
+
+.seo-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.seo-locales {
+  min-width: 240px;
+}
+
+.seo-summary {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+}
+
+.seo-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transition: opacity 0.15s ease;
+
+  &.is-loading {
+    opacity: 0.5;
+  }
+}
+
+.seo-item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border-decor);
+}
+
+.seo-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+
+.seo-item__type {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.seo-item__url {
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+// Parecido com um resultado de busca: título em destaque, descrição em 2 linhas
+.seo-preview {
+  display: grid;
+  gap: 2px;
+  max-width: 640px;
+}
+
+.seo-preview__title {
+  font-size: 1.0625rem;
+  color: #1a0dab;
+  overflow-wrap: anywhere;
+}
+
+.seo-preview__desc {
+  font-size: var(--fs-body-sm);
+  color: #4d5156;
+}
+
+.seo-item__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.seo-issues {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 2px var(--space-2);
+    border: 1px solid var(--color-error);
+    color: var(--color-error);
+    font-size: var(--fs-caption);
+  }
+}
+
+.seo-edit {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 720px;
+}

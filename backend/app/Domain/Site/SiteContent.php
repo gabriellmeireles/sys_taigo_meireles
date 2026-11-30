@@ -17,16 +17,20 @@ class SiteContent
     public function texts(string $locale): array
     {
         $rows = DB::table('site_setting_translations')->where('site_setting_id', 1)->get()->keyBy('locale_code');
-        $row = $rows[$locale] ?? $rows[Locale::SOURCE] ?? null;
+        $row = $rows[$locale] ?? null;
+        $source = $rows[Locale::SOURCE] ?? null;
+        // Campo a campo: o que estiver vazio no idioma pedido vem do português
+        $pick = fn (string $f) => (($row->{$f} ?? '') !== '') ? $row->{$f} : ($source->{$f} ?? null);
 
         return [
-            'site_name' => $row->site_name ?? 'Taigo Meireles',
-            'seo_title_suffix' => $row->seo_title_suffix ?? ' — Taigo Meireles',
-            'default_seo_description' => $row->default_seo_description ?? null,
-            'footer_tagline' => $row->footer_tagline ?? null,
-            'sold_notice' => $row->sold_notice ?? null,
-            'reserved_notice' => $row->reserved_notice ?? null,
-            'price_on_request_label' => $row->price_on_request_label ?? null,
+            'site_name' => $pick('site_name') ?? 'Taigo Meireles',
+            // Guardado sem espaço nas pontas (o formulário apara); o espaço antes é sempre posto aqui
+            'seo_title_suffix' => ' '.ltrim($pick('seo_title_suffix') ?? '— Taigo Meireles'),
+            'default_seo_description' => $pick('default_seo_description'),
+            'footer_tagline' => $pick('footer_tagline'),
+            'sold_notice' => $pick('sold_notice'),
+            'reserved_notice' => $pick('reserved_notice'),
+            'price_on_request_label' => $pick('price_on_request_label'),
         ];
     }
 

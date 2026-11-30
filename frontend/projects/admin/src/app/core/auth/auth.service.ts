@@ -48,6 +48,19 @@ export class AuthService {
     );
   }
 
+  /** Minha conta: nome e e-mail. Atualiza o nome mostrado no topo. */
+  updateProfile(data: { name: string; email: string }): Observable<Admin> {
+    return this.http.patch<{ data: Admin }>(this.url('me'), data).pipe(
+      map((r) => r.data),
+      tap((admin) => this.session.set(admin)),
+    );
+  }
+
+  /** Troca de senha com a atual. Encerra as outras sessões (outros navegadores). */
+  changePassword(data: { current_password: string; password: string; password_confirmation: string }): Observable<void> {
+    return this.http.put<void>(this.url('password'), data);
+  }
+
   forgotPassword(email: string): Observable<{ message: string }> {
     return this.csrf().pipe(switchMap(() => this.http.post<{ message: string }>(this.url('forgot-password'), { email })));
   }

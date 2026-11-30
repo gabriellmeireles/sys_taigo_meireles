@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Auth;
 
+use App\Domain\Admins\AdminAccounts;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\LoginRequest;
 use App\Http\Resources\AdminResource;
@@ -34,20 +35,15 @@ class SessionController extends Controller
     }
 
     /** Minha conta: nome e e-mail. */
-    public function update(Request $request): AdminResource
+    public function update(Request $request, AdminAccounts $accounts): AdminResource
     {
         $admin = $request->user();
-
-        $data = $request->validate([
-            'name' => ['sometimes', 'required', 'string', 'min:2', 'max:120'],
-            'email' => ['sometimes', 'required', 'email', 'max:191', Rule::unique('admins', 'email')->ignore($admin->id)],
-        ]);
-
-        if (isset($data['email'])) {
-            $data['email'] = mb_strtolower($data['email']);
+        if ($request->has('email')) {
+            $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
         }
+        $data = $request->validate(AdminAccounts::profileRules($admin), AdminAccounts::profileMessages());
 
-        $admin->update($data);
+        $accounts->updateProfile($admin, $data, $admin);
 
         return new AdminResource($admin);
     }

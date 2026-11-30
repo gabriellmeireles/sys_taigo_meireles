@@ -7,11 +7,14 @@ use App\Http\Controllers\Admin\ContactSettingsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExhibitionController;
 use App\Http\Controllers\Admin\MediaController;
+use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\MessageController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\PressItemController;
 use App\Http\Controllers\Admin\StudioItemController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\SeriesController;
+use App\Http\Controllers\Admin\SiteSettingsController;
 use App\Http\Controllers\Admin\TechniqueController;
 use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\Auth\PasswordController;
@@ -113,6 +116,15 @@ Route::prefix('admin')->group(function () {
         Route::put('settings/auto-replies/{locale}', [ContactSettingsController::class, 'updateAutoReply']);
         Route::post('settings/auto-replies/{locale}/test', [ContactSettingsController::class, 'testAutoReply'])->middleware('throttle:5,1');
 
+        // Configurações → Site e SEO (gerais)
+        Route::get('settings/site', [SiteSettingsController::class, 'site']);
+        Route::put('settings/site', [SiteSettingsController::class, 'updateSite']);
+        Route::get('settings/seo', [SiteSettingsController::class, 'seo']);
+        Route::put('settings/seo', [SiteSettingsController::class, 'updateSeo']);
+        Route::get('seo', [SeoController::class, 'index']);
+        Route::put('seo/{type}/{id}/{locale}', [SeoController::class, 'update'])
+            ->whereIn('type', ['page', 'artwork', 'exhibition'])->where('id', '[a-z0-9]+');
+
         // Conteúdo (etapa 7)
         Route::get('pages', [PageController::class, 'index']);
         Route::get('pages/{key}', [PageController::class, 'show'])->where('key', '[a-z]+');
@@ -131,5 +143,12 @@ Route::prefix('admin')->group(function () {
         Route::post('media/documents', [MediaController::class, 'storeDocument']);
         Route::get('media/{media}', [MediaController::class, 'show']);
         Route::get('media/{media}/original', [MediaController::class, 'original']);
+
+        // Biblioteca de mídia (tela 4.12)
+        Route::get('media', [MediaLibraryController::class, 'index']);
+        Route::get('media/{media}/details', [MediaLibraryController::class, 'details']);
+        Route::put('media/{media}', [MediaLibraryController::class, 'update']);
+        Route::post('media/{media}/reprocess', [MediaLibraryController::class, 'reprocess'])->middleware('throttle:20,1');
+        Route::delete('media/{media}', [MediaLibraryController::class, 'destroy']);
     });
 });

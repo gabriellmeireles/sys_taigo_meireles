@@ -80,6 +80,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/settings/auto-replies-page').then((m) => m.AutoRepliesPage),
       },
       {
+        path: 'configuracoes/site',
+        title: t('Site'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/settings/site-settings-page').then((m) => m.SiteSettingsPage),
+      },
+      {
         path: 'paginas',
         title: t('Páginas'),
         loadComponent: () => import('./features/pages/pages-list-page').then((m) => m.PagesListPage),
@@ -130,9 +136,19 @@ export const routes: Routes = [
         loadComponent: () => import('./features/press/press-editor-page').then((m) => m.PressEditorPage),
       },
       {
+        path: 'midia',
+        title: t('Mídia'),
+        loadComponent: () => import('./features/media/media-page').then((m) => m.MediaPage),
+      },
+      {
         path: 'traducoes',
         title: t('Traduções'),
         loadComponent: () => import('./features/translations/translations-page').then((m) => m.TranslationsPage),
+      },
+      {
+        path: 'seo',
+        title: t('SEO'),
+        loadComponent: () => import('./features/seo/seo-page').then((m) => m.SeoPage),
       },
       {
         path: 'series',
@@ -151,6 +167,17 @@ export const routes: Routes = [
         title: t('Categorias'),
         data: { kind: 'categories', title: 'Categorias', noun: 'categoria' },
         loadComponent: () => import('./features/taxonomies/taxonomy-page').then((m) => m.TaxonomyPage),
+      },
+      {
+        path: 'administradores',
+        title: t('Administradores'),
+        loadComponent: () => import('./features/admins/admins-page').then((m) => m.AdminsPage),
+      },
+      {
+        path: 'minha-conta',
+        title: t('Minha conta'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),
       },
     ],
   },

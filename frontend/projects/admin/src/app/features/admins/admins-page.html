@@ -1,0 +1,124 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Ajustes</span>
+    <h1>Administradores</h1>
+  </div>
+  @if (!editing()) {
+    <button uiButton="primary" type="button" (click)="startInvite()">+ Convidar administrador</button>
+  }
+</div>
+
+@if (editing(); as current) {
+  <form #inviteForm class="adm-panel" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (current === 'new') {
+      <h2>Convidar administrador</h2>
+      <p class="adm-form-note">A pessoa recebe um e-mail com um link (válido por 72 horas) para definir a própria senha.
+        Todos os administradores têm as mesmas permissões.</p>
+    } @else {
+      <h2>Editar {{ current.name }}</h2>
+      <p class="adm-form-note">
+        O e-mail é o que a pessoa usa para entrar e recuperar a senha.
+        @if (current.status === 'invited') {
+          Como o convite ainda não foi aceito, trocar o e-mail envia um convite novo para o endereço novo (o anterior deixa de valer).
+        } @else {
+          Ao trocar, links de senha enviados ao endereço antigo deixam de valer. A senha continua a mesma.
+        }
+      </p>
+    }
+    <div class="adm-fields">
+      <ui-form-field label="Nome" [required]="true" [error]="errors()['name'] || null">
+        <input uiInput type="text" formControlName="name" maxlength="120" autocomplete="off" />
+      </ui-form-field>
+      <ui-form-field label="E-mail" [required]="true" [error]="errors()['email'] || null">
+        <input uiInput type="email" formControlName="email" maxlength="191" autocomplete="off" />
+      </ui-form-field>
+    </div>
+    <div class="ui-cluster" style="margin-top: var(--space-5); justify-content: flex-end">
+      <button uiButton="secondary" type="button" (click)="editing.set(null)">Cancelar</button>
+      <button uiButton="primary" type="submit" [loading]="sending()">
+        {{ current === 'new' ? (sending() ? 'Enviando…' : 'Enviar convite') : (sending() ? 'Salvando…' : 'Salvar') }}
+      </button>
+    </div>
+  </form>
+}
+
+<section class="adm-panel" [attr.aria-busy]="admins() === null">
+  @if (loadError()) {
+    <ui-state kind="error" [title]="loadError()!">
+      <button uiButton="secondary" type="button" (click)="load()">Tentar novamente</button>
+    </ui-state>
+  } @else if (admins() === null) {
+    <ui-skeleton shape="text" [lines]="4" />
+  } @else {
+    <table class="adm-table">
+      <caption class="ui-visually-hidden">Administradores do painel</caption>
+      <thead>
+        <tr>
+          <th scope="col">Nome</th>
+          <th scope="col">E-mail</th>
+          <th scope="col">Situação</th>
+          <th scope="col">Último acesso</th>
+          <th scope="col"><span class="ui-visually-hidden">Ações</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (a of admins(); track a.id) {
+          <tr>
+            <td class="adm-admin-name">
+              <strong>{{ a.name }}</strong>
+              @if (a.is_current) { <span class="adm-you">(você)</span> }
+            </td>
+            <td data-label="E-mail">{{ a.email }}</td>
+            <td data-label="Situação">
+              <span class="adm-admin-status" [attr.data-status]="a.status">
+                <span aria-hidden="true">{{ status(a).symbol }}</span> {{ status(a).label }}
+              </span>
+            </td>
+            <td data-label="Último acesso">{{ lastLogin(a) }}</td>
+            <td class="adm-table__actions">
+              @if (a.is_current) {
+                <span class="ui-cluster adm-admin-actions" style="justify-content: flex-end">
+                  <a uiButton="link" routerLink="/minha-conta">Editar meus dados</a>
+                </span>
+              } @else {
+                <span class="ui-cluster adm-admin-actions" style="--cluster-gap: var(--space-4); justify-content: flex-end">
+                  <button uiButton="link" type="button" [disabled]="busyId() === a.id" (click)="startEdit(a)">Editar</button>
+                  @if (a.status === 'invited') {
+                    <button uiButton="link" type="button" [disabled]="busyId() === a.id" (click)="resend(a)">Reenviar convite</button>
+                  }
+                  @if (a.is_active) {
+                    <button uiButton="link" type="button" [disabled]="busyId() === a.id" (click)="toDeactivate.set(a)">Desativar</button>
+                  } @else {
+                    <button uiButton="link" type="button" [disabled]="busyId() === a.id" (click)="setActive(a, true)">Reativar</button>
+                  }
+                  <button uiButton="link" type="button" [disabled]="busyId() === a.id" (click)="toDelete.set(a)">Excluir</button>
+                </span>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="adm-form-note" style="margin-top: var(--space-4)">
+      Você não pode desativar nem excluir a si mesmo, nem o último administrador ativo.
+    </p>
+  }
+</section>
+
+<ui-confirm-dialog
+  [open]="toDeactivate() !== null"
+  [title]="'Desativar ' + (toDeactivate()?.name ?? '') + '?'"
+  message="A pessoa sai do painel na hora e não consegue entrar até ser reativada. Nada do que ela cadastrou é apagado."
+  confirmLabel="Desativar"
+  [busy]="busyId() !== null"
+  (confirmed)="setActive(toDeactivate()!, false)"
+  (closed)="toDeactivate.set(null)" />
+
+<ui-confirm-dialog
+  [open]="toDelete() !== null"
+  [title]="'Excluir ' + (toDelete()?.name ?? '') + '?'"
+  message="Esta ação não pode ser desfeita. Se a pessoa precisar voltar, será preciso um novo convite."
+  confirmLabel="Excluir"
+  [busy]="busyId() !== null"
+  (confirmed)="confirmDelete()"
+  (closed)="toDelete.set(null)" />

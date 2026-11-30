@@ -1,0 +1,135 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Idiomas</span>
+    <h1>SEO</h1>
+  </div>
+</div>
+
+<!-- Configurações gerais -->
+<section class="adm-panel" aria-labelledby="seo-general">
+  <h2 id="seo-general">Padrões do site</h2>
+  @if (settingsError()) {
+    <ui-state kind="error" [title]="settingsError()!">
+      <button uiButton="secondary" type="button" (click)="loadSettings()">Tentar novamente</button>
+    </ui-state>
+  } @else if (!settings()) {
+    <ui-skeleton shape="text" [lines]="5" />
+  } @else {
+    <p class="seo-index" [attr.data-on]="settings()!.indexable">
+      <strong>{{ settings()!.indexable ? '● Indexação ligada' : '○ Indexação desligada' }}</strong> —
+      {{ settings()!.indexable
+        ? 'os buscadores podem mostrar o site.'
+        : 'os buscadores são orientados a não mostrar o site (ambiente de testes). Liga automaticamente em produção.' }}
+    </p>
+
+    <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()" novalidate>
+      <div class="adm-locale-tabs" role="group" aria-label="Idioma">
+        @for (l of locales; track l) {
+          <button type="button" [attr.aria-pressed]="settingsTab() === l" (click)="settingsTab.set(l)">{{ localeLabels[l] }}</button>
+        }
+      </div>
+      @for (l of locales; track l) {
+        <div [formGroupName]="l" [hidden]="settingsTab() !== l" class="adm-fields">
+          <ui-form-field label="Complemento do título" [error]="settingsErr('translations.' + l + '.seo_title_suffix')"
+                         hint="Vai depois do título de cada página, ex.: “Galeria — Taigo Meireles”. Vazio em EN/ES: usa o do português.">
+            <input uiInput type="text" formControlName="seo_title_suffix" maxlength="60" placeholder="— Taigo Meireles" />
+          </ui-form-field>
+          <ui-form-field label="Descrição padrão" [error]="settingsErr('translations.' + l + '.default_seo_description')"
+                         hint="Usada nas páginas sem descrição própria. Ideal: 50 a 160 caracteres.">
+            <textarea uiInput formControlName="default_seo_description" rows="3" maxlength="170"></textarea>
+          </ui-form-field>
+        </div>
+      }
+      <div class="seo-og">
+        <adm-image-field #og label="Imagem ao compartilhar (padrão)" [initial]="ogInitial()" [error]="settingsErr('default_og_media_id')"
+                         hint="Aparece no WhatsApp, Instagram e redes quando a página não tem imagem própria. Ideal: horizontal, 1200 × 630 px ou maior." />
+      </div>
+      <div class="ui-cluster" style="justify-content: flex-end; margin-top: var(--space-5)">
+        <button uiButton="primary" type="submit" [loading]="savingSettings()">{{ savingSettings() ? 'Salvando…' : 'Salvar padrões' }}</button>
+      </div>
+    </form>
+  }
+</section>
+
+<!-- Visão geral por idioma -->
+<section class="adm-panel" aria-labelledby="seo-pages">
+  <h2 id="seo-pages">Páginas do site</h2>
+  <p class="adm-form-note">
+    Título e descrição que os buscadores recebem em cada página. “Padrão” quer dizer que vem do título da página
+    e da descrição padrão; edite para escrever um texto próprio.
+  </p>
+  <div class="seo-tools">
+    <div class="adm-segmented seo-locales" role="group" aria-label="Idioma da lista">
+      @for (l of locales; track l) {
+        <button type="button" [attr.aria-pressed]="locale() === l" (click)="setLocale(l)">{{ localeLabels[l] }}</button>
+      }
+    </div>
+    <label class="ui-toggle">
+      <input type="checkbox" role="switch" [checked]="onlyIssues()" (change)="onlyIssues.set($any($event.target).checked)" />
+      <span class="ui-toggle__track" aria-hidden="true"></span>
+      <span class="ui-toggle__label">Só com problemas</span>
+    </label>
+    @if (overview(); as o) {
+      <p class="seo-summary" role="status">
+        {{ o.summary.total }} páginas · {{ o.summary.with_issues === 0 ? 'nenhum problema' : o.summary.with_issues + ' com problemas' }}
+      </p>
+    }
+  </div>
+
+  @if (overviewError()) {
+    <ui-state kind="error" [title]="overviewError()!">
+      <button uiButton="secondary" type="button" (click)="loadOverview()">Tentar novamente</button>
+    </ui-state>
+  } @else if (!overview()) {
+    <ui-skeleton shape="text" [lines]="8" />
+  } @else if (visible().length === 0) {
+    <ui-state title="Nenhuma página com problemas neste idioma." />
+  } @else {
+    <ul class="seo-list" [class.is-loading]="loadingOverview()" [attr.aria-busy]="loadingOverview()">
+      @for (i of visible(); track key(i)) {
+        <li class="seo-item">
+          <div class="seo-item__head">
+            <span class="seo-item__type">{{ typeLabels[i.type] }}</span>
+            <strong>{{ i.label }}</strong>
+            <a class="seo-item__url" [href]="i.url" target="_blank" rel="noopener">{{ i.path }} ↗</a>
+          </div>
+
+          @if (editing() === key(i)) {
+            <form class="seo-edit" [formGroup]="itemForm" (ngSubmit)="saveItem(i)" novalidate>
+              <ui-form-field label="Título nos buscadores" [error]="itemErrors()['seo_title'] || null"
+                             [hint]="titleLength() + ' de até ' + overview()!.limits.title_max + ' caracteres. Vazio: usa o padrão (' + i.label + ' + complemento).'">
+                <input uiInput type="text" formControlName="seo_title" maxlength="70" />
+              </ui-form-field>
+              <ui-form-field label="Descrição nos buscadores" [error]="itemErrors()['seo_description'] || null"
+                             [hint]="descriptionLength() + ' caracteres (ideal: ' + overview()!.limits.description_min + ' a ' + overview()!.limits.description_max + '). Vazio: usa o padrão.'">
+                <textarea uiInput formControlName="seo_description" rows="3" maxlength="170"></textarea>
+              </ui-form-field>
+              <div class="ui-cluster" style="justify-content: flex-end">
+                <button uiButton="secondary" type="button" (click)="editing.set(null)">Cancelar</button>
+                <button uiButton="primary" type="submit" [loading]="savingItem()">{{ savingItem() ? 'Salvando…' : 'Salvar' }}</button>
+              </div>
+            </form>
+          } @else {
+            <!-- Prévia no estilo de um resultado de busca -->
+            <div class="seo-preview">
+              <span class="seo-preview__title">{{ i.title }}</span>
+              <span class="seo-preview__desc">{{ i.description || '(sem descrição)' }}</span>
+            </div>
+            <div class="seo-item__meta">
+              <span>Título: {{ count(i.title) }} car. · {{ i.seo_title ? 'próprio' : 'padrão' }}</span>
+              <span>Descrição: {{ count(i.description) }} car. · {{ i.seo_description ? 'própria' : 'padrão' }}</span>
+              @if (i.translated || locale() === 'pt-BR') {
+                <button uiButton="link" type="button" (click)="edit(i)" [attr.aria-label]="'Editar SEO de ' + i.label">Editar</button>
+              }
+            </div>
+            @if (i.issues.length) {
+              <ul class="seo-issues" [attr.aria-label]="'Problemas em ' + i.label">
+                @for (p of i.issues; track p) { <li><span aria-hidden="true">!</span> {{ issueLabels[p] }}</li> }
+              </ul>
+            }
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

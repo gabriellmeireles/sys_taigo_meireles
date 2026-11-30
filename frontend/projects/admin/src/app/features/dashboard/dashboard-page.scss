@@ -10,25 +10,57 @@ $series-1: #2a78d6;
 }
 
 .db-presets {
-  min-width: min(100%, 420px);
+  min-width: min(100%, 360px);
 }
 
+// Período personalizado na mesma linha e na mesma altura (40px) dos botões de período:
+// rótulo ao lado do campo, tudo centralizado num único eixo
 .db-custom {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
 
   label {
-    display: grid;
-    gap: var(--space-1);
-    font-size: var(--fs-caption);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-body-sm);
     color: var(--text-muted);
   }
 
   .ui-input {
+    width: auto;
     min-height: 40px;
+    height: 40px;
+    padding-block: 0;
   }
+
+  button {
+    min-height: 40px;
+    height: 40px;
+    padding-inline: var(--space-5);
+  }
+
+  // Celular: um campo por linha, mesma largura, e "Aplicar" ocupando a linha toda
+  @media (max-width: 599px) {
+    display: grid;
+    width: 100%;
+
+    label {
+      display: grid;
+      grid-template-columns: 2.5em 1fr;
+    }
+
+    .ui-input,
+    button {
+      width: 100%;
+    }
+  }
+}
+
+.db-custom__label {
+  min-width: 2em;
 }
 
 .db-period {
@@ -231,12 +263,6 @@ $series-1: #2a78d6;
   }
 }
 
-.num {
-  text-align: right !important;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
 .db-table {
   margin-top: var(--space-4);
 
@@ -251,31 +277,6 @@ $series-1: #2a78d6;
   }
 }
 
-// As tabelas do dashboard continuam tabelas no celular (só ficam mais compactas)
-.db-table .adm-table,
-.adm-table.db-contact {
-  @media (max-width: 767px) {
-    thead {
-      display: table-header-group;
-    }
-
-    tbody tr {
-      display: table-row;
-      padding: 0;
-    }
-
-    th,
-    td {
-      padding: var(--space-2) var(--space-2);
-      border-bottom: 1px solid var(--border-decor);
-    }
-  }
-}
-
-.db-contact td:first-child {
-  width: 100%;
-}
-
 // Tabela de contato ocupa a largura toda (colunas de números + título da obra)
 .db-wide {
   @media (min-width: 1024px) {
@@ -284,6 +285,7 @@ $series-1: #2a78d6;
 }
 
 .db-contact td:first-child {
+  width: 100%;
   min-width: 180px;
 }
 

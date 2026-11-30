@@ -1,0 +1,42 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Sua conta</span>
+    <h1>Minha conta</h1>
+  </div>
+</div>
+
+<form class="adm-panel" [formGroup]="profile" (ngSubmit)="saveProfile()" novalidate>
+  <h2>Dados</h2>
+  <div class="adm-fields">
+    <ui-form-field label="Nome" [required]="true" [error]="profileErrors()['name'] || null">
+      <input uiInput type="text" formControlName="name" maxlength="120" autocomplete="name" />
+    </ui-form-field>
+    <ui-form-field label="E-mail" [required]="true" [error]="profileErrors()['email'] || null"
+                   hint="Usado para entrar no painel e para recuperar a senha.">
+      <input uiInput type="email" formControlName="email" maxlength="191" autocomplete="email" />
+    </ui-form-field>
+  </div>
+  <div class="ui-cluster" style="margin-top: var(--space-5); justify-content: flex-end">
+    <button uiButton="primary" type="submit" [loading]="savingProfile()">{{ savingProfile() ? 'Salvando…' : 'Salvar dados' }}</button>
+  </div>
+</form>
+
+<form class="adm-panel" [formGroup]="password" (ngSubmit)="savePassword()" novalidate>
+  <h2>Alterar senha</h2>
+  <p class="adm-form-note">Ao trocar a senha, outros navegadores onde você estiver logado são desconectados.</p>
+  <div class="adm-fields">
+    <ui-form-field label="Senha atual" [required]="true" [error]="passwordErrors()['current_password'] || null">
+      <input uiInput type="password" formControlName="current_password" autocomplete="current-password" />
+    </ui-form-field>
+    <span aria-hidden="true"></span>
+    <ui-form-field label="Nova senha" [required]="true" [hint]="'Mínimo de ' + min + ' caracteres.'" [error]="passwordErrors()['password'] || null">
+      <input uiInput type="password" formControlName="password" autocomplete="new-password" />
+    </ui-form-field>
+    <ui-form-field label="Repita a nova senha" [required]="true" [error]="passwordErrors()['password_confirmation'] || null">
+      <input uiInput type="password" formControlName="password_confirmation" autocomplete="new-password" />
+    </ui-form-field>
+  </div>
+  <div class="ui-cluster" style="margin-top: var(--space-5); justify-content: flex-end">
+    <button uiButton="primary" type="submit" [loading]="savingPassword()">{{ savingPassword() ? 'Alterando…' : 'Alterar senha' }}</button>
+  </div>
+</form>

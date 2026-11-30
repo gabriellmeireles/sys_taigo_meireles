@@ -93,15 +93,24 @@ body {
   cursor: default;
 }
 
-.adm-sidebar__badge {
-  min-width: 22px;
-  padding: 0 6px;
-  border-radius: 11px;
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-size: var(--fs-caption);
-  line-height: 22px;
+// Balão de não lidas colado ao "Mensagens", um pouco acima da linha (como um expoente).
+// Vermelho da marca com texto branco (8:1); o leitor de tela ouve "N não lidas".
+.adm-badge {
+  display: inline-block;
+  position: relative;
+  top: -0.55em;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 1px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--color-error);
+  color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  line-height: 18px;
   text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .adm-sidebar__tag {
@@ -190,6 +199,12 @@ body {
   display: none;
   font-size: var(--fs-body-sm);
   color: var(--text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
 
   @media (min-width: 768px) {
     display: inline;
@@ -865,4 +880,136 @@ body {
 .adm-segmented.adm-tabs-filter {
   max-width: 560px;
   gap: 0;
+}
+
+// Célula numérica: alinhada à direita, algarismos de mesma largura
+.adm-num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+// Tabela que continua tabela no celular (em vez de virar cartões), só mais compacta
+.adm-table--keep {
+  @media (max-width: 767px) {
+    thead {
+      display: table-header-group;
+    }
+
+    tbody tr {
+      display: table-row;
+      padding: 0;
+    }
+
+    th,
+    td {
+      padding: var(--space-2);
+      border-bottom: 1px solid var(--border-decor);
+    }
+  }
+}
+
+// Texto de apoio de formulários e listas
+.adm-form-note {
+  max-width: 70ch;
+  margin: 0 0 var(--space-5);
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+}
+
+// Administradores
+.adm-you {
+  margin-left: var(--space-2);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.adm-admin-status {
+  white-space: nowrap;
+
+  &[data-status='inactive'] {
+    color: var(--text-muted);
+  }
+}
+
+.adm-admin-name {
+  white-space: nowrap;
+}
+
+.adm-admin-actions {
+  @media (min-width: 768px) {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+}
+
+// Configurações → Site
+.adm-site-choice {
+  max-width: 360px;
+
+  label {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--border-control);
+    font-size: var(--fs-body-sm);
+    cursor: pointer;
+
+    & + label {
+      border-left: 0;
+    }
+
+    &:has(input:checked) {
+      background: var(--color-ink);
+      border-color: var(--color-ink);
+      color: var(--color-paper);
+    }
+
+    &:has(input:focus-visible) {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.adm-site-link {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-4);
+
+  ui-form-field {
+    flex: 1;
+  }
+
+  button {
+    min-height: var(--control-height);
+  }
+}
+
+.adm-site-facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+
+  div {
+    display: grid;
+    gap: 2px;
+
+    @media (min-width: 768px) {
+      grid-template-columns: 320px 1fr;
+    }
+  }
+
+  dt {
+    color: var(--text-muted);
+    font-size: var(--fs-body-sm);
+  }
+
+  dd {
+    margin: 0;
+  }
 }
