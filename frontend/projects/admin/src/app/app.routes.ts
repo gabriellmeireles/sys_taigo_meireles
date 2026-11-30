@@ -36,7 +36,12 @@ export const routes: Routes = [
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'obras' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      {
+        path: 'dashboard',
+        title: t('Dashboard'),
+        loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
+      },
       {
         path: 'obras',
         title: t('Obras'),
@@ -149,5 +154,5 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: 'obras' },
+  { path: '**', redirectTo: 'dashboard' },
 ];

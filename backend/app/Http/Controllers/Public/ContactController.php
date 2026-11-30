@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Public;
 
+use App\Domain\Analytics\EventRecorder;
 use App\Domain\Contact\ContactInbox;
 use App\Domain\Contact\SpamGuard;
 use App\Models\ArtworkTranslation;
@@ -17,7 +18,7 @@ use Illuminate\Validation\Rule;
  */
 class ContactController extends PublicController
 {
-    public function store(Request $request, SpamGuard $spam, ContactInbox $inbox): JsonResponse
+    public function store(Request $request, SpamGuard $spam, ContactInbox $inbox, EventRecorder $events): JsonResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'min:2', 'max:120'],
@@ -40,6 +41,15 @@ class ContactController extends PublicController
         }
 
         $inbox->receive(array_map(fn ($v) => is_string($v) ? trim($v) : $v, $data));
+
+        // Métrica "mensagens enviadas": gravada aqui, não pelo navegador (não dá para forjar sem enviar)
+        $events->record($request, [[
+            'type' => 'contact_submit',
+            'locale' => $data['locale'],
+            'path' => $data['source_path'] ?? null,
+            'page' => 'contact',
+            'artwork' => $data['artwork'] ?? null,
+        ]]);
 
         return response()->json(['data' => ['received' => true]], 201);
     }

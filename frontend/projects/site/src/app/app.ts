@@ -4,6 +4,7 @@ import {
   NavigationCancel, NavigationEnd, NavigationError, NavigationStart, Router, RouterOutlet, Scroll,
 } from '@angular/router';
 import { UiProgress, UiToastOutlet } from '@tm/ui';
+import { Analytics } from './core/analytics';
 import { I18n } from './core/i18n';
 import { LayoutState } from './core/layout-state';
 import { Seo } from './core/seo';
@@ -49,6 +50,7 @@ export class App {
   constructor() {
     const router = inject(Router);
     const seo = inject(Seo);
+    const analytics = inject(Analytics);
     const scroller = inject(ViewportScroller);
     let lastPath: string | null = null;
     let scrolledPath: string | null = null;
@@ -60,6 +62,8 @@ export class App {
         this.navigating.set(false);
         const path = e.urlAfterRedirects.split(/[?#]/)[0];
         seo.update(path, this.i18n.locale());
+        // "/" só escolhe o idioma e redireciona: não conta como acesso
+        if (path !== '/') analytics.pageView(path);
         // Acessibilidade em SPA: leva o foco ao título quando a página muda — não na primeira
         // carga nem quando só a query muda (filtros da galeria), para não tirar o foco do controle
         if (lastPath !== null && path !== lastPath) {

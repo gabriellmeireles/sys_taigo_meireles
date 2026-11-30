@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Analytics } from '../core/analytics';
 import { ContactLinks } from '../core/contact-links';
 import { I18n, TextKey } from '../core/i18n';
 import { SiteConfig } from '../core/site-config';
@@ -35,10 +36,10 @@ import { NAV_PAGES } from './site-header';
         <h2 class="ui-eyebrow">{{ i18n.t('footer.contact') }}</h2>
         <ul>
           @if (contact.whatsapp(); as wa) {
-            <li><a [href]="wa" target="_blank" rel="noopener">WhatsApp <tm-icon name="external" /></a></li>
+            <li><a [href]="wa" target="_blank" rel="noopener" (click)="analytics.click('whatsapp_click')">WhatsApp <tm-icon name="external" /></a></li>
           }
           @if (contact.instagramProfile(); as ig) {
-            <li><a [href]="ig" target="_blank" rel="noopener">Instagram <tm-icon name="external" /></a></li>
+            <li><a [href]="ig" target="_blank" rel="noopener" (click)="analytics.click('instagram_click')">Instagram <tm-icon name="external" /></a></li>
           }
           @if (contact.channels().public_email; as email) {
             <li><a [href]="'mailto:' + email">{{ email }}</a></li>
@@ -80,6 +81,7 @@ export class SiteFooter {
   protected readonly i18n = inject(I18n);
   protected readonly config = inject(SiteConfig);
   protected readonly contact = inject(ContactLinks);
+  protected readonly analytics = inject(Analytics);
   protected readonly year = new Date().getFullYear();
 
   protected readonly texts = computed(() => this.config.texts(this.i18n.locale()));

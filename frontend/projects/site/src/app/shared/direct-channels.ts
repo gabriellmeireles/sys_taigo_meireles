@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { RouterLink } from '@angular/router';
 import { UiButton } from '@tm/ui';
 import type { ArtworkCardData } from '../core/api/models';
+import { Analytics } from '../core/analytics';
 import { ContactLinks } from '../core/contact-links';
 import { I18n } from '../core/i18n';
 import { SiteConfig } from '../core/site-config';
@@ -19,7 +20,7 @@ import { Icon } from './icon';
   template: `
     @if (contact.whatsapp(artwork()); as wa) {
       <a [uiButton]="primary() ? 'primary' : 'channel'" [block]="stacked()" [href]="wa" target="_blank" rel="noopener"
-         [attr.aria-label]="compact() ? 'WhatsApp' : null">
+         [attr.aria-label]="compact() ? 'WhatsApp' : null" (click)="track('whatsapp_click')">
         <tm-icon name="whatsapp" />
         @if (!compact()) { <span>{{ artwork() && !short() ? i18n.t('artwork.askWhatsapp') : 'WhatsApp' }}</span> }
       </a>
@@ -33,7 +34,8 @@ import { Icon } from './icon';
     }
     @if (showEmail()) {
       <!-- Formulário de contato já ligado à obra (a mensagem chega no painel com a obra) -->
-      <a uiButton="link" [routerLink]="contactPath()" [queryParams]="artwork() ? { obra: artwork()!.slug } : null">
+      <a uiButton="link" [routerLink]="contactPath()" [queryParams]="artwork() ? { obra: artwork()!.slug } : null"
+         (click)="track('email_cta_click')">
         {{ i18n.t('artwork.askEmail') }} →
       </a>
     }
@@ -48,6 +50,7 @@ export class DirectChannels {
   protected readonly contact = inject(ContactLinks);
   protected readonly i18n = inject(I18n);
   private readonly config = inject(SiteConfig);
+  private readonly analytics = inject(Analytics);
   protected readonly contactPath = computed(() => this.config.pagePath('contact', this.i18n.locale()));
 
   readonly artwork = input<ArtworkCardData | null>(null);
@@ -59,7 +62,12 @@ export class DirectChannels {
   readonly showEmail = input(false);
 
   protected onInstagram(): void {
+    this.track('instagram_click');
     const a = this.artwork();
     if (a) this.contact.copyInstagramReference(a);
+  }
+
+  protected track(type: 'whatsapp_click' | 'instagram_click' | 'email_cta_click'): void {
+    this.analytics.click(type, this.artwork()?.slug);
   }
 }

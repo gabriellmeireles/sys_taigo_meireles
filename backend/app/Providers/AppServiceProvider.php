@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Domain\Analytics\GeoIp;
+use App\Domain\Analytics\MmdbGeoIp;
+use App\Domain\Analytics\NullGeoIp;
 use App\Domain\Localization\LibreTranslateTranslator;
 use App\Domain\Localization\NullTranslator;
 use App\Domain\Localization\Translator;
@@ -32,12 +35,21 @@ class AppServiceProvider extends ServiceProvider
 
         // Anti-spam do formulário de contato (P-21: sem fornecedor por enquanto)
         $this->app->bind(SpamGuard::class, fn () => new HoneypotSpamGuard(config('platform.contact_min_seconds')));
+
+        // Métricas: país por IP com base local (P-19); o arquivo é aberto uma vez por processo
+        $this->app->singleton(GeoIp::class, fn () => match (config('platform.geoip.driver')) {
+            'mmdb' => new MmdbGeoIp(config('platform.geoip.path')),
+            default => new NullGeoIp(),
+        });
     }
 
     public function boot(): void
     {
         // API pública: generosa para quem navega, mas limita raspagem em massa
         RateLimiter::for('public', fn (Request $request) => Limit::perMinute(300)->by($request->ip()));
+
+        // Métricas: lotes pequenos do navegador; o excesso é só descartado
+        RateLimiter::for('analytics', fn (Request $request) => Limit::perMinute(120)->by('analytics:'.$request->ip()));
 
         // Formulário de contato: poucos envios por IP (docs/02 §3.9)
         RateLimiter::for('contact', fn (Request $request) => [

@@ -28,6 +28,13 @@ return [
     // Fuso usado no painel e nos cortes diários das métricas (P-17).
     'timezone' => env('SITE_TIMEZONE', 'America/Sao_Paulo'),
 
+    // Métricas: país por IP com base local (P-19). "none" = país desconhecido;
+    // "mmdb" = arquivo DB-IP Lite/GeoLite2 em "path", atualizado por "php artisan geoip:update".
+    'geoip' => [
+        'driver' => env('GEOIP_DRIVER', 'none'),
+        'path' => env('GEOIP_PATH', storage_path('app/private/geoip/country.mmdb')),
+    ],
+
     // Limite de upload de imagens e PDFs, em MB (P-30).
     'media_max_upload_mb' => (int) env('MEDIA_MAX_UPLOAD_MB', 30),
 

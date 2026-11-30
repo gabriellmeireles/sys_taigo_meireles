@@ -76,7 +76,7 @@ export class LoginPage {
     this.auth.login(email, password).subscribe({
       next: () => {
         const target = this.retorno();
-        this.router.navigateByUrl(target && target.startsWith('/') && !target.startsWith('//') ? target : '/obras');
+        this.router.navigateByUrl(target && target.startsWith('/') && !target.startsWith('//') ? target : '/dashboard');
       },
       error: (err) => {
         this.loading.set(false);

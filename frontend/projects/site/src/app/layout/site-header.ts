@@ -5,6 +5,7 @@ import { NavigationStart, Router, RouterLink, RouterLinkActive } from '@angular/
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import type { PageKey } from '../core/api/models';
+import { Analytics } from '../core/analytics';
 import { ContactLinks } from '../core/contact-links';
 import { I18n, TextKey } from '../core/i18n';
 import { SiteConfig } from '../core/site-config';
@@ -67,12 +68,12 @@ export const NAV_PAGES: PageKey[] = ['about', 'gallery', 'available', 'exhibitio
         <tm-language-switcher />
         <div class="ui-cluster">
           @if (contact.whatsapp(); as wa) {
-            <a class="tm-menu__channel" [href]="wa" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <a class="tm-menu__channel" [href]="wa" target="_blank" rel="noopener" (click)="analytics.click('whatsapp_click')" aria-label="WhatsApp">
               <tm-icon name="whatsapp" />
             </a>
           }
           @if (contact.instagramProfile(); as ig) {
-            <a class="tm-menu__channel" [href]="ig" target="_blank" rel="noopener" aria-label="Instagram">
+            <a class="tm-menu__channel" [href]="ig" target="_blank" rel="noopener" (click)="analytics.click('instagram_click')" aria-label="Instagram">
               <tm-icon name="instagram" />
             </a>
           }
@@ -85,6 +86,7 @@ export const NAV_PAGES: PageKey[] = ['about', 'gallery', 'available', 'exhibitio
 export class SiteHeader {
   protected readonly i18n = inject(I18n);
   protected readonly contact = inject(ContactLinks);
+  protected readonly analytics = inject(Analytics);
   private readonly config = inject(SiteConfig);
 
   /** Transparente sobre a imagem do topo (Início com obra escura). */

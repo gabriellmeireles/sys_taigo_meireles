@@ -1,6 +1,6 @@
 # Como continuar o desenvolvimento
 
-Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 29/11/2026, após a etapa 7.
+Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 30/11/2026, após a etapa 8.
 
 ## 1. Preparar o computador
 
@@ -43,15 +43,15 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | 4 — Traduções automáticas (LibreTranslate), central de traduções, interruptor | Pronta | `2593f30` |
 | 5 — Site público: rotas por idioma, Início, Galeria, Disponíveis, página da obra, SEO (meta pelo Laravel, sitemap) | Pronta | `663f4ac` |
 | 6 — Contato: formulário com anti-spam, e-mails, caixa de entrada, configurações, retenção de 24 meses | Pronta | `4bb9299` |
-| 7 — Sobre, Exposições, Ateliê, Imprensa, Privacidade/Termos (API `006b3db`, painel `edaa619`, site) | Pronta | (este commit) |
-| **8 — Métricas e dashboard** | **Próxima** | — |
+| 7 — Sobre, Exposições, Ateliê, Imprensa, Privacidade/Termos (API `006b3db`, painel `edaa619`, site) | Pronta | `5f3c5bc` |
+| 8 — Métricas sem cookies, agregação diária e Dashboard do painel | Pronta | (este commit) |
+| **9 — Acabamento e publicação** | **Próxima** | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
 ## 3. Próximas etapas (ordem combinada)
 
-8. **Métricas e dashboard**: coleta sem cookies (hash diário, sem IP), agregação diária, gráficos.
-9. **Acabamento e publicação**: sitemap, JSON-LD, acessibilidade, testes em celular/tablet, hospedagem (P-15) e deploy.
+9. **Acabamento e publicação**: sitemap, JSON-LD, acessibilidade, testes em celular/tablet, hospedagem (P-15) e deploy; ligar a geolocalização (P-19) com atribuição à DB-IP e `trustProxies` conforme a hospedagem.
 
 ## 4. Decisões que valem para o código (resumo)
 
@@ -68,6 +68,7 @@ Detalhes em `docs/09-decisoes-e-pendencias.md`.
 - Site público (etapa 5): segmentos das páginas em `page_translations` (editáveis na etapa 7); obra em `/pt/obras`, `/en/artworks`, `/es/obras` (`config/platform.php`). A API pública aplica a regra de preço e nunca expõe o e-mail destinatário. A meta dinâmica fica em `routes/site.php` (`/_shell/{caminho}`, `sitemap.xml`, `robots.txt`), sem sessão nem cookies; em produção o servidor do site encaminha para `/_shell` tudo que não é arquivo (modelo em `docker/nginx/default.conf`, porta 4300). Indexação liga com `SITE_INDEXABLE=true`.
 - Contato (etapa 6): `POST /api/v1/public/contact-messages` com campo armadilha `website`, tempo mínimo (`elapsed_ms`, `CONTACT_MIN_SECONDS`) e limite por IP (5 a cada 10 min, 30 por dia); envio de robô recebe 201 e é descartado. Notificação (Reply-To = visitante) e confirmação no idioma saem pela fila; falha fica registrada e tem [Reenviar] no painel. `contact:prune` roda todo dia às 03:15 (retenção em `site_settings.message_retention_days`). Os e-mails de desenvolvimento chegam no Mailpit.
 - Conteúdos (etapa 7): textos do painel são texto puro — linha em branco separa parágrafos, `## ` título, `### ` subtítulo, `- ` lista (formatados no site por `shared/text-blocks.ts`, sem HTML). Tradução automática também para páginas, seções, exposições, ateliê e imprensa (`TranslatableTypes`); o segmento de URL das páginas nunca muda. PDFs da imprensa só são públicos enquanto um item os usa (`/api/v1/public/documents/{uuid}`).
+- Métricas (etapa 8): `POST /api/v1/public/analytics/events` (sendBeacon, sem cookies; DNT/GPC respeitados), hash diário do visitante com sal descartado, IP e User-Agent nunca gravados. `analytics:aggregate` roda às 00:10 e apaga brutos com mais de 90 dias; hoje é calculado na hora. País só com `GEOIP_DRIVER=mmdb` + `php artisan geoip:update` (DB-IP Lite, CC BY 4.0 — pôr atribuição no site na etapa 9). Atrás de proxy/CDN em produção, configurar `trustProxies` para o IP real (etapa 9). Dados fictícios: `php artisan dev:sample-analytics --fresh`.
 - **Só o painel usa sessão**: `SANCTUM_STATEFUL_DOMAINS=localhost:4201`. Se o site estiver na lista, o formulário recebe 419 (CSRF). Em outro computador com `backend/.env` antigo, tire `localhost:4200` dessa linha.
 - Ainda abertos: hospedagem de produção (P-15) e fornecedores de e-mail, Instagram, geolocalização e anti-spam (P-28).
 

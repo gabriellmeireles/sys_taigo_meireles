@@ -33,7 +33,7 @@ export class Shell {
 
   /** Itens sem link chegam nas próximas etapas. */
   protected readonly groups: { title: string | null; items: NavItem[] }[] = [
-    { title: null, items: [{ label: 'Dashboard' }, { label: 'Mensagens', link: '/mensagens', badge: true }] },
+    { title: null, items: [{ label: 'Dashboard', link: '/dashboard' },{ label: 'Mensagens', link: '/mensagens', badge: true }] },
     {
       title: 'Conteúdo',
       items: [

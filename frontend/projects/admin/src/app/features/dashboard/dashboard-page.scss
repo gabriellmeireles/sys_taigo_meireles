@@ -1,0 +1,292 @@
+// Dashboard — cores de dados: paleta categórica validada (SERIES_COLORS); textos sempre nos tokens de texto.
+$series-1: #2a78d6;
+
+.db-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.db-presets {
+  min-width: min(100%, 420px);
+}
+
+.db-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+
+  label {
+    display: grid;
+    gap: var(--space-1);
+    font-size: var(--fs-caption);
+    color: var(--text-muted);
+  }
+
+  .ui-input {
+    min-height: 40px;
+  }
+}
+
+.db-period {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+}
+
+// Refazer a busca mantém o desenho anterior, mais apagado (sem pular a página)
+.db-body {
+  transition: opacity 0.15s ease;
+
+  &.is-loading {
+    opacity: 0.5;
+  }
+}
+
+// ---------- KPIs ----------
+.db-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.db-kpi {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-decor);
+  background: var(--color-paper);
+}
+
+.db-kpi__label {
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+}
+
+.db-kpi__value {
+  font-family: var(--font-text);
+  font-size: var(--fs-numeric);
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.db-kpi__delta {
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+
+  &[data-dir='up'] {
+    color: #006300;
+  }
+
+  &[data-dir='down'] {
+    color: var(--color-error);
+  }
+}
+
+.db-note {
+  max-width: 80ch;
+  margin: var(--space-3) 0 var(--space-5);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+// ---------- Painéis ----------
+.db-grid {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .adm-panel + .adm-panel {
+    margin-top: 0;
+  }
+
+  .adm-panel > h2 {
+    margin-bottom: var(--space-2);
+  }
+}
+
+.db-sub {
+  margin: 0 0 var(--space-4);
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+
+  &--foot {
+    margin: var(--space-4) 0 0;
+  }
+}
+
+.db-h3 {
+  margin: var(--space-5) 0 var(--space-3);
+  font-family: var(--font-text);
+  font-size: var(--fs-body-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+}
+
+.db-empty {
+  margin: 0;
+  font-size: var(--fs-body-sm);
+  color: var(--text-muted);
+}
+
+// ---------- Barras horizontais (uma série) ----------
+.db-bars {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    gap: 4px;
+  }
+}
+
+.db-bars__label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-size: var(--fs-body-sm);
+  color: var(--text);
+
+  a {
+    color: inherit;
+  }
+}
+
+.db-bars__detail {
+  font-size: var(--fs-caption);
+  color: var(--text-muted);
+}
+
+.db-bars__track {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.db-bars__bar {
+  min-width: 2px;
+  height: 12px;
+  border-radius: 0 4px 4px 0; // ponta arredondada, base reta
+  background: $series-1;
+}
+
+.db-bars__value {
+  flex: none;
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+// ---------- Contato por obra ----------
+.db-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-caption);
+  color: var(--text);
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+}
+
+.db-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+// Barra segmentada fina: cada canal com 2px de respiro, sem texto (os números estão nas colunas)
+.db-seg {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin-top: var(--space-2);
+
+  span {
+    min-width: 2px;
+    flex-basis: 0;
+    border-radius: 4px;
+  }
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.db-table {
+  margin-top: var(--space-4);
+
+  summary {
+    cursor: pointer;
+    font-size: var(--fs-body-sm);
+    color: var(--text-muted);
+  }
+
+  table {
+    margin-top: var(--space-3);
+  }
+}
+
+// As tabelas do dashboard continuam tabelas no celular (só ficam mais compactas)
+.db-table .adm-table,
+.adm-table.db-contact {
+  @media (max-width: 767px) {
+    thead {
+      display: table-header-group;
+    }
+
+    tbody tr {
+      display: table-row;
+      padding: 0;
+    }
+
+    th,
+    td {
+      padding: var(--space-2) var(--space-2);
+      border-bottom: 1px solid var(--border-decor);
+    }
+  }
+}
+
+.db-contact td:first-child {
+  width: 100%;
+}
+
+// Tabela de contato ocupa a largura toda (colunas de números + título da obra)
+.db-wide {
+  @media (min-width: 1024px) {
+    grid-column: 1 / -1;
+  }
+}
+
+.db-contact td:first-child {
+  min-width: 180px;
+}
+
+.db-h3--first {
+  margin-top: var(--space-3);
+}

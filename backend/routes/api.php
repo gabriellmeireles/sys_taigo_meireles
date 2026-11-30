@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\ArtworkController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactSettingsController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExhibitionController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MessageController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\Admin\TechniqueController;
 use App\Http\Controllers\Admin\TranslationController;
 use App\Http\Controllers\Admin\Auth\PasswordController;
 use App\Http\Controllers\Admin\Auth\SessionController;
+use App\Http\Controllers\Public\AnalyticsController;
 use App\Http\Controllers\Public\ArtworkController as PublicArtworkController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\ContentController;
@@ -49,6 +51,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('artworks/{slug}', [PublicArtworkController::class, 'show']);
     Route::get('artworks/{slug}/related', [PublicArtworkController::class, 'related']);
     Route::post('contact-messages', [ContactController::class, 'store'])->middleware('throttle:contact');
+    Route::post('analytics/events', [AnalyticsController::class, 'store'])->middleware('throttle:analytics');
 });
 
 Route::prefix('admin')->group(function () {
@@ -70,6 +73,8 @@ Route::prefix('admin')->group(function () {
 
     // Área autenticada do painel
     Route::middleware(['auth:sanctum', 'admin.active'])->group(function () {
+        Route::get('dashboard', [DashboardController::class, 'show']);
+
         Route::apiResource('admins', AdminController::class)->except('show');
         Route::post('admins/{admin}/resend-invite', [AdminController::class, 'resendInvite']);
 

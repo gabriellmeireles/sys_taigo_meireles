@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { type SiteLocale, UiButton, UiSkeleton, UiState, UiStatusBadge } from '@tm/ui';
 import { Subscription, forkJoin, of, catchError } from 'rxjs';
 import type { ArtworkCardData, ArtworkDetail } from '../../core/api/models';
+import { Analytics } from '../../core/analytics';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n, TextKey } from '../../core/i18n';
 import { Seo } from '../../core/seo';
@@ -42,6 +43,9 @@ export class ArtworkPage {
   protected readonly config = inject(SiteConfig);
   private readonly api = inject(PublicApi);
   private readonly seo = inject(Seo);
+  private readonly analytics = inject(Analytics);
+  /** Trocar o idioma recarrega a mesma obra: não conta outra visualização. */
+  private viewedId: number | null = null;
 
   readonly slug = input.required<string>();
 
@@ -108,6 +112,10 @@ export class ArtworkPage {
         this.failed.set(new Set());
         this.state.set('ready');
         this.seo.setAlternates(artwork.alternates);
+        if (artwork.id !== this.viewedId) {
+          this.viewedId = artwork.id;
+          this.analytics.artworkView(artwork.slug);
+        }
       },
       error: (e: HttpErrorResponse) => this.state.set(e.status === 404 ? 'not-found' : 'error'),
     });

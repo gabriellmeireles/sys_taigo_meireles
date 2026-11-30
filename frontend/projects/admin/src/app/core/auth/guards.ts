@@ -16,7 +16,7 @@ export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
   return inject(AuthService)
     .restore()
-    .pipe(map((admin) => (admin ? router.createUrlTree(['/obras']) : true)));
+    .pipe(map((admin) => (admin ? router.createUrlTree(['/dashboard']) : true)));
 };
 
 /** Componentes com formulário informam se há alterações não salvas. */

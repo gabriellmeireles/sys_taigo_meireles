@@ -1,0 +1,189 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Visão geral</span>
+    <h1>Dashboard</h1>
+  </div>
+</div>
+
+<!-- Filtros: uma linha acima de tudo; valem para todos os números da página -->
+<div class="db-filters">
+  <div class="adm-segmented db-presets" role="group" aria-label="Período">
+    @for (p of presets; track p.value) {
+      <button type="button" [attr.aria-pressed]="preset() === p.value" (click)="setPreset(p.value)">{{ p.label }}</button>
+    }
+  </div>
+  @if (preset() === 'custom') {
+    <form class="db-custom" (submit)="$event.preventDefault(); applyCustom()">
+      <label>De <input class="ui-input" type="date" [max]="today" [value]="customFrom()"
+                       (change)="customFrom.set($any($event.target).value)" /></label>
+      <label>Até <input class="ui-input" type="date" [max]="today" [value]="customTo()"
+                        (change)="customTo.set($any($event.target).value)" /></label>
+      <button uiButton="secondary" type="submit">Aplicar</button>
+    </form>
+  }
+  @if (data(); as d) {
+    <p class="db-period">{{ periodLabel() }} · fuso de São Paulo</p>
+  }
+</div>
+
+@if (error() && !data()) {
+  <ui-state kind="error" [title]="error()!">
+    <button uiButton="secondary" type="button" (click)="reload()">Tentar novamente</button>
+  </ui-state>
+} @else if (!data()) {
+  <div class="db-kpis">
+    @for (k of kpis; track k.key) { <div class="db-kpi"><ui-skeleton shape="text" [lines]="2" /></div> }
+  </div>
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="8" /></section>
+} @else {
+  @if (error()) {
+    <p class="adm-notice adm-notice--error" role="alert">{{ error() }}</p>
+  }
+  <div class="db-body" [class.is-loading]="loading()" [attr.aria-busy]="loading()">
+    <!-- KPIs -->
+    <section aria-label="Indicadores do período">
+      <ul class="db-kpis">
+        @for (k of kpis; track k.key) {
+          @let dl = delta(k.key);
+          <li class="db-kpi">
+            <span class="db-kpi__label">{{ k.label }}</span>
+            <span class="db-kpi__value">{{ kpiValue(k.key) }}</span>
+            <span class="db-kpi__delta" [attr.data-dir]="dl.dir" [title]="'Período anterior: ' + dl.previous">
+              @switch (dl.dir) {
+                @case ('up') { <span aria-hidden="true">▲</span> <span class="ui-visually-hidden">Subiu </span> }
+                @case ('down') { <span aria-hidden="true">▼</span> <span class="ui-visually-hidden">Caiu </span> }
+              }
+              {{ dl.text }}
+            </span>
+          </li>
+        }
+      </ul>
+      <p class="db-note">
+        Variação comparada a {{ previousLabel() }}. Visitantes únicos do período = soma dos visitantes únicos de cada dia
+        (a mesma pessoa em dias diferentes conta uma vez por dia). Sem cookies; quem pede “não rastrear” não é contado.
+      </p>
+    </section>
+
+    <!-- Acessos ao longo do tempo -->
+    <section class="adm-panel" aria-labelledby="db-series-title">
+      <h2 id="db-series-title">Acessos {{ data()!.period.granularity === 'hour' ? 'por hora' : 'por dia' }}</h2>
+      <adm-line-chart [series]="lineSeries" [points]="points()"
+                      [ariaLabel]="'Acessos e visitantes únicos ' + (data()!.period.granularity === 'hour' ? 'por hora' : 'por dia') + '. Use as setas para ver cada ponto; os números estão na tabela abaixo.'" />
+      <details class="db-table">
+        <summary>Ver os números em tabela</summary>
+        <table class="adm-table">
+          <thead><tr><th scope="col">{{ data()!.period.granularity === 'hour' ? 'Hora' : 'Dia' }}</th><th scope="col" class="num">Acessos</th><th scope="col" class="num">Visitantes únicos</th></tr></thead>
+          <tbody>
+            @for (s of data()!.series; track s.key) {
+              <tr><td>{{ tableDate(s.key) }}</td><td class="num">{{ fmt(s.page_views) }}</td><td class="num">{{ fmt(s.unique_visitors) }}</td></tr>
+            }
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <div class="db-grid">
+      <section class="adm-panel db-wide" aria-labelledby="db-contact-title">
+        <h2 id="db-contact-title">Contato por obra</h2>
+        <p class="db-sub">Cliques em WhatsApp, Instagram e no formulário a partir da página da obra</p>
+        @if (data()!.contact_by_artwork.length) {
+          <ul class="db-legend" aria-hidden="true">
+            @for (s of contactSeries; track s.key) {
+              <li><span class="db-swatch" [style.background]="s.color"></span>{{ s.label }}</li>
+            }
+          </ul>
+          <table class="adm-table db-contact">
+            <thead>
+              <tr>
+                <th scope="col">Obra</th>
+                @for (s of contactSeries; track s.key) { <th scope="col" class="num">{{ s.key === 'email' ? 'Formulário' : s.label }}</th> }
+                <th scope="col" class="num">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (r of data()!.contact_by_artwork; track r.id) {
+                <tr>
+                  <td>
+                    <a [routerLink]="['/obras', r.id]">{{ r.title ?? 'Obra #' + r.id }}</a>
+                    <span class="db-seg" aria-hidden="true" [style.width.%]="(r.total / contactMax()) * 100">
+                      @for (s of contactSeries; track s.key) {
+                        @if (r[s.key] > 0) { <span [style.flex-grow]="r[s.key]" [style.background]="s.color"></span> }
+                      }
+                    </span>
+                  </td>
+                  <td class="num">{{ fmt(r.whatsapp) }}</td>
+                  <td class="num">{{ fmt(r.instagram) }}</td>
+                  <td class="num">{{ fmt(r.email) }}</td>
+                  <td class="num"><strong>{{ fmt(r.total) }}</strong></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <p class="db-empty">Nenhum clique de contato a partir de obras no período.</p>
+        }
+        <p class="db-sub db-sub--foot">
+          Total no período, incluindo cabeçalho e rodapé: WhatsApp {{ fmt(data()!.kpis.whatsapp_clicks.value) }} ·
+          Instagram {{ fmt(data()!.kpis.instagram_clicks.value) }} · Formulário {{ fmt(data()!.kpis.email_cta_clicks.value) }}
+        </p>
+      </section>
+      <section class="adm-panel" aria-labelledby="db-top-title">
+        <h2 id="db-top-title">Obras mais vistas</h2>
+        <p class="db-sub">{{ fmt(data()!.kpis.artwork_views.value) }} visualizações de obras no período</p>
+        <ng-container *ngTemplateOutlet="bars; context: { rows: topArtworks(), empty: 'Nenhuma obra vista no período.' }" />
+      </section>
+
+      <section class="adm-panel" aria-labelledby="db-sources-title">
+        <h2 id="db-sources-title">De onde vêm as visitas</h2>
+        <p class="db-sub">Página de entrada de cada visita, em acessos</p>
+        <ng-container *ngTemplateOutlet="bars; context: { rows: dimension('channel'), empty: 'Sem dados no período.' }" />
+        @if (dimension('referrer_domain').length) {
+          <h3 class="db-h3">Sites e redes</h3>
+          <ng-container *ngTemplateOutlet="bars; context: { rows: dimension('referrer_domain'), empty: '' }" />
+        }
+        @if (dimension('utm_source').length) {
+          <h3 class="db-h3">Campanhas (utm_source)</h3>
+          <ng-container *ngTemplateOutlet="bars; context: { rows: dimension('utm_source'), empty: '' }" />
+        }
+      </section>
+
+      <section class="adm-panel" aria-labelledby="db-countries-title">
+        <h2 id="db-countries-title">Países</h2>
+        <p class="db-sub">Acessos por país (estimado pelo IP, que não é guardado)</p>
+        <ng-container *ngTemplateOutlet="bars; context: { rows: dimension('country'), empty: 'Sem dados no período.' }" />
+      </section>
+
+      <section class="adm-panel" aria-labelledby="db-lang-title">
+        <h2 id="db-lang-title">Idiomas e aparelhos</h2>
+        <h3 class="db-h3 db-h3--first">Idioma do site escolhido</h3>
+        <ng-container *ngTemplateOutlet="bars; context: { rows: dimension('site_locale'), empty: 'Sem dados no período.' }" />
+        <h3 class="db-h3">Idioma do navegador</h3>
+        <ng-container *ngTemplateOutlet="bars; context: { rows: dimension('browser_language'), empty: 'Sem dados no período.' }" />
+        <h3 class="db-h3">Aparelhos</h3>
+        <ng-container *ngTemplateOutlet="bars; context: { rows: dimension('device'), empty: 'Sem dados no período.' }" />
+      </section>
+    </div>
+  </div>
+}
+
+<!-- Lista de barras horizontais: uma série, valor na ponta, detalhe no título -->
+<ng-template #bars let-rows="rows" let-empty="empty">
+  @if (rows.length) {
+    <ol class="db-bars">
+      @for (r of rows; track r.label) {
+        <li [title]="r.label + ': ' + fmt(r.value) + ' — ' + (r.detail ?? '')">
+          <span class="db-bars__label">
+            @if (r.link) { <a [routerLink]="r.link">{{ r.label }}</a> } @else { {{ r.label }} }
+            @if (r.detail) { <span class="db-bars__detail">{{ r.detail }}</span> }
+          </span>
+          <span class="db-bars__track">
+            <span class="db-bars__bar" [style.width.%]="(r.value / max(rows)) * 100"></span>
+            <span class="db-bars__value">{{ fmt(r.value) }}</span>
+          </span>
+        </li>
+      }
+    </ol>
+  } @else if (empty) {
+    <p class="db-empty">{{ empty }}</p>
+  }
+</ng-template>

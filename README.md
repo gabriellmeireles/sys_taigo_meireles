@@ -109,6 +109,16 @@ Os demais itens do menu aparecem como "em breve". A API fica em `environment.api
 
 Limites do PHP no ambiente: upload 30 MB, memória 1024 MB, 60 s (`docker/php/php.ini`).
 
+## Métricas e Dashboard (etapa 8)
+
+- **Coleta sem cookies**: o site manda lotes por `navigator.sendBeacon` para `POST /api/v1/public/analytics/events` (corpo JSON em `text/plain`, até 20 eventos, 120 lotes/min por IP). Tipos: `page_view`, `artwork_view`, `whatsapp_click`, `instagram_click`, `email_cta_click`; `contact_submit` é gravado pelo próprio formulário. Quem pede "não rastrear" (DNT/Global Privacy Control) não é contado; robôs são descartados.
+- **Pseudonimização**: `visitor_day_hash = SHA-256(sal do dia + IP + User-Agent + host)`; o sal é aleatório e expira com o dia (cache). IP e User-Agent nunca são gravados — deles só saem, em memória, país, aparelho e o hash.
+- **Origem**: canal (direto, busca, social, outros sites, campanha UTM), domínio de referência e UTM só na página de entrada; navegação interna fica como `internal` e não conta como origem.
+- **País (P-19)**: `GEOIP_DRIVER=none` (padrão, país desconhecido) ou `mmdb` com a base gratuita DB-IP Lite (CC BY 4.0 — exige atribuição no site). Baixar/atualizar: `php artisan geoip:update` (agendado todo mês quando ligado).
+- **Agregação**: `php artisan analytics:aggregate` (todo dia 00:10, fuso de São Paulo) consolida os dias encerrados em `analytics_daily_*` e apaga os brutos com mais de 90 dias (`site_settings.analytics_raw_retention_days`). O dia de hoje é calculado na hora.
+- **Painel** `/dashboard` (tela inicial após o login): Hoje (por hora) · 7 dias · 30 dias · personalizado (até 366 dias); KPIs com variação sobre o período anterior; acessos por dia/hora; contato por obra; obras mais vistas; origens; países; idiomas e aparelhos. Visitantes únicos do período = soma dos únicos de cada dia (P-18). API: `GET admin/dashboard?from=AAAA-MM-DD&to=AAAA-MM-DD`.
+- **Dados de exemplo** (só local): `docker compose run --rm api php artisan dev:sample-analytics --fresh` cria ~45 dias de visitas fictícias.
+
 ## Especificação (na ordem pedida)
 
 | # | Seção | Arquivo |
