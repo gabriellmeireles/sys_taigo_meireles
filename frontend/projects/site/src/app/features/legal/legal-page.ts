@@ -107,7 +107,9 @@ export class LegalPage {
   protected go(event: Event, id: string): void {
     event.preventDefault();
     const el = document.getElementById(id);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Quem pediu menos movimento no sistema vai direto, sem rolagem animada
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
     el?.setAttribute('tabindex', '-1');
     el?.focus({ preventScroll: true });
   }

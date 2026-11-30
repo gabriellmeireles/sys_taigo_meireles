@@ -290,3 +290,17 @@ $series-1: #2a78d6;
 .db-h3--first {
   margin-top: var(--space-3);
 }
+
+// Itens da grade podem encolher abaixo do conteúdo (senão a tabela alarga a página no celular)
+.db-grid > * {
+  min-width: 0;
+}
+
+.db-scroll {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+}

@@ -25,6 +25,7 @@ export const NAV_PAGES: PageKey[] = ['about', 'gallery', 'available', 'exhibitio
   imports: [RouterLink, RouterLinkActive, LanguageSwitcher, Icon],
   host: {
     class: 'tm-header',
+    role: 'banner',
     '[class.tm-header--compact]': 'scrolled()',
     '[class.tm-header--overlay]': 'overlay() && !scrolled() && !menuOpen()',
     '(window:scroll)': 'onScroll()',

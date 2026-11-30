@@ -75,6 +75,7 @@
     aspect-ratio: 1;
     padding: 8%;
     background: var(--color-mist);
+    --text-muted: var(--text-muted-on-alt);
   }
 
   img {
@@ -120,6 +121,7 @@
   justify-content: center;
   padding: var(--space-5);
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   color: var(--text-muted);
   font-size: var(--fs-caption);
   text-align: center;

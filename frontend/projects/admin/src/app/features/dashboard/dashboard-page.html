@@ -92,6 +92,7 @@
               <li><span class="db-swatch" [style.background]="s.color"></span>{{ s.label }}</li>
             }
           </ul>
+          <div class="db-scroll" tabindex="0" role="region" aria-label="Tabela de contato por obra (role para os lados no celular)">
           <table class="adm-table db-contact">
             <thead>
               <tr>
@@ -119,6 +120,7 @@
               }
             </tbody>
           </table>
+          </div>
         } @else {
           <p class="db-empty">Nenhum clique de contato a partir de obras no período.</p>
         }

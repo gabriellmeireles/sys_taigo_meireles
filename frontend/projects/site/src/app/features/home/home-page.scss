@@ -6,6 +6,7 @@
   height: calc(80vh - 72px);
   min-height: 420px;
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
 
   @media (min-width: 1024px) {
     height: calc(100vh - 88px);
@@ -128,6 +129,7 @@
 
 .tm-band {
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   padding-block: var(--space-8);
 }
 
@@ -194,6 +196,7 @@
   display: block;
   aspect-ratio: 3 / 2;
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   overflow: hidden;
 
   img {

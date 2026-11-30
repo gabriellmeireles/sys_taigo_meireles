@@ -44,6 +44,7 @@
   display: block;
   aspect-ratio: 3 / 2;
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   overflow: hidden;
 }
 
@@ -90,6 +91,7 @@
   aspect-ratio: 4 / 3;
   margin-bottom: var(--space-2);
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   overflow: hidden;
 }
 

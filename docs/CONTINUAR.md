@@ -1,6 +1,6 @@
 # Como continuar o desenvolvimento
 
-Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 30/11/2026, após a etapa 8.
+Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 30/11/2026, após a etapa 9.
 
 ## 1. Preparar o computador
 
@@ -44,14 +44,15 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | 5 — Site público: rotas por idioma, Início, Galeria, Disponíveis, página da obra, SEO (meta pelo Laravel, sitemap) | Pronta | `663f4ac` |
 | 6 — Contato: formulário com anti-spam, e-mails, caixa de entrada, configurações, retenção de 24 meses | Pronta | `4bb9299` |
 | 7 — Sobre, Exposições, Ateliê, Imprensa, Privacidade/Termos (API `006b3db`, painel `edaa619`, site) | Pronta | `5f3c5bc` |
-| 8 — Métricas sem cookies, agregação diária e Dashboard do painel | Pronta | (este commit) |
-| **9 — Acabamento e publicação** | **Próxima** | — |
+| 8 — Métricas sem cookies, agregação diária e Dashboard do painel | Pronta | `0e095d1` |
+| 9 — Acabamento: dados estruturados, acessibilidade (WCAG 2.2 AA) e telas em celular/tablet | Pronta | (este commit) |
+| **10 — Hospedagem e publicação** | **Próxima** | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
 ## 3. Próximas etapas (ordem combinada)
 
-9. **Acabamento e publicação**: sitemap, JSON-LD, acessibilidade, testes em celular/tablet, hospedagem (P-15) e deploy; ligar a geolocalização (P-19) com atribuição à DB-IP e `trustProxies` conforme a hospedagem.
+10. **Hospedagem e publicação**: escolher a hospedagem (P-15) e fazer o deploy; no servidor, `GEOIP_DRIVER=mmdb` + `php artisan geoip:update` (a base não vai no Git); `trustProxies` conforme a hospedagem; `SITE_INDEXABLE=true` só em produção; e-mail de produção com SPF/DKIM/DMARC.
 
 ## 4. Decisões que valem para o código (resumo)
 
@@ -68,7 +69,8 @@ Detalhes em `docs/09-decisoes-e-pendencias.md`.
 - Site público (etapa 5): segmentos das páginas em `page_translations` (editáveis na etapa 7); obra em `/pt/obras`, `/en/artworks`, `/es/obras` (`config/platform.php`). A API pública aplica a regra de preço e nunca expõe o e-mail destinatário. A meta dinâmica fica em `routes/site.php` (`/_shell/{caminho}`, `sitemap.xml`, `robots.txt`), sem sessão nem cookies; em produção o servidor do site encaminha para `/_shell` tudo que não é arquivo (modelo em `docker/nginx/default.conf`, porta 4300). Indexação liga com `SITE_INDEXABLE=true`.
 - Contato (etapa 6): `POST /api/v1/public/contact-messages` com campo armadilha `website`, tempo mínimo (`elapsed_ms`, `CONTACT_MIN_SECONDS`) e limite por IP (5 a cada 10 min, 30 por dia); envio de robô recebe 201 e é descartado. Notificação (Reply-To = visitante) e confirmação no idioma saem pela fila; falha fica registrada e tem [Reenviar] no painel. `contact:prune` roda todo dia às 03:15 (retenção em `site_settings.message_retention_days`). Os e-mails de desenvolvimento chegam no Mailpit.
 - Conteúdos (etapa 7): textos do painel são texto puro — linha em branco separa parágrafos, `## ` título, `### ` subtítulo, `- ` lista (formatados no site por `shared/text-blocks.ts`, sem HTML). Tradução automática também para páginas, seções, exposições, ateliê e imprensa (`TranslatableTypes`); o segmento de URL das páginas nunca muda. PDFs da imprensa só são públicos enquanto um item os usa (`/api/v1/public/documents/{uuid}`).
-- Métricas (etapa 8): `POST /api/v1/public/analytics/events` (sendBeacon, sem cookies; DNT/GPC respeitados), hash diário do visitante com sal descartado, IP e User-Agent nunca gravados. `analytics:aggregate` roda às 00:10 e apaga brutos com mais de 90 dias; hoje é calculado na hora. País só com `GEOIP_DRIVER=mmdb` + `php artisan geoip:update` (DB-IP Lite, CC BY 4.0 — pôr atribuição no site na etapa 9). Atrás de proxy/CDN em produção, configurar `trustProxies` para o IP real (etapa 9). Dados fictícios: `php artisan dev:sample-analytics --fresh`.
+- Métricas (etapa 8): `POST /api/v1/public/analytics/events` (sendBeacon, sem cookies; DNT/GPC respeitados), hash diário do visitante com sal descartado, IP e User-Agent nunca gravados. `analytics:aggregate` roda às 00:10 e apaga brutos com mais de 90 dias; hoje é calculado na hora. País por IP (P-19): base DB-IP Lite baixada por `php artisan geoip:update` (fora do Git, atualizada todo dia 3) e ligada com `GEOIP_DRIVER=mmdb`; com ela ligada o rodapé do site mostra "IP Geolocation by DB-IP" (exigência da licença CC BY 4.0). Os testes sempre rodam com `GEOIP_DRIVER=none`. No desenvolvimento os IPs são da rede do Docker, então o país fica "Desconhecido". Atrás de proxy/CDN em produção, configurar `trustProxies` para o IP real (etapa 9). Dados fictícios: `php artisan dev:sample-analytics --fresh`.
+- Acabamento (etapa 9): JSON-LD com `Person` (id fixo `/#artist`), `WebSite` no Início, `VisualArtwork` (com `Offer` só quando o preço aparece), `ExhibitionEvent` e `BreadcrumbList`. Auditoria com axe-core (WCAG 2.2 AA) em todas as páginas do site e do painel: zero violações. Texto secundário sobre fundo mist usa `--text-muted-on-alt` (o grafite ficava em 4,0:1). Cabeçalho/rodapé com papéis de landmark. Menu completo do site só a partir de 1200px (em 1024 não cabia). Sem rolagem lateral de 320px a 1440px.
 - **Só o painel usa sessão**: `SANCTUM_STATEFUL_DOMAINS=localhost:4201`. Se o site estiver na lista, o formulário recebe 419 (CSRF). Em outro computador com `backend/.env` antigo, tire `localhost:4200` dessa linha.
 - Ainda abertos: hospedagem de produção (P-15) e fornecedores de e-mail, Instagram, geolocalização e anti-spam (P-28).
 

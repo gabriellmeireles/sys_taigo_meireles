@@ -65,8 +65,7 @@ class SeoResolver
 
         $person = [
             '@context' => 'https://schema.org',
-            '@type' => 'Person',
-            'name' => $texts['site_name'],
+            ...$this->artist($texts['site_name']),
             'url' => $this->absolute($this->routes->homePath($locale)),
             'jobTitle' => $texts['footer_tagline'],
         ];
@@ -74,6 +73,16 @@ class SeoResolver
         if ($sameAs) {
             $person['sameAs'] = $sameAs;
         }
+
+        $website = [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            '@id' => $this->absolute('/#site'),
+            'name' => $texts['site_name'],
+            'url' => $this->absolute($this->routes->homePath($locale)),
+            'inLanguage' => $locale,
+            'author' => ['@id' => $this->absolute('/#artist')],
+        ];
 
         return $this->meta($locale, [
             'type' => 'home',
@@ -85,7 +94,7 @@ class SeoResolver
             'image' => $this->ogImage($page['og_image_media_id'] ?? null),
             'path' => $noCanonical ? null : $this->routes->homePath($locale),
             'alternates' => $alternates,
-            'json_ld' => [$person],
+            'json_ld' => [$person, $website],
         ]);
     }
 
@@ -149,7 +158,7 @@ class SeoResolver
             'dateCreated' => (string) $detail['year'],
             'artMedium' => $detail['technique'],
             'artform' => $detail['category']['name'] ?? null,
-            'creator' => ['@type' => 'Person', 'name' => $texts['site_name']],
+            'creator' => $this->artist($texts['site_name']),
             'height' => $detail['dimensions']['height_cm'] ? ['@type' => 'QuantitativeValue', 'value' => $detail['dimensions']['height_cm'], 'unitCode' => 'CMT'] : null,
             'width' => $detail['dimensions']['width_cm'] ? ['@type' => 'QuantitativeValue', 'value' => $detail['dimensions']['width_cm'], 'unitCode' => 'CMT'] : null,
             'description' => $this->excerpt($t->description, 300),
@@ -231,7 +240,8 @@ class SeoResolver
             ]),
             'image' => $cover?->variants->firstWhere('variant', 'og')?->url(),
             'description' => $this->excerpt($t->summary ?: $t->description, 300),
-            'organizer' => ['@type' => 'Person', 'name' => $texts['site_name']],
+            // O artista expõe; quem organiza é o local (nem sempre conhecido)
+            'performer' => $this->artist($texts['site_name']),
         ]);
 
         return $this->meta($locale, [
@@ -356,6 +366,12 @@ class SeoResolver
         $text = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $html))));
 
         return $text === '' ? null : Str::limit($text, $limit);
+    }
+
+    /** O artista com um identificador fixo: obras, exposições e o site apontam para a mesma pessoa. */
+    private function artist(string $name): array
+    {
+        return ['@type' => 'Person', '@id' => $this->absolute('/#artist'), 'name' => $name];
     }
 
     public function absolute(string $path): string

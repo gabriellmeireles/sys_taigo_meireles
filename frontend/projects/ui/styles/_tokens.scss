@@ -15,6 +15,8 @@
   // Papéis
   --text: var(--color-charcoal);
   --text-muted: var(--color-graphite);
+  // Texto secundário sobre fundo mist: o grafite fica em 4,0:1 ali; este tom dá 5,5:1 (WCAG AA)
+  --text-muted-on-alt: #595758;
   --surface: var(--color-paper);
   --surface-alt: var(--color-mist);
   --surface-dark: var(--color-charcoal);

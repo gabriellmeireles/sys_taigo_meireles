@@ -13,7 +13,8 @@ import { NAV_PAGES } from './site-header';
   selector: 'tm-site-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, LanguageSwitcher, Icon],
-  host: { class: 'tm-footer ui-on-dark' },
+  // Elemento próprio não é landmark: o papel deixa rodapé reconhecível por leitores de tela
+  host: { class: 'tm-footer ui-on-dark', role: 'contentinfo' },
   template: `
     <div class="ui-container tm-footer__grid">
       <div class="tm-footer__brand">
@@ -55,6 +56,9 @@ import { NAV_PAGES } from './site-header';
         <a [routerLink]="config.pagePath('privacy', i18n.locale())">{{ i18n.t('footer.privacy') }}</a>
         ·
         <a [routerLink]="config.pagePath('terms', i18n.locale())">{{ i18n.t('footer.terms') }}</a>
+        @if (config.data().geoip_attribution) {
+          · <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>
+        }
       </span>
     </div>
   `,

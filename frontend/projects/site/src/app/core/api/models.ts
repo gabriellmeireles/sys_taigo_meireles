@@ -186,6 +186,8 @@ export interface SiteConfigData {
   contact: ContactChannels;
   hide_price_unless_available: boolean;
   artwork_frame_bg: 'white' | 'mist';
+  /** Crédito obrigatório da base de países por IP (DB-IP Lite, CC BY 4.0). */
+  geoip_attribution?: boolean;
 }
 
 export interface PageData {

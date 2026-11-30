@@ -37,6 +37,8 @@ class SiteController extends PublicController
             'contact' => $this->content->contact(),
             'hide_price_unless_available' => (bool) ($settings->hide_price_unless_available ?? true),
             'artwork_frame_bg' => $settings->artwork_frame_bg ?? 'white',
+            // Licença CC BY 4.0 da base DB-IP Lite: o site mostra o crédito quando ela está em uso
+            'geoip_attribution' => config('platform.geoip.driver') === 'mmdb',
         ]]), 300);
     }
 

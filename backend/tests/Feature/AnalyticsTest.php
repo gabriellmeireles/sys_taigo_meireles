@@ -232,6 +232,14 @@ class AnalyticsTest extends TestCase
         $this->fromPanel()->getJson('/api/v1/admin/dashboard')->assertOk()->assertJsonPath('data.period.days', 7);
     }
 
+    public function test_geoip_sem_arquivo_ou_com_ip_privado_fica_desconhecido(): void
+    {
+        $missing = new \App\Domain\Analytics\MmdbGeoIp('/nao/existe.mmdb');
+        $this->assertNull($missing->country('8.8.8.8'));
+        $this->assertNull($missing->country('192.168.0.10'));
+        $this->assertNull($missing->country('não é ip'));
+    }
+
     public function test_aggregator_ignora_dia_sem_eventos(): void
     {
         app(Aggregator::class)->store(CarbonImmutable::parse('2026-11-01'));

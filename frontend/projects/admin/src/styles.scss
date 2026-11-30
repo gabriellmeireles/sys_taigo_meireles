@@ -379,6 +379,7 @@ body {
   height: 70px;
   object-fit: contain;
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
 }
 
 .adm-pagination {
@@ -460,6 +461,7 @@ body {
 .adm-source-text {
   padding: var(--space-3) var(--space-4);
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   font-size: var(--fs-body-sm);
   color: var(--text-muted);
 }
@@ -491,6 +493,7 @@ body {
     border-style: solid;
     border-color: var(--color-ink);
     background: var(--color-mist);
+    --text-muted: var(--text-muted-on-alt);
   }
 }
 
@@ -523,6 +526,7 @@ body {
   width: 72px;
   height: 90px;
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
 
   img {
     width: 100%;
@@ -631,6 +635,7 @@ body {
   padding: var(--space-3) var(--space-4);
   border-left: 2px solid var(--color-charcoal);
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   font-size: var(--fs-body-sm);
 }
 
@@ -686,6 +691,7 @@ body {
   display: grid;
   gap: var(--space-3);
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
 }
 
 .adm-reply__subject {
@@ -780,6 +786,7 @@ body {
     height: 40px;
     object-fit: contain;
     background: var(--color-mist);
+    --text-muted: var(--text-muted-on-alt);
   }
 }
 
@@ -817,6 +824,7 @@ body {
   align-items: center;
   justify-content: center;
   background: var(--color-mist);
+  --text-muted: var(--text-muted-on-alt);
   color: var(--text-muted);
   font-size: var(--fs-caption);
 

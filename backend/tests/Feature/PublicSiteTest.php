@@ -45,6 +45,11 @@ class PublicSiteTest extends TestCase
             ->assertJsonPath('data.texts.en.price_on_request_label', 'Price on request');
 
         $this->assertStringNotContainsString('contato@taigomeireles.com', $resp->getContent());
+
+        // Crédito da DB-IP (CC BY 4.0) só quando a base de países está ligada
+        $resp->assertJsonPath('data.geoip_attribution', false);
+        config(['platform.geoip.driver' => 'mmdb']);
+        $this->getJson(self::API.'/site')->assertJsonPath('data.geoip_attribution', true);
     }
 
     public function test_galeria_filtra_busca_sem_acento_e_pagina(): void
@@ -160,6 +165,34 @@ class PublicSiteTest extends TestCase
         // Título com aspas e tags é escapado no HTML
         $pt = $this->get('/_shell/pt/obras/tigre-i-b')->getContent();
         $this->assertStringContainsString('<title>Tigre &quot;I&quot; &lt;b&gt; — Taigo Meireles</title>', $pt);
+    }
+
+    /** @return array<int, array> blocos JSON-LD do HTML */
+    private function jsonLd(string $html): array
+    {
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $m);
+
+        return array_map(fn ($j) => json_decode($j, true, flags: JSON_THROW_ON_ERROR), $m[1]);
+    }
+
+    public function test_dados_estruturados_oferta_so_com_preco_exibido_e_artista_unico(): void
+    {
+        $this->artwork(['translations' => ['pt-BR' => ['title' => 'Com preço']], 'show_price' => true, 'price_brl' => 18000, 'price_usd' => 3500]);
+        $this->artwork(['translations' => ['pt-BR' => ['title' => 'Sem preço']], 'show_price' => false, 'price_brl' => 9000]);
+        $this->artwork(['translations' => ['pt-BR' => ['title' => 'Vendida']], 'status' => 'sold', 'show_price' => true, 'price_brl' => 7000, 'price_usd' => 1300]);
+
+        $withPrice = $this->jsonLd($this->get('/_shell/pt/obras/com-preco')->getContent())[0];
+        $this->assertSame('VisualArtwork', $withPrice['@type']);
+        $this->assertSame(['@type' => 'Offer', 'price' => 18000, 'priceCurrency' => 'BRL'], array_intersect_key($withPrice['offers'], array_flip(['@type', 'price', 'priceCurrency'])));
+        $this->assertSame('http://localhost:4200/#artist', $withPrice['creator']['@id']);
+
+        $this->assertArrayNotHasKey('offers', $this->jsonLd($this->get('/_shell/pt/obras/sem-preco')->getContent())[0]);
+        $this->assertArrayNotHasKey('offers', $this->jsonLd($this->get('/_shell/pt/obras/vendida')->getContent())[0], 'vendida nunca mostra preço');
+
+        $home = $this->jsonLd($this->get('/_shell/en')->getContent());
+        $this->assertSame(['Person', 'WebSite'], array_column($home, '@type'));
+        $this->assertSame('http://localhost:4200/#artist', $home[0]['@id']);
+        $this->assertSame('en', $home[1]['inLanguage']);
     }
 
     public function test_slug_de_outro_idioma_redireciona_e_desconhecido_e_404(): void
