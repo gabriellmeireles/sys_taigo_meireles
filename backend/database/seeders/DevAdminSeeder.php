@@ -18,7 +18,7 @@ class DevAdminSeeder extends Seeder
         }
 
         Admin::updateOrCreate(
-            ['email' => 'admin@taigomeireles.test'],
+            ['email' => 'gabriellmeireles@hotmail.com'],
             ['name' => 'Admin Dev', 'password_hash' => 'senha-dev-12345', 'is_active' => true],
         );
     }
