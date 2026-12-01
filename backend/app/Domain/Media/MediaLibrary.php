@@ -22,6 +22,13 @@ class MediaLibrary
 {
     public const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/tiff'];
 
+    /**
+     * Limite de tamanho em pixels (largura × altura). Um arquivo pequeno pode declarar dimensões
+     * enormes ("bomba de descompressão") e esgotar a memória ao processar. 150 MP cobre com folga
+     * fotos de obras em alta resolução (ex.: 12.000 × 12.000 px).
+     */
+    public const MAX_PIXELS = 150_000_000;
+
     private const EXTENSIONS = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
@@ -45,6 +52,18 @@ class MediaLibrary
             ]);
         }
 
+        // Dimensões lidas do cabeçalho, sem decodificar a imagem; arquivo que não as informa é recusado
+        [$width, $height] = @getimagesize($path) ?: [null, null];
+        if (! $width || ! $height) {
+            throw ValidationException::withMessages(['file' => 'Não foi possível ler a imagem. Envie um arquivo de imagem válido.']);
+        }
+        if ($width * $height > self::MAX_PIXELS) {
+            throw ValidationException::withMessages([
+                'file' => sprintf('Imagem grande demais (%s × %s px). O limite é de %d megapixels.',
+                    number_format($width, 0, ',', '.'), number_format($height, 0, ',', '.'), self::MAX_PIXELS / 1_000_000),
+            ]);
+        }
+
         $uuid = (string) Str::uuid();
         $relative = sprintf('media/originals/%s/%s.%s', substr($uuid, 0, 2), $uuid, self::EXTENSIONS[$mime]);
 
@@ -53,8 +72,6 @@ class MediaLibrary
         if (is_resource($stream)) {
             fclose($stream);
         }
-
-        [$width, $height] = @getimagesize($path) ?: [null, null];
 
         $media = DB::transaction(fn () => MediaFile::create([
             'uuid' => $uuid,
@@ -86,8 +103,14 @@ class MediaLibrary
     public function storeUploadedDocument(UploadedFile $file, ?Admin $by = null): MediaFile
     {
         $path = $file->getRealPath();
-        if ((mime_content_type($path) ?: '') !== 'application/pdf') {
-            throw ValidationException::withMessages(['file' => 'Envie um arquivo PDF.']);
+        $mime = mime_content_type($path) ?: '';
+        $handle = fopen($path, 'rb');
+        $header = $handle ? fread($handle, 5) : '';
+        if (is_resource($handle)) {
+            fclose($handle);
+        }
+        if ($mime !== 'application/pdf' || ! str_starts_with((string) $header, '%PDF-')) {
+            throw ValidationException::withMessages(['file' => 'Envie um arquivo PDF válido.']);
         }
 
         $uuid = (string) Str::uuid();

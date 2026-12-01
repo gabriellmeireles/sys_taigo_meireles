@@ -24,8 +24,22 @@ class ImageVariantGenerator
     public const OG_HEIGHT = 630;
     public const QUALITY = 85;
 
+    /**
+     * Teto de recursos do Imagick neste processo (defesa extra além do limite de pixels no envio):
+     * acima disso o Imagick falha com erro, em vez de derrubar o worker.
+     */
+    public static function limitResources(): void
+    {
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_AREA, MediaLibrary::MAX_PIXELS);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_WIDTH, 30_000);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_HEIGHT, 30_000);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_MEMORY, 768 * 1024 * 1024);
+        Imagick::setResourceLimit(Imagick::RESOURCETYPE_MAP, 1536 * 1024 * 1024);
+    }
+
     public function generate(MediaFile $media): void
     {
+        self::limitResources();
         $source = new Imagick();
         $source->readImageBlob(Storage::disk($media->disk)->get($media->original_path));
         $source->setIteratorIndex(0); // TIFF com várias páginas: usa a primeira

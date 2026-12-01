@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\EnsureAdminIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -18,6 +19,15 @@ return Application::configure(basePath: dirname(__DIR__))
         then: fn () => Route::group([], base_path('routes/site.php')),
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(AddSecurityHeaders::class);
+
+        // Atrás de proxy/CDN/balanceador (produção): sem isto, IP do visitante (limites por IP,
+        // métricas) e HTTPS (cookie seguro, HSTS) ficariam errados. TRUSTED_PROXIES no .env:
+        // IPs/redes separados por vírgula, ou "*" quando só o proxy alcança o servidor. Vazio = nenhum.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
         // Sessão com cookie para requisições vindas do site e do painel (Sanctum, modo SPA).
         $middleware->statefulApi();
 
