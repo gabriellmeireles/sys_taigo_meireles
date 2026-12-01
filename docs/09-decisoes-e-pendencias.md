@@ -53,8 +53,8 @@ Registradas no documento compartilhado e refletidas nos demais arquivos.
 | P-24 | Uma categoria e uma técnica por obra |
 | P-25 | Textos jurídicos fornecidos por advogado |
 | P-26 | Sem banner de cookies |
-| P-27 | `www`, `admin.`, `api.` |
-| P-28 | **Tradução: LibreTranslate** auto-hospedado (código aberto, sem custo), atrás da interface `TranslationProvider` para poder trocar depois. Nomes de categorias, técnicas e séries são traduzidos à mão (sem glossário no LibreTranslate). E-mail, Instagram, geolocalização e anti-spam: **decidir depois** |
+| P-27 | **Domínio `taigomeireles.com`** (01/12/2026): site na raiz (`https://taigomeireles.com`, com `www` redirecionando para ela), painel em `admin.` e API em `api.` |
+| P-28 | **Tradução: LibreTranslate** auto-hospedado (código aberto, sem custo), atrás da interface `TranslationProvider` para poder trocar depois; mantido no próprio servidor por enquanto (confirmado em 01/12/2026). Nomes de categorias, técnicas e séries são traduzidos à mão (sem glossário no LibreTranslate). **E-mail** (01/12/2026): remetente `no-reply@taigomeireles.com`; respostas vão ao visitante (Reply-To) e as notificações para `contato@taigomeireles.com`; o serviço de envio (SMTP da hospedagem ou transacional) é escolhido com a hospedagem. **Instagram** (01/12/2026): conta `instagram.com/taigomeireles`. Geolocalização: DB-IP Lite (P-19). Anti-spam: sem fornecedor (P-21) |
 | P-29 | CDN no futuro |
 | P-30 | JPG, PNG, TIFF, WebP até 30 MB por arquivo |
 | P-31 | Ordem manual, ano decrescente como reserva |

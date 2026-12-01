@@ -59,11 +59,15 @@ class ContactSettingsSeeder extends Seeder
             DB::table('contact_setting_translations')->insertOrIgnore(['contact_setting_id' => 1, 'locale_code' => $locale] + $values);
         }
 
+        // Conta real do Instagram (P-28, 01/12/2026) já vem preenchida em qualquer ambiente;
+        // continua editável no painel e não sobrescreve um valor já cadastrado.
+        DB::table('contact_settings')->where('id', 1)->whereNull('instagram_username')->whereNull('instagram_url')
+            ->update(['instagram_username' => 'taigomeireles']);
+
         // Canais de exemplo só no desenvolvimento local (os reais são cadastrados no painel, etapa 6).
         if (app()->environment('local')) {
             DB::table('contact_settings')->where('id', 1)->whereNull('whatsapp_number')->update([
                 'whatsapp_number' => '5511999999999',
-                'instagram_username' => 'taigomeireles',
                 'public_email' => 'contato@taigomeireles.com',
             ]);
         }
