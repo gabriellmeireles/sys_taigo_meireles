@@ -53,6 +53,8 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 
 ## 3. Próximas etapas (ordem combinada)
 
+- **Pendência (pedido em 02/12): refinar a biblioteca de Mídia** do painel (`72f57e8`, `78b58eb`). Já existe: enviar, escolher da Mídia em todos os campos de imagem, detalhes, uso ("Usado em"), reprocessar e excluir (bloqueado se em uso). A combinar com o cliente o que refinar — ideias da especificação 4.12 ainda não feitas: "substituir arquivo" mantendo os vínculos, envio de vários arquivos direto na tela da Mídia, filtros extras.
+
 10. **Hospedagem e publicação**: escolher a hospedagem (P-15) e fazer o deploy; no servidor, `GEOIP_DRIVER=mmdb` + `php artisan geoip:update` (a base não vai no Git); `trustProxies` conforme a hospedagem; `SITE_INDEXABLE=true` só em produção; e-mail de produção com SPF/DKIM/DMARC.
 
 ## 4. Decisões que valem para o código (resumo)
