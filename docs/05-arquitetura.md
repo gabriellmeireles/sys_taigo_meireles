@@ -264,7 +264,8 @@ Prefixo versionado `/api/v1`. Público em `/public`, administrativo em `/admin`.
 | `api.<dominio>` | Laravel (`public/` como raiz do documento) |
 Alternativa: tudo no mesmo host com `/api` (dispensa CORS, mas mistura reescritas). _Sugestão:_ subdomínios.
 
-### Decisões de hospedagem a confirmar (P-15)
+### Decisões de hospedagem (P-15)
+**Decidido (03/12/2026):** VPS Linux CORE da Integrator (4 vCPU, 6 GB, 100 GB NVMe, servidor no Brasil, acesso root). Com VPS, todos os itens abaixo ficam sob nosso controle (Docker). Lista original:
 1. **Tipo de plano:** hospedagem compartilhada/"cloud" gerenciada vs. **VPS**. Impacta: execução de Node.js (SSR), workers de fila, extensões PHP de imagem, limites de upload e memória.
 2. Versão de PHP e extensões disponíveis (Imagick ou GD com suporte a WebP/AVIF, `intl`, `fileinfo`, `mbstring`).
 3. Versão do banco: **MySQL 8.x** (assumido no DDL) ou MariaDB.
@@ -334,7 +335,7 @@ _Sugestão:_ coleta **primária pela própria API**, sem cookies e sem armazenar
 ## 6.11 Integrações externas ainda não selecionadas
 | Integração | Opções | Recomendação (sugestão) |
 |---|---|---|
-| **Envio de e-mail** (notificação, confirmação, reset de senha, convite) | SMTP das caixas de e-mail da Hostinger; serviços transacionais (ex.: Amazon SES, Postmark, Mailgun, Brevo, Resend) | Começar com SMTP do domínio se os limites atenderem; migrar para transacional se houver problema de entrega. Em qualquer caso configurar **SPF, DKIM e DMARC**. Remetente `no-reply@<dominio>` com `Reply-To` adequado. **Decidido (01/12/2026):** remetente `no-reply@taigomeireles.com`; serviço de envio escolhido junto com a hospedagem (P-15) |
+| **Envio de e-mail** (notificação, confirmação, reset de senha, convite) | SMTP das caixas de e-mail da Hostinger; serviços transacionais (ex.: Amazon SES, Postmark, Mailgun, Brevo, Resend) | Começar com SMTP do domínio se os limites atenderem; migrar para transacional se houver problema de entrega. Em qualquer caso configurar **SPF, DKIM e DMARC**. Remetente `no-reply@<dominio>` com `Reply-To` adequado. **Decidido (01/12/2026):** remetente `no-reply@taigomeireles.com`; envio pela **Brevo** (decidido em 03/12/2026, plano grátis); caixa `contato@taigomeireles.com` no Zoho Mail |
 | **Tradução automática** | DeepL API, Google Cloud Translation, Microsoft Azure Translator, Amazon Translate, ou modelo de linguagem via API | **Decidido (P-28): LibreTranslate** auto-hospedado, só com PT, EN e ES (cerca de 470 MB de memória). Atrás da interface `TranslationProvider`, trocável por DeepL, Azure ou Google mudando `TRANSLATION_PROVIDER`. Sem glossário: nomes de categorias, técnicas e séries são traduzidos à mão. Rodar em job, nunca na requisição do visitante. Em produção, exige um servidor que mantenha o serviço rodando (pesa na escolha da hospedagem, P-15) |
 | **Feed do Instagram** | (1) API oficial da Meta para contas profissionais (exige conta Business/Creator, app Meta, renovação periódica de token); (2) widget de terceiros; (3) curadoria manual de posts no painel | (1) com cache no servidor e sincronização agendada; fallback (3). Widgets de terceiros trazem scripts e possíveis cookies — evitar. Conta do artista: `instagram.com/taigomeireles` (01/12/2026); hoje o site só leva a ela (perfil e DM com a referência da obra, P-10) |
 | **Geolocalização (país)** | Base local gratuita (ex.: MaxMind GeoLite2, DB-IP Lite — com licença/atualização periódica); API externa por consulta; cabeçalho de país de uma CDN futura | Base local atualizada mensalmente (nenhum IP sai do servidor) |
