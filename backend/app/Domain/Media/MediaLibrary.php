@@ -45,33 +45,9 @@ class MediaLibrary
     /** Imagem a partir de um arquivo local (ex.: importação de obras de teste). */
     public function storeImage(string $path, string $originalName, ?Admin $by = null, bool $processNow = false): MediaFile
     {
-        $mime = mime_content_type($path) ?: '';
-        if (! in_array($mime, self::IMAGE_MIMES, true)) {
-            throw ValidationException::withMessages([
-                'file' => 'Formato não aceito. Envie JPG, PNG, TIFF ou WebP.',
-            ]);
-        }
-
-        // Dimensões lidas do cabeçalho, sem decodificar a imagem; arquivo que não as informa é recusado
-        [$width, $height] = @getimagesize($path) ?: [null, null];
-        if (! $width || ! $height) {
-            throw ValidationException::withMessages(['file' => 'Não foi possível ler a imagem. Envie um arquivo de imagem válido.']);
-        }
-        if ($width * $height > self::MAX_PIXELS) {
-            throw ValidationException::withMessages([
-                'file' => sprintf('Imagem grande demais (%s × %s px). O limite é de %d megapixels.',
-                    number_format($width, 0, ',', '.'), number_format($height, 0, ',', '.'), self::MAX_PIXELS / 1_000_000),
-            ]);
-        }
-
+        [$mime, $width, $height] = $this->inspectImage($path);
         $uuid = (string) Str::uuid();
-        $relative = sprintf('media/originals/%s/%s.%s', substr($uuid, 0, 2), $uuid, self::EXTENSIONS[$mime]);
-
-        $stream = fopen($path, 'rb');
-        Storage::disk('local')->put($relative, $stream);
-        if (is_resource($stream)) {
-            fclose($stream);
-        }
+        $relative = $this->putOriginal($path, $this->originalPath($uuid, $mime));
 
         $media = DB::transaction(fn () => MediaFile::create([
             'uuid' => $uuid,
@@ -103,23 +79,10 @@ class MediaLibrary
     public function storeUploadedDocument(UploadedFile $file, ?Admin $by = null): MediaFile
     {
         $path = $file->getRealPath();
-        $mime = mime_content_type($path) ?: '';
-        $handle = fopen($path, 'rb');
-        $header = $handle ? fread($handle, 5) : '';
-        if (is_resource($handle)) {
-            fclose($handle);
-        }
-        if ($mime !== 'application/pdf' || ! str_starts_with((string) $header, '%PDF-')) {
-            throw ValidationException::withMessages(['file' => 'Envie um arquivo PDF válido.']);
-        }
+        $this->assertPdf($path);
 
         $uuid = (string) Str::uuid();
-        $relative = sprintf('documents/%s/%s.pdf', substr($uuid, 0, 2), $uuid);
-        $stream = fopen($path, 'rb');
-        Storage::disk('local')->put($relative, $stream);
-        if (is_resource($stream)) {
-            fclose($stream);
-        }
+        $relative = $this->putOriginal($path, sprintf('documents/%s/%s.pdf', substr($uuid, 0, 2), $uuid));
 
         return MediaFile::create([
             'uuid' => $uuid,
@@ -135,11 +98,159 @@ class MediaLibrary
         ]);
     }
 
+    /**
+     * Substitui o arquivo mantendo o mesmo registro: todos os lugares que usam a mídia (obras,
+     * exposições, páginas...) passam a mostrar o arquivo novo, e o texto alternativo e a legenda
+     * continuam. Só troca imagem por imagem e PDF por PDF.
+     *
+     * Imagem: as versões otimizadas novas são geradas ANTES da troca, com outro uuid (outro
+     * endereço, para o cache do navegador não mostrar a antiga); se o processamento falhar,
+     * nada muda e o site continua com a imagem atual. PDF: o endereço público continua o mesmo.
+     */
+    public function replace(MediaFile $media, UploadedFile $file, ImageVariantGenerator $generator, ?Admin $by = null): MediaFile
+    {
+        $path = $file->getRealPath();
+        $name = mb_substr($file->getClientOriginalName(), 0, 255);
+
+        return $media->isImage()
+            ? $this->replaceImage($media, $path, $name, $generator, $by)
+            : $this->replaceDocument($media, $path, $name, $by);
+    }
+
     /** Apaga original e variantes (só quando a mídia não está em uso). */
     public function delete(MediaFile $media): void
     {
         Storage::disk($media->disk)->delete($media->original_path);
-        Storage::disk('public')->deleteDirectory(sprintf('media/%s/%s', substr($media->uuid, 0, 2), $media->uuid));
+        Storage::disk('public')->deleteDirectory($this->variantsDir($media->uuid));
         $media->delete();
+    }
+
+    private function replaceImage(MediaFile $media, string $path, string $name, ImageVariantGenerator $generator, ?Admin $by): MediaFile
+    {
+        if (in_array($media->processing_status, [MediaFile::STATUS_PENDING, MediaFile::STATUS_PROCESSING], true)) {
+            throw ValidationException::withMessages(['file' => 'Esta imagem ainda está sendo processada. Aguarde terminar para substituí-la.']);
+        }
+
+        [$mime, $width, $height] = $this->inspectImage($path);
+        $old = ['disk' => $media->disk, 'path' => $media->original_path, 'dir' => $this->variantsDir($media->uuid)];
+
+        $uuid = (string) Str::uuid();
+        $relative = $this->putOriginal($path, $this->originalPath($uuid, $mime));
+
+        // Ainda sem salvar: o gerador grava as versões novas e salva estes campos na mesma transação
+        $media->forceFill([
+            'uuid' => $uuid,
+            'disk' => 'local',
+            'original_path' => $relative,
+            'original_filename' => $name,
+            'mime_type' => $mime,
+            'size_bytes' => filesize($path),
+            'width' => $width,
+            'height' => $height,
+            'checksum_sha256' => hash_file('sha256', $path),
+            'uploaded_by_admin_id' => $by?->getKey() ?? $media->uploaded_by_admin_id,
+        ]);
+
+        try {
+            $generator->generate($media);
+        } catch (\Throwable $e) {
+            $media->refresh(); // descarta os campos novos (nada foi salvo)
+            Storage::disk('local')->delete($relative);
+            Storage::disk('public')->deleteDirectory($this->variantsDir($uuid));
+            report($e);
+
+            throw ValidationException::withMessages(['file' => 'Não foi possível processar a nova imagem. O arquivo atual foi mantido.']);
+        }
+
+        Storage::disk($old['disk'])->delete($old['path']);
+        Storage::disk('public')->deleteDirectory($old['dir']);
+
+        return $media->refresh();
+    }
+
+    private function replaceDocument(MediaFile $media, string $path, string $name, ?Admin $by): MediaFile
+    {
+        $this->assertPdf($path);
+        $old = ['disk' => $media->disk, 'path' => $media->original_path];
+
+        // Mesmo uuid (o link público do PDF não muda); nome de arquivo novo no disco
+        $relative = $this->putOriginal($path, sprintf('documents/%s/%s-%s.pdf', substr($media->uuid, 0, 2), $media->uuid, Str::lower(Str::random(8))));
+
+        $media->forceFill([
+            'disk' => 'local',
+            'original_path' => $relative,
+            'original_filename' => $name,
+            'size_bytes' => filesize($path),
+            'checksum_sha256' => hash_file('sha256', $path),
+            'uploaded_by_admin_id' => $by?->getKey() ?? $media->uploaded_by_admin_id,
+        ])->save();
+        Storage::disk($old['disk'])->delete($old['path']);
+
+        return $media->refresh();
+    }
+
+    /**
+     * Tipo (pelo conteúdo, não pela extensão) e dimensões lidas do cabeçalho, sem decodificar.
+     *
+     * @return array{0: string, 1: int, 2: int}
+     */
+    private function inspectImage(string $path): array
+    {
+        $mime = mime_content_type($path) ?: '';
+        if (! in_array($mime, self::IMAGE_MIMES, true)) {
+            throw ValidationException::withMessages([
+                'file' => 'Formato não aceito. Envie JPG, PNG, TIFF ou WebP.',
+            ]);
+        }
+
+        // Arquivo que não informa as dimensões é recusado
+        [$width, $height] = @getimagesize($path) ?: [null, null];
+        if (! $width || ! $height) {
+            throw ValidationException::withMessages(['file' => 'Não foi possível ler a imagem. Envie um arquivo de imagem válido.']);
+        }
+        if ($width * $height > self::MAX_PIXELS) {
+            throw ValidationException::withMessages([
+                'file' => sprintf('Imagem grande demais (%s × %s px). O limite é de %d megapixels.',
+                    number_format($width, 0, ',', '.'), number_format($height, 0, ',', '.'), self::MAX_PIXELS / 1_000_000),
+            ]);
+        }
+
+        return [$mime, $width, $height];
+    }
+
+    /** PDF de verdade: tipo pelo conteúdo e assinatura "%PDF-" no início. */
+    private function assertPdf(string $path): void
+    {
+        $mime = mime_content_type($path) ?: '';
+        $handle = fopen($path, 'rb');
+        $header = $handle ? fread($handle, 5) : '';
+        if (is_resource($handle)) {
+            fclose($handle);
+        }
+        if ($mime !== 'application/pdf' || ! str_starts_with((string) $header, '%PDF-')) {
+            throw ValidationException::withMessages(['file' => 'Envie um arquivo PDF válido.']);
+        }
+    }
+
+    /** Copia o arquivo para o disco privado sem alterar nada. */
+    private function putOriginal(string $path, string $relative): string
+    {
+        $stream = fopen($path, 'rb');
+        Storage::disk('local')->put($relative, $stream);
+        if (is_resource($stream)) {
+            fclose($stream);
+        }
+
+        return $relative;
+    }
+
+    private function originalPath(string $uuid, string $mime): string
+    {
+        return sprintf('media/originals/%s/%s.%s', substr($uuid, 0, 2), $uuid, self::EXTENSIONS[$mime]);
+    }
+
+    private function variantsDir(string $uuid): string
+    {
+        return sprintf('media/%s/%s', substr($uuid, 0, 2), $uuid);
     }
 }

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutorial do painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a calm manual for the person who looks after an artist's site
+   IDEA a gallery's printed handbook: white walls, each screen hung like a framed piece with its label
+   PICTURE the real Dashboard, large, in a browser frame, at the top
+   COLOUR pure white wall, near-black ink, ultramarine (a painter's blue) for steps and links, warm grey for the mats
+   TYPE Archivo bold for titles + Source Sans 3 for reading
+   LAYOUT laptop: title and intro on the left third, Dashboard on two thirds, then a sticky row of section links; phone: title, picture, links, text */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#17191d,#eceef2);--soft:light-dark(#555b66,#a9afba);--blue:light-dark(#2438b8,#8fa2ff);--mat:light-dark(#efeeeb,#1d2025);--line:light-dark(#dcdad5,#30343b);--tint:light-dark(#eef0fb,#1b2035)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+a{color:var(--blue)}
+code{font:15px/1.4 ui-monospace,Consolas,monospace;background:var(--mat);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+header.band{background:var(--mat);padding-bottom:clamp(28px,4vw,48px)}
+.top{display:grid;gap:clamp(24px,3vw,44px);max-width:1240px;margin-inline:auto;align-items:start}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}}
+h1{font:800 clamp(36px,4.6vw,52px)/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 18px}
+.lead{font-size:18px;margin:0 0 16px}
+.note{border-left:3px solid var(--blue);background:var(--tint);padding:10px 14px;margin:0;border-radius:0 6px 6px 0;font-size:16px}
+.browser{background:var(--bg);border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 1px 0 var(--line),0 14px 30px -18px rgba(0,0,0,.35)}
+.bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:13px;color:var(--soft)}
+.bar i{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.bar span{margin-left:10px;background:var(--mat);padding:2px 12px;border-radius:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap{font-size:14px;color:var(--soft);margin:10px 2px 0}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.links{display:flex;gap:4px;max-width:1240px;margin-inline:auto;padding:8px max(5vw,16px)}
+.links a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;padding:6px 10px;border-radius:6px;white-space:nowrap}
+.links a:hover,.links a:focus-visible{background:var(--tint);color:var(--blue)}
+.links a span{color:var(--blue);font-weight:700;margin-right:6px;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin-inline:auto}
+.sec{border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr);column-gap:48px}
+.sec>*{max-width:70ch}
+.sec>.shot,.sec>.pair{max-width:1040px}
+.sec>.shot.phone{max-width:340px}
+h2{font:700 clamp(26px,3vw,34px)/1.1 Archivo,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 14px;display:flex;gap:14px;align-items:baseline}
+h2 .n{color:var(--blue);font-variant-numeric:tabular-nums}
+h3{font:700 21px/1.2 Archivo,system-ui,sans-serif;margin:30px 0 8px}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin-bottom:6px}
+ol.steps{list-style:none;padding-left:0;counter-reset:s}
+ol.steps>li{counter-increment:s;position:relative;padding-left:40px}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:27px;height:27px;border-radius:50%;background:var(--blue);color:var(--bg);font:700 14px/27px Archivo,sans-serif;text-align:center}
+ol.steps ul{margin-top:6px}
+.shot{margin:10px 0 26px;background:var(--mat);padding:clamp(10px,1.6vw,18px);border-radius:8px}
+.shot img{border:1px solid var(--line);border-radius:4px;background:var(--bg);width:100%;height:auto}
+.shot a{display:block}
+.shot figcaption{font-size:14px;color:var(--soft);margin-top:8px}
+.pair{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));align-items:start;margin-bottom:10px}
+.pair .shot{margin:0}
+.pair .shot.phone{max-width:340px;justify-self:center}
+.see{color:var(--soft);font-style:italic}
+footer.band{color:var(--soft);font-size:15px;text-align:left;max-width:1240px;margin-inline:auto}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="top">
+<div>
+<h1>Tutorial do painel</h1>
+<p class="lead">Guia passo a passo para quem cuida do site: cadastrar obras, escrever os textos, responder mensagens e acompanhar as visitas. Tudo é feito pelo <strong>painel administrativo</strong>, sem precisar de programador.</p>
+<p class="note">Os prints foram feitos no ambiente de testes, com obras e textos de exemplo. No site oficial o endereço do painel é <strong>admin.taigomeireles.com</strong>.</p>
+</div>
+<figure style="margin:0">
+<div class="browser"><div class="bar"><i></i><i></i><i></i><span>admin.taigomeireles.com/dashboard</span></div>
+<img src="img/03-dashboard.jpg" alt="Dashboard do painel com os números de visitas do período" decoding="async"></div>
+<figcaption class="cap">O Dashboard, a primeira tela depois de entrar.</figcaption>
+</figure>
+</div>
+</header>
+<nav aria-label="Seções"><div class="scroll"><div class="links"><a href="#antes-de-comecar">Antes de começar</a><a href="#entrar-no-painel"><span>1</span>Entrar no painel</a><a href="#dashboard"><span>2</span>Dashboard</a><a href="#mensagens"><span>3</span>Mensagens</a><a href="#obras"><span>4</span>Obras</a><a href="#series-tecnicas-e-categorias"><span>5</span>Séries, técnicas e categorias</a><a href="#paginas"><span>6</span>Páginas</a><a href="#exposicoes"><span>7</span>Exposições</a><a href="#atelie"><span>8</span>Ateliê</a><a href="#imprensa"><span>9</span>Imprensa</a><a href="#midia"><span>10</span>Mídia</a><a href="#traducoes"><span>11</span>Traduções</a><a href="#seo-google-e-redes-sociais"><span>12</span>SEO</a><a href="#ajustes"><span>13</span>Ajustes</a><a href="#administradores-e-minha-conta"><span>14</span>Administradores e Minha conta</a><a href="#como-fica-no-site"><span>15</span>Como fica no site</a><a href="#duvidas-frequentes">Dúvidas frequentes</a></div></div></nav>
+<main>
+<section class="band sec" id="antes-de-comecar"><h2>Antes de começar</h2>
+<ul><li>
+<strong>O português é a língua de origem.</strong> Você escreve tudo em português; o painel gera o inglês e o espanhol automaticamente, e você pode revisar.
+</li><li>
+<strong>Salvar publica na hora.</strong> Não existe rascunho: ao clicar em <em>Salvar</em> ou <em>Salvar e publicar</em>, o site já mostra a mudança.
+</li><li>
+<strong>Campos com &#42;</strong> são obrigatórios. Os textos cinza abaixo de cada campo explicam o que vai nele.
+</li><li>
+<strong>Textos longos</strong> (descrições, biografia) aceitam formatação simples: uma linha em branco separa parágrafos; uma linha começando com <code>## </code> vira título, <code>### </code> subtítulo e <code>- </code> item de lista.
+</li><li>
+<strong>Imagens:</strong> JPG, PNG, TIFF ou WebP, até 30 MB cada. O painel guarda o original sem mexer e cria versões leves para o site.
+</li><li>
+<strong>Por segurança</strong>, a sessão termina depois de 1 hora sem uso. É só entrar de novo.
+</li></ul>
+</section>
+<section class="band sec" id="entrar-no-painel"><h2><span class="n">1</span>Entrar no painel</h2>
+<figure class="shot"><a href="img/01-entrar.jpg" target="_blank" rel="noopener"><img src="img/01-entrar.jpg" alt="Tela de entrada do painel" decoding="async"></a><figcaption>Tela de entrada do painel</figcaption></figure>
+<ol class="steps"><li>
+Abra o endereço do painel no navegador.
+</li><li>
+Digite seu <strong>e-mail</strong> e sua <strong>senha</strong>. O ícone do olho mostra a senha enquanto você digita.
+</li><li>
+Clique em <strong>Entrar</strong>. Você chega ao <strong>Dashboard</strong>.
+</li></ol>
+<p>Depois de 5 tentativas erradas seguidas, o painel pede para esperar um minuto antes de tentar de novo.</p>
+<h3>Esqueci minha senha</h3>
+<figure class="shot"><a href="img/02-esqueci-senha.jpg" target="_blank" rel="noopener"><img src="img/02-esqueci-senha.jpg" alt="Tela para recuperar a senha" loading="lazy" decoding="async"></a><figcaption>Tela para recuperar a senha</figcaption></figure>
+<ol class="steps"><li>
+Na tela de entrada, clique em <strong>Esqueci minha senha</strong>.
+</li><li>
+Digite o e-mail cadastrado e envie.
+</li><li>
+Abra o e-mail que chegar e clique no link (vale por 60 minutos).
+</li><li>
+Escolha a nova senha (mínimo de 12 caracteres) e entre normalmente.
+</li></ol>
+<p>Por segurança, a mensagem na tela é a mesma exista ou não uma conta com aquele e-mail.</p>
+<h3>Sair</h3>
+<p>Clique em <strong>Sair</strong>, no canto superior direito. <strong>Ver o site ↗</strong> abre o site público em outra aba.</p>
+</section>
+<section class="band sec" id="dashboard"><h2><span class="n">2</span>Dashboard: as visitas do site</h2>
+<p>O Dashboard é a primeira tela do painel. Ele mostra como o site está sendo visitado, <strong>sem usar cookies</strong> e sem guardar dados pessoais de quem visita.</p>
+<p class="see">O print do Dashboard está no topo desta página.</p>
+<ol class="steps"><li>
+Escolha o período no topo: <strong>Hoje</strong>, <strong>7 dias</strong>, <strong>30 dias</strong> ou <strong>Personalizado</strong> (escolha as datas <em>De</em> e <em>Até</em>).
+</li><li>
+Os cartões mostram <strong>Acessos</strong>, <strong>Visitantes únicos</strong>, <strong>Mensagens recebidas</strong>, <strong>Cliques no WhatsApp</strong> e <strong>Cliques no Instagram</strong>. A seta indica se subiu ou caiu em relação ao período anterior do mesmo tamanho.
+</li><li>
+Role a página para ver os gráficos: <strong>Acessos por dia</strong>, <strong>Contato por obra</strong> (quais obras geram mais conversas por WhatsApp, Instagram e formulário), <strong>Obras mais vistas</strong>, <strong>De onde vêm as visitas</strong> (Google, redes sociais, links), <strong>Países</strong> e <strong>Idiomas e aparelhos</strong>.
+</li></ol>
+<figure class="shot"><a href="img/04-dashboard-graficos.jpg" target="_blank" rel="noopener"><img src="img/04-dashboard-graficos.jpg" alt="Gráficos e contato por obra" loading="lazy" decoding="async"></a><figcaption>Gráficos e contato por obra</figcaption></figure>
+<p>Embaixo de cada gráfico, <strong>Ver os números em tabela</strong> mostra os mesmos dados em forma de lista.</p>
+</section>
+<section class="band sec" id="mensagens"><h2><span class="n">3</span>Mensagens</h2>
+<p>Tudo que os visitantes enviam pelo formulário do site chega aqui (e também por e-mail). O número vermelho ao lado de <strong>Mensagens</strong>, no menu, mostra quantas ainda não foram lidas.</p>
+<figure class="shot"><a href="img/05-menu-mensagens.jpg" target="_blank" rel="noopener"><img src="img/05-menu-mensagens.jpg" alt="Menu com o aviso de mensagens não lidas" loading="lazy" decoding="async"></a><figcaption>Menu com o aviso de mensagens não lidas</figcaption></figure>
+<figure class="shot"><a href="img/11-mensagem.jpg" target="_blank" rel="noopener"><img src="img/11-mensagem.jpg" alt="Caixa de entrada com uma mensagem aberta" loading="lazy" decoding="async"></a><figcaption>Caixa de entrada com uma mensagem aberta</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>Mensagens</strong> no menu.
+</li><li>
+Use <strong>Todas</strong>, <strong>Não lidas</strong> e <strong>Lidas</strong> para filtrar, ou a busca por nome, e-mail ou texto.
+</li><li>
+Clique numa mensagem para ler. Ela fica marcada como lida.
+</li><li>
+Quando a mensagem foi enviada da página de uma obra, aparece <strong>Obra: …</strong> com links para ver a obra no site ou editá-la.
+</li><li>
+Para responder, clique em <strong>Responder por e-mail</strong> (abre seu programa de e-mail com o endereço do visitante) ou <strong>WhatsApp</strong>, quando ele deixou o telefone.
+</li><li>
+<strong>Marcar como não lida</strong> devolve o aviso; <strong>Excluir</strong> apaga a mensagem.
+</li><li>
+Para várias de uma vez, marque as caixinhas à esquerda (ou <strong>Selecionar todas desta página</strong>) e escolha a ação.
+</li></ol>
+<p>Embaixo aparece se o aviso para o ateliê e a confirmação para o visitante foram enviados. Se algum falhou, há um botão para <strong>reenviar</strong>.</p>
+<p>As mensagens são apagadas automaticamente depois do prazo escolhido em <strong>Ajustes → Site</strong> (padrão: 24 meses).</p>
+</section>
+<section class="band sec" id="obras"><h2><span class="n">4</span>Obras</h2>
+<h3>A lista de obras</h3>
+<figure class="shot"><a href="img/20-obras.jpg" target="_blank" rel="noopener"><img src="img/20-obras.jpg" alt="Lista de obras" loading="lazy" decoding="async"></a><figcaption>Lista de obras</figcaption></figure>
+<ul><li>
+<strong>+ Nova obra</strong> cadastra uma obra.
+</li><li>
+Busque pelo título ou filtre por <strong>Status</strong> e <strong>Série</strong>.
+</li><li>
+A coluna <strong>Status</strong> pode ser trocada direto na lista (Disponível, Reservada, Vendida), sem abrir a obra.
+</li><li>
+<strong>Preço</strong> mostra os valores, ou <em>oculto</em> quando a obra não exibe preço.
+</li><li>
+<strong>Traduções</strong> mostra se o inglês (EN) e o espanhol (ES) estão ◌ <em>Automática</em>, ✓ <em>Revisada</em> ou — <em>Ausente</em>.
+</li><li>
+Clique no título para editar.
+</li></ul>
+<h3>Cadastrar uma obra</h3>
+<figure class="shot"><a href="img/21-obra-nova.jpg" target="_blank" rel="noopener"><img src="img/21-obra-nova.jpg" alt="Formulário de nova obra" loading="lazy" decoding="async"></a><figcaption>Formulário de nova obra</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>+ Nova obra</strong>.
+</li><li>
+Em <strong>Dados</strong>, preencha <strong>Título</strong> e <strong>Ano</strong> (obrigatórios), as dimensões em centímetros (altura × largura; profundidade é opcional) e escolha <strong>Série</strong>, <strong>Técnica</strong> e <strong>Categoria</strong>. Se faltar uma opção, cadastre antes em <em>Séries</em>, <em>Técnicas</em> ou <em>Categorias</em> (seção 5).
+</li><li>
+Escreva a <strong>Descrição</strong> da obra. Use <strong>Observação sobre as dimensões</strong> para casos como dípticos.
+</li><li>
+Em <strong>Imagens</strong>, arraste as fotos para a área tracejada ou clique em <em>selecione os arquivos</em>. Pode enviar várias; <strong>a primeira vira a principal</strong>. Use as setas ↑ ↓ para mudar a ordem e <strong>Remover</strong> para tirar uma foto.
+</li><li>
+Se a foto já está no site, use <strong>Escolher da Mídia</strong> (veja abaixo).
+</li><li>
+<strong>Vídeo</strong> (opcional): cole o link do YouTube. O vídeo só carrega quando o visitante clica.
+</li><li>
+Em <strong>Status e preço</strong>, escolha o status. Os preços em reais e dólares são opcionais; marque <strong>Exibir preço no site</strong> para mostrá-los. Sem essa opção, o site mostra <em>Preço sob consulta</em>. Obras vendidas ou reservadas nunca mostram preço.
+</li><li>
+Em <strong>SEO e compartilhamento</strong> você pode ajustar o endereço da página e o texto que aparece no Google e nas prévias do WhatsApp. Se deixar vazio, o painel usa o título e a descrição. A prévia logo abaixo mostra como vai ficar.
+</li><li>
+Clique em <strong>Salvar e publicar</strong>. A obra já aparece no site, e as traduções para inglês e espanhol são geradas em seguida.
+</li></ol>
+<h3>Escolher uma imagem que já está na Mídia</h3>
+<figure class="shot"><a href="img/23-obra-escolher-midia.jpg" target="_blank" rel="noopener"><img src="img/23-obra-escolher-midia.jpg" alt="Janela Escolher da Mídia" loading="lazy" decoding="async"></a><figcaption>Janela Escolher da Mídia</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>Escolher da Mídia</strong>.
+</li><li>
+Busque pelo nome do arquivo e clique nas imagens desejadas (pode marcar várias).
+</li><li>
+Clique em <strong>Usar selecionadas</strong>.
+</li></ol>
+<p>Essa opção existe em todos os lugares que pedem imagem: obras, exposições, ateliê, imprensa, páginas, séries e SEO.</p>
+<h3>Editar, traduzir e excluir</h3>
+<figure class="shot"><a href="img/22-obra-editar.jpg" target="_blank" rel="noopener"><img src="img/22-obra-editar.jpg" alt="Edição de uma obra" loading="lazy" decoding="async"></a><figcaption>Edição de uma obra</figcaption></figure>
+<ul><li>
+As abas no topo — <strong>PT (origem)</strong>, <strong>EN</strong> e <strong>ES</strong> — trocam o idioma dos textos. Veja como revisar uma tradução na seção 11.
+</li><li>
+Mudou algo? Clique em <strong>Salvar e publicar</strong>.
+</li><li>
+<strong>Excluir obra</strong> fica no rodapé e pede confirmação. Não há lixeira: a exclusão é definitiva. Para tirar uma obra do ar sem perdê-la, prefira marcá-la como <em>Vendida</em>.
+</li></ul>
+</section>
+<section class="band sec" id="series-tecnicas-e-categorias"><h2><span class="n">5</span>Séries, técnicas e categorias</h2>
+<p>Toda obra tem <strong>uma série, uma técnica e uma categoria</strong>. As três telas funcionam do mesmo jeito.</p>
+<figure class="shot"><a href="img/25-series.jpg" target="_blank" rel="noopener"><img src="img/25-series.jpg" alt="Lista de séries" loading="lazy" decoding="async"></a><figcaption>Lista de séries</figcaption></figure>
+<figure class="shot"><a href="img/28-serie-nova.jpg" target="_blank" rel="noopener"><img src="img/28-serie-nova.jpg" alt="Cadastrar uma nova série" loading="lazy" decoding="async"></a><figcaption>Cadastrar uma nova série</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>+ Nova série</strong> (ou técnica, ou categoria).
+</li><li>
+Escreva o nome em português. Os nomes em inglês e espanhol são opcionais e <strong>traduzidos à mão</strong> (nomes de série costumam ser títulos próprios). Vazio, o site usa o português.
+</li><li>
+Clique em <strong>Salvar</strong>.
+</li><li>
+As setas ↑ ↓ definem a ordem em que aparecem nos filtros do site.
+</li><li>
+<strong>Editar</strong> muda o nome; <strong>Excluir</strong> só funciona quando nenhuma obra usa o item.
+</li></ol>
+<div class="pair"><figure class="shot"><a href="img/26-tecnicas.jpg" target="_blank" rel="noopener"><img src="img/26-tecnicas.jpg" alt="Técnicas" loading="lazy" decoding="async"></a><figcaption>Técnicas</figcaption></figure><figure class="shot"><a href="img/27-categorias.jpg" target="_blank" rel="noopener"><img src="img/27-categorias.jpg" alt="Categorias" loading="lazy" decoding="async"></a><figcaption>Categorias</figcaption></figure></div>
+</section>
+<section class="band sec" id="paginas"><h2><span class="n">6</span>Páginas</h2>
+<p>Aqui ficam os textos das páginas fixas do site: Início, Sobre, Galeria, Obras disponíveis, Exposições, Ateliê, Imprensa, Contato, Política de Privacidade e Termos de Uso.</p>
+<figure class="shot"><a href="img/30-paginas.jpg" target="_blank" rel="noopener"><img src="img/30-paginas.jpg" alt="Lista de páginas" loading="lazy" decoding="async"></a><figcaption>Lista de páginas</figcaption></figure>
+<h3>Textos da página</h3>
+<figure class="shot"><a href="img/31-pagina-editar.jpg" target="_blank" rel="noopener"><img src="img/31-pagina-editar.jpg" alt="Edição dos textos de uma página" loading="lazy" decoding="async"></a><figcaption>Edição dos textos de uma página</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>Editar</strong> na página desejada.
+</li><li>
+Em <strong>Textos</strong>, ajuste o <strong>Título</strong> e a <strong>Introdução</strong> (o texto curto no topo). O endereço da página é fixo.
+</li><li>
+Os campos <strong>Título para buscadores</strong> e <strong>Descrição para buscadores</strong> são opcionais.
+</li><li>
+Clique em <strong>Salvar textos</strong>.
+</li></ol>
+<h3>Seções (blocos da página)</h3>
+<p>Início e Sobre são montadas por <strong>seções</strong>: obra em destaque, manifesto, biografia, trajetória, imagem com texto e outros blocos.</p>
+<figure class="shot"><a href="img/34-pagina-secoes.jpg" target="_blank" rel="noopener"><img src="img/34-pagina-secoes.jpg" alt="Lista de seções da página Sobre" loading="lazy" decoding="async"></a><figcaption>Lista de seções da página Sobre</figcaption></figure>
+<ol class="steps"><li>
+Use ↑ ↓ para mudar a ordem dos blocos.
+</li><li>
+<strong>Ocultar</strong> tira o bloco do site sem apagar (e <strong>Mostrar</strong> traz de volta).
+</li><li>
+<strong>Editar</strong> abre o bloco; <strong>Excluir</strong> apaga.
+</li><li>
+<strong>+ Adicionar seção</strong> cria um bloco novo: escolha o <strong>Tipo de bloco</strong>, preencha os campos e clique em <strong>Salvar seção</strong>.
+</li></ol>
+<figure class="shot"><a href="img/32-pagina-secao.jpg" target="_blank" rel="noopener"><img src="img/32-pagina-secao.jpg" alt="Nova seção" loading="lazy" decoding="async"></a><figcaption>Nova seção</figcaption></figure>
+<figure class="shot"><a href="img/33-pagina-secao-editar.jpg" target="_blank" rel="noopener"><img src="img/33-pagina-secao-editar.jpg" alt="Edição de uma seção" loading="lazy" decoding="async"></a><figcaption>Edição de uma seção</figcaption></figure>
+</section>
+<section class="band sec" id="exposicoes"><h2><span class="n">7</span>Exposições</h2>
+<figure class="shot"><a href="img/35-exposicoes.jpg" target="_blank" rel="noopener"><img src="img/35-exposicoes.jpg" alt="Lista de exposições" loading="lazy" decoding="async"></a><figcaption>Lista de exposições</figcaption></figure>
+<p>O site separa sozinho as exposições em <strong>Em cartaz</strong>, <strong>Futuras</strong> e <strong>Passadas</strong>, pelas datas.</p>
+<figure class="shot"><a href="img/36-exposicao-editar.jpg" target="_blank" rel="noopener"><img src="img/36-exposicao-editar.jpg" alt="Edição de uma exposição" loading="lazy" decoding="async"></a><figcaption>Edição de uma exposição</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>+ Nova exposição</strong> (ou em <strong>Editar</strong>).
+</li><li>
+<strong>Datas e local:</strong> início (obrigatório), fim (vazio = evento de um dia), nome do local, cidade, país (sigla de 2 letras, como BR ou PT) e o site do local.
+</li><li>
+<strong>Textos:</strong> título, resumo (aparece na lista) e o texto completo.
+</li><li>
+<strong>Imagens e vídeo:</strong> imagem de capa, galeria de fotos (com ordem e remoção) e um vídeo do YouTube opcional.
+</li><li>
+<strong>Obras exibidas:</strong> marque as obras que estiveram na exposição. Elas aparecem na página da exposição.
+</li><li>
+Clique em <strong>Salvar</strong>.
+</li></ol>
+</section>
+<section class="band sec" id="atelie"><h2><span class="n">8</span>Ateliê</h2>
+<p>A página Ateliê mostra fotos e vídeos do espaço, do processo e dos bastidores, num mosaico.</p>
+<figure class="shot"><a href="img/40-atelie.jpg" target="_blank" rel="noopener"><img src="img/40-atelie.jpg" alt="Itens do ateliê" loading="lazy" decoding="async"></a><figcaption>Itens do ateliê</figcaption></figure>
+<figure class="shot"><a href="img/41-atelie-novo.jpg" target="_blank" rel="noopener"><img src="img/41-atelie-novo.jpg" alt="Novo item do ateliê" loading="lazy" decoding="async"></a><figcaption>Novo item do ateliê</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>+ Novo item</strong>.
+</li><li>
+Escolha o <strong>Tipo</strong> (foto ou vídeo do YouTube), o <strong>Tema</strong> (O espaço, Processo ou Bastidores) e o <strong>Formato no mosaico</strong> (normal, larga ou alta).
+</li><li>
+Envie a foto ou escolha da Mídia, e escreva título e legenda (opcionais).
+</li><li>
+Salve. Use ← → nos cartões para mudar a ordem; <strong>Editar</strong> e <strong>Excluir</strong> ficam abaixo das setas.
+</li></ol>
+</section>
+<section class="band sec" id="imprensa"><h2><span class="n">9</span>Imprensa</h2>
+<p>Matérias, entrevistas, vídeos, links e documentos (como o release ou a biografia em PDF).</p>
+<figure class="shot"><a href="img/45-imprensa.jpg" target="_blank" rel="noopener"><img src="img/45-imprensa.jpg" alt="Lista da imprensa" loading="lazy" decoding="async"></a><figcaption>Lista da imprensa</figcaption></figure>
+<figure class="shot"><a href="img/46-imprensa-editar.jpg" target="_blank" rel="noopener"><img src="img/46-imprensa-editar.jpg" alt="Edição de um item de imprensa" loading="lazy" decoding="async"></a><figcaption>Edição de um item de imprensa</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>+ Novo item</strong>.
+</li><li>
+Escolha o <strong>Tipo</strong> (Matéria, Entrevista, Vídeo, Documento PDF ou Link), o <strong>Veículo</strong> e a <strong>Data de publicação</strong>.
+</li><li>
+Conforme o tipo, informe o <strong>Link externo</strong>, o <strong>Vídeo do YouTube</strong> ou envie o <strong>PDF</strong> (até 30 MB). O PDF só fica público enquanto o item existir.
+</li><li>
+Marque <strong>Faz parte do kit de imprensa</strong> para destacá-lo no kit.
+</li><li>
+Escolha uma <strong>Capa</strong> (opcional), escreva título e resumo e clique em <strong>Salvar</strong>.
+</li></ol>
+</section>
+<section class="band sec" id="midia"><h2><span class="n">10</span>Mídia</h2>
+<p>A biblioteca com todas as imagens e PDFs enviados ao site.</p>
+<figure class="shot"><a href="img/50-midia.jpg" target="_blank" rel="noopener"><img src="img/50-midia.jpg" alt="Biblioteca de mídia" loading="lazy" decoding="async"></a><figcaption>Biblioteca de mídia</figcaption></figure>
+<ul><li>
+<strong>Enviar:</strong> arraste arquivos para a área tracejada ou clique em <em>selecione arquivos</em>. Pode enviar vários de uma vez; cada um tem sua barra de progresso.
+</li><li>
+<strong>Buscar e filtrar:</strong> busca pelo nome; <strong>Tudo / Imagens / PDFs</strong>; <strong>Mostrar</strong> (sem uso, sem texto alternativo, com falha); <strong>Onde é usado</strong> (em obras, exposições, ateliê, imprensa, páginas, séries ou SEO).
+</li><li>
+Os selos no cartão avisam <strong>Sem texto alt.</strong> e se o arquivo está <strong>Em uso</strong> ou <strong>Sem uso</strong>.
+</li></ul>
+<h3>Detalhe de um arquivo</h3>
+<figure class="shot"><a href="img/51-midia-detalhe.jpg" target="_blank" rel="noopener"><img src="img/51-midia-detalhe.jpg" alt="Detalhe de uma imagem" loading="lazy" decoding="async"></a><figcaption>Detalhe de uma imagem</figcaption></figure>
+<p>Clique num arquivo para ver:</p>
+<ol class="steps"><li>
+<strong>Situação, dimensões e tamanho</strong> do original e das versões otimizadas.
+</li><li>
+<strong>Baixar original:</strong> o arquivo exatamente como foi enviado.
+</li><li>
+<strong>Substituir arquivo:</strong> troca a foto (ou o PDF) por outra, <strong>mantendo todos os lugares onde ela é usada</strong>. Útil para trocar a foto de uma obra por uma versão melhor sem reescolher em cada página. Imagem só troca por imagem, PDF por PDF. Depois de trocar, confira se o texto alternativo ainda descreve a imagem nova.
+</li><li>
+<strong>Gerar versões de novo / Reprocessar:</strong> refaz as versões otimizadas (use se aparecer <em>Falhou</em>).
+</li><li>
+<strong>Onde é usado:</strong> a lista de obras, exposições e páginas que usam o arquivo, com links.
+</li><li>
+<strong>Texto alternativo e legenda</strong> por idioma. O texto alternativo descreve a imagem para quem usa leitor de tela e ajuda no Google. Ex.: <em>“Pintura a óleo de um tigre laranja sobre fundo azul”</em>. Clique em <strong>Salvar textos</strong>.
+</li><li>
+<strong>Excluir arquivo</strong> só funciona quando ele não é usado em lugar nenhum.
+</li></ol>
+</section>
+<section class="band sec" id="traducoes"><h2><span class="n">11</span>Traduções</h2>
+<p>O site existe em português, inglês e espanhol. O português é a origem; o inglês e o espanhol são traduzidos automaticamente e devem ser <strong>revisados</strong>.</p>
+<figure class="shot"><a href="img/55-traducoes.jpg" target="_blank" rel="noopener"><img src="img/55-traducoes.jpg" alt="Central de traduções" loading="lazy" decoding="async"></a><figcaption>Central de traduções</figcaption></figure>
+<ol class="steps"><li>
+Clique em <strong>Traduções</strong> no menu. O topo mostra quanto de cada idioma já foi revisado.
+</li><li>
+Escolha o <strong>Idioma</strong> (EN ou ES) e filtre por <strong>Estado</strong>:
+<ul><li>
+◌ <strong>Automática</strong>: traduzida pela máquina, ainda não revisada;
+</li><li>
+<strong>Desatualizada</strong>: o português mudou depois da tradução;
+</li><li>
+— <strong>Ausente</strong>: ainda sem tradução;
+</li><li>
+✓ <strong>Revisada</strong>: conferida por você.
+</li></ul>
+</li><li>
+Clique em <strong>Revisar</strong> numa linha. Abre o item já na aba do idioma.
+</li></ol>
+<figure class="shot"><a href="img/56-traducao-revisar.jpg" target="_blank" rel="noopener"><img src="img/56-traducao-revisar.jpg" alt="Revisando uma tradução" loading="lazy" decoding="async"></a><figcaption>Revisando uma tradução</figcaption></figure>
+<ol start="4" style="counter-reset:s 3" class="steps"><li>
+Abaixo de cada campo aparece o texto original em português. Corrija o que for preciso.
+</li><li>
+Clique em <strong>Salvar e publicar</strong>. A tradução passa a <em>Revisada</em>.
+</li><li>
+<strong>Retraduzir automaticamente</strong> pede uma nova tradução à máquina (substitui o texto atual daquele idioma).
+</li></ol>
+<p>Nomes de séries, técnicas e categorias não são traduzidos pela máquina: escreva-os em <em>Séries</em>, <em>Técnicas</em> e <em>Categorias</em>.</p>
+</section>
+<section class="band sec" id="seo-google-e-redes-sociais"><h2><span class="n">12</span>SEO (Google e redes sociais)</h2>
+<p>SEO é como o site aparece no Google e nas prévias de link do WhatsApp, Instagram e outras redes.</p>
+<figure class="shot"><a href="img/60-seo.jpg" target="_blank" rel="noopener"><img src="img/60-seo.jpg" alt="Padrões de SEO" loading="lazy" decoding="async"></a><figcaption>Padrões de SEO</figcaption></figure>
+<ol class="steps"><li>
+<strong>Padrões do site:</strong> o complemento do título (ex.: <em>“Galeria — Taigo Meireles”</em>), a descrição padrão e a <strong>imagem ao compartilhar</strong> usada quando a página não tem imagem própria (ideal: horizontal, 1200 × 630 px).
+</li><li>
+O aviso <strong>Indexação desligada</strong> aparece só no ambiente de testes. No site oficial ela é ligada.
+</li><li>
+Clique em <strong>Salvar padrões</strong>.
+</li></ol>
+<figure class="shot"><a href="img/62-seo-lista.jpg" target="_blank" rel="noopener"><img src="img/62-seo-lista.jpg" alt="Páginas do site no SEO" loading="lazy" decoding="async"></a><figcaption>Páginas do site no SEO</figcaption></figure>
+<ol start="4" style="counter-reset:s 3" class="steps"><li>
+Em <strong>Páginas do site</strong>, cada página e obra mostra o título e a descrição que o Google recebe, com alertas como <em>Descrição repetida</em>, <em>Descrição curta</em> ou <em>Título longo</em>. Marque <strong>Só com problemas</strong> para ver apenas as que precisam de atenção.
+</li><li>
+Clique em <strong>Editar</strong> para escrever um texto próprio. Vazio, o painel usa o padrão.
+</li></ol>
+<figure class="shot"><a href="img/61-seo-editar.jpg" target="_blank" rel="noopener"><img src="img/61-seo-editar.jpg" alt="Editando o SEO de uma página" loading="lazy" decoding="async"></a><figcaption>Editando o SEO de uma página</figcaption></figure>
+</section>
+<section class="band sec" id="ajustes"><h2><span class="n">13</span>Ajustes</h2>
+<h3>Contato</h3>
+<figure class="shot"><a href="img/65-contato.jpg" target="_blank" rel="noopener"><img src="img/65-contato.jpg" alt="Ajustes de contato" loading="lazy" decoding="async"></a><figcaption>Ajustes de contato</figcaption></figure>
+<ul><li>
+<strong>E-mail que recebe as mensagens:</strong> para onde vão as mensagens do formulário (não aparece no site). <strong>Enviar e-mail de teste</strong> confirma que está chegando; salve antes de testar um endereço novo.
+</li><li>
+<strong>WhatsApp:</strong> número com código do país e DDD (ex.: +55 11 99999-9999). Vazio, o botão some do site.
+</li><li>
+<strong>Instagram:</strong> o usuário (sem @) e, se quiser, o endereço do perfil.
+</li><li>
+<strong>E-mail público, telefone e cidade</strong> (opcionais): aparecem no rodapé e na página Contato.
+</li><li>
+<strong>Mensagens pré-preenchidas</strong> por idioma: o texto que já vem escrito quando o visitante clica em WhatsApp numa obra. Use <code>{titulo}</code>, <code>{ano}</code> e <code>{url}</code> para incluir os dados da obra. O Instagram não aceita texto pronto: o site copia a referência para o visitante colar.
+</li></ul>
+<h3>Respostas automáticas</h3>
+<figure class="shot"><a href="img/66-respostas.jpg" target="_blank" rel="noopener"><img src="img/66-respostas.jpg" alt="Respostas automáticas" loading="lazy" decoding="async"></a><figcaption>Respostas automáticas</figcaption></figure>
+<p>Quem envia o formulário recebe uma confirmação no idioma em que estava navegando.</p>
+<ol class="steps"><li>
+Escolha o idioma (PT, EN, ES) e ligue ou desligue <strong>Enviar confirmação</strong>.
+</li><li>
+Escreva o <strong>Assunto</strong> e o <strong>Texto</strong>. Use <code>{nome}</code>, <code>{mensagem}</code> e <code>{site}</code>.
+</li><li>
+A <strong>pré-visualização</strong> mostra como vai chegar. <strong>Enviar teste para mim</strong> manda um exemplo para o seu e-mail.
+</li><li>
+Clique em <strong>Salvar</strong>.
+</li></ol>
+<h3>Site</h3>
+<figure class="shot"><a href="img/67-site.jpg" target="_blank" rel="noopener"><img src="img/67-site.jpg" alt="Ajustes do site" loading="lazy" decoding="async"></a><figcaption>Ajustes do site</figcaption></figure>
+<ul><li>
+<strong>Textos do site</strong> por idioma: nome do site, frase do rodapé, avisos de obra vendida e reservada e o texto de <em>preço sob consulta</em>.
+</li><li>
+<strong>Obras e preços:</strong> <em>Mostrar preço só em obras disponíveis</em> (recomendado ligado) e a cor do fundo da moldura das obras.
+</li><li>
+<strong>Redes sociais:</strong> outros perfis do artista (Facebook, YouTube, Behance…).
+</li><li>
+<strong>Guarda de dados:</strong> por quanto tempo guardar as mensagens (12, 24, 36 meses ou até você excluir) e o detalhe das visitas.
+</li><li>
+Clique em <strong>Salvar</strong>.
+</li></ul>
+</section>
+<section class="band sec" id="administradores-e-minha-conta"><h2><span class="n">14</span>Administradores e Minha conta</h2>
+<h3>Convidar outra pessoa</h3>
+<figure class="shot"><a href="img/70-administradores.jpg" target="_blank" rel="noopener"><img src="img/70-administradores.jpg" alt="Administradores" loading="lazy" decoding="async"></a><figcaption>Administradores</figcaption></figure>
+<figure class="shot"><a href="img/72-convidar.jpg" target="_blank" rel="noopener"><img src="img/72-convidar.jpg" alt="Convidar administrador" loading="lazy" decoding="async"></a><figcaption>Convidar administrador</figcaption></figure>
+<ol class="steps"><li>
+Em <strong>Administradores</strong>, clique em <strong>+ Convidar administrador</strong>.
+</li><li>
+Informe <strong>nome</strong> e <strong>e-mail</strong> e clique em <strong>Enviar convite</strong>.
+</li><li>
+A pessoa recebe um e-mail com um link (válido por 72 horas) para criar a própria senha.
+</li></ol>
+<p>Todos os administradores têm as mesmas permissões. Você pode desativar ou excluir outros administradores, mas não a si mesmo nem o último administrador ativo.</p>
+<h3>Minha conta</h3>
+<figure class="shot"><a href="img/71-minha-conta.jpg" target="_blank" rel="noopener"><img src="img/71-minha-conta.jpg" alt="Minha conta" loading="lazy" decoding="async"></a><figcaption>Minha conta</figcaption></figure>
+<ul><li>
+<strong>Dados:</strong> seu nome e o e-mail usado para entrar. Clique em <strong>Salvar dados</strong>.
+</li><li>
+<strong>Alterar senha:</strong> digite a senha atual e a nova duas vezes (mínimo de 12 caracteres). Ao trocar, outros navegadores onde você estava conectado são desconectados.
+</li></ul>
+</section>
+<section class="band sec" id="como-fica-no-site"><h2><span class="n">15</span>Como fica no site</h2>
+<p>Tudo o que você cadastra no painel aparece assim para os visitantes.</p>
+<figure class="shot"><a href="img/80-site-inicio.jpg" target="_blank" rel="noopener"><img src="img/80-site-inicio.jpg" alt="Página inicial do site" loading="lazy" decoding="async"></a><figcaption>Página inicial do site</figcaption></figure>
+<figure class="shot"><a href="img/81-site-galeria.jpg" target="_blank" rel="noopener"><img src="img/81-site-galeria.jpg" alt="Galeria de obras" loading="lazy" decoding="async"></a><figcaption>Galeria de obras</figcaption></figure>
+<p>A <strong>página da obra</strong> mostra as fotos, os dados, o status, o preço (quando liberado) e os botões para consultar pelo WhatsApp, Instagram ou e-mail.</p>
+<figure class="shot"><a href="img/82-site-obra.jpg" target="_blank" rel="noopener"><img src="img/82-site-obra.jpg" alt="Página de uma obra" loading="lazy" decoding="async"></a><figcaption>Página de uma obra</figcaption></figure>
+<div class="pair"><figure class="shot"><a href="img/83-site-disponiveis.jpg" target="_blank" rel="noopener"><img src="img/83-site-disponiveis.jpg" alt="Obras disponíveis" loading="lazy" decoding="async"></a><figcaption>Obras disponíveis</figcaption></figure><figure class="shot"><a href="img/84-site-exposicoes.jpg" target="_blank" rel="noopener"><img src="img/84-site-exposicoes.jpg" alt="Exposições" loading="lazy" decoding="async"></a><figcaption>Exposições</figcaption></figure></div>
+<div class="pair"><figure class="shot"><a href="img/85-site-contato.jpg" target="_blank" rel="noopener"><img src="img/85-site-contato.jpg" alt="Contato" loading="lazy" decoding="async"></a><figcaption>Contato</figcaption></figure><figure class="shot phone"><a href="img/86-site-celular.jpg" target="_blank" rel="noopener"><img src="img/86-site-celular.jpg" alt="No celular" loading="lazy" decoding="async"></a><figcaption>No celular</figcaption></figure></div>
+</section>
+<section class="band sec" id="duvidas-frequentes"><h2>Dúvidas frequentes</h2>
+<p><strong>Mudei um texto e o site não mudou.</strong> Confira se clicou em <em>Salvar</em>. Depois recarregue a página do site (Ctrl+F5 no computador).</p>
+<p><strong>A foto ficou &quot;Processando&quot;.</strong> As versões para o site levam alguns segundos. Se aparecer <em>Falhou</em>, abra o arquivo na <em>Mídia</em> e clique em <em>Reprocessar</em>.</p>
+<p><strong>Quero trocar a foto de uma obra.</strong> Na <em>Mídia</em>, abra a foto e use <em>Substituir arquivo</em>: a obra e todas as páginas que usam a foto passam a mostrar a nova.</p>
+<p><strong>Como esconder o preço?</strong> Desmarque <em>Exibir preço no site</em> na obra. Obras vendidas e reservadas nunca mostram preço.</p>
+<p><strong>A tradução automática ficou estranha.</strong> Abra <em>Traduções</em>, clique em <em>Revisar</em>, corrija e salve. A tradução passa a <em>Revisada</em> e não é trocada sozinha.</p>
+<p><strong>Excluí sem querer.</strong> Não há lixeira: exclusões são definitivas. Por isso o painel sempre pede confirmação.</p>
+</section>
+</main>
+<footer class="band">Site Taigo Meireles · Tutorial do painel administrativo. Prints feitos no ambiente de testes, com dados de exemplo. Clique em qualquer print para vê-lo em tamanho real.</footer>
+</body>
+</html>

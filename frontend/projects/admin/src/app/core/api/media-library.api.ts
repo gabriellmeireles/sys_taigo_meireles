@@ -27,6 +27,8 @@ export interface LibraryDetail extends Omit<LibraryItem, 'usage_count' | 'has_al
 export interface LibraryFilters {
   kind: '' | 'image' | 'document';
   filter: '' | 'unused' | 'no_alt' | 'failed';
+  /** Onde é usado: qualquer lugar ("any") ou um tipo de conteúdo. */
+  used_in: '' | 'any' | 'artwork' | 'exhibition' | 'studio' | 'press' | 'page' | 'series' | 'seo';
   q: string;
   page: number;
 }
@@ -45,6 +47,7 @@ export class MediaLibraryApi {
     let params = new HttpParams().set('page', f.page);
     if (f.kind) params = params.set('kind', f.kind);
     if (f.filter) params = params.set('filter', f.filter);
+    if (f.used_in) params = params.set('used_in', f.used_in);
     if (f.q.trim()) params = params.set('q', f.q.trim());
     return this.http.get<{ data: LibraryItem[]; meta: { current_page: number; last_page: number; total: number } }>(this.url(), { params });
   }
@@ -55,6 +58,16 @@ export class MediaLibraryApi {
     body.append('file', file);
     const path = file.type === 'application/pdf' ? '/documents' : '';
     return this.http.post<{ data: Media }>(this.url(path), body, { reportProgress: true, observe: 'events' });
+  }
+
+  /**
+   * Substitui o arquivo mantendo o registro (os lugares que o usam passam a mostrar o novo).
+   * A imagem é processada na hora: a resposta já traz o detalhe atualizado.
+   */
+  replace(id: number, file: File): Observable<HttpEvent<{ data: LibraryDetail }>> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.post<{ data: LibraryDetail }>(this.url(`/${id}/replace`), body, { reportProgress: true, observe: 'events' });
   }
 
   details(id: number): Observable<LibraryDetail> {

@@ -54,6 +54,12 @@
           @for (o of filterOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
         </select>
       </label>
+      <label class="mdl-filter">
+        <span class="ui-visually-hidden">Onde é usado</span>
+        <select class="ui-input" [value]="filters().used_in" (change)="setFilter({ used_in: $any($event.target).value })">
+          @for (o of placeOptions; track o.value) { <option [value]="o.value">{{ o.label }}</option> }
+        </select>
+      </label>
     </div>
 
     @if (meta(); as m) {
@@ -129,10 +135,34 @@
 
       <div class="ui-cluster" style="--cluster-gap: var(--space-3); margin-top: var(--space-4)">
         <a uiButton="secondary" [href]="d.original_url" target="_blank" rel="noopener">Baixar original</a>
+        @if (d.kind === 'document' || (d.status !== 'processing' && d.status !== 'pending')) {
+          <input #replaceInput type="file" class="ui-visually-hidden" tabindex="-1" aria-hidden="true" [accept]="replaceAccept(d)"
+                 (change)="replaceFile(replaceInput.files); replaceInput.value = ''" />
+          <button uiButton="secondary" type="button" [loading]="replacing() !== null" (click)="replaceInput.click()">Substituir arquivo</button>
+        }
         @if (d.kind === 'image' && d.status !== 'processing' && d.status !== 'pending') {
           <button uiButton="secondary" type="button" [loading]="working()" (click)="reprocess()">
             {{ d.status === 'failed' ? 'Reprocessar' : 'Gerar versões de novo' }}
           </button>
+        }
+      </div>
+      <div class="mdl-replace" aria-live="polite">
+        @if (replacing(); as r) {
+          @if (r.processing) {
+            <span class="ui-caption">Gerando as versões otimizadas da imagem nova… Isso pode levar alguns segundos.</span>
+          } @else {
+            <ui-progress [value]="r.progress" label="Enviando o arquivo novo" />
+          }
+        } @else if (replaceError()) {
+          <span class="ui-field__error">{{ replaceError() }}</span>
+        } @else {
+          <span class="ui-caption">
+            @if (d.kind === 'document') {
+              “Substituir arquivo” troca por outro PDF; o link público continua o mesmo.
+            } @else {
+              “Substituir arquivo” troca por outra imagem e mantém o texto alternativo, a legenda e os lugares onde é usada.
+            }
+          </span>
         }
       </div>
 
@@ -152,6 +182,9 @@
 
       @if (d.kind === 'image') {
         <h3 class="mdl-h3">Texto alternativo e legenda</h3>
+        @if (replacedNote()) {
+          <p class="adm-form-note" role="status"><strong>Imagem substituída:</strong> confira se o texto alternativo e a legenda ainda descrevem a imagem nova.</p>
+        }
         <p class="adm-form-note">
           O texto alternativo descreve a imagem para quem usa leitor de tela e para buscadores. Escrito à mão em cada idioma;
           vazio em inglês ou espanhol, o site usa o português (e, sem nenhum, o título da obra).

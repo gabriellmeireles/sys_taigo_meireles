@@ -116,7 +116,7 @@ export class MediaPicker {
     this.loading.set(true);
     this.error.set(null);
     if (page === 1) this.items.set(null);
-    this.request = this.api.list({ kind: 'image', filter: '', q: this.q, page }).subscribe({
+    this.request = this.api.list({ kind: 'image', filter: '', used_in: '', q: this.q, page }).subscribe({
       next: (r) => {
         this.loading.set(false);
         this.page.set(r.meta.current_page);

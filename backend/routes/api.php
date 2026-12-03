@@ -149,6 +149,7 @@ Route::prefix('admin')->group(function () {
         Route::get('media/{media}/details', [MediaLibraryController::class, 'details']);
         Route::put('media/{media}', [MediaLibraryController::class, 'update']);
         Route::post('media/{media}/reprocess', [MediaLibraryController::class, 'reprocess'])->middleware('throttle:20,1');
+        Route::post('media/{media}/replace', [MediaLibraryController::class, 'replace'])->middleware('throttle:20,1');
         Route::delete('media/{media}', [MediaLibraryController::class, 'destroy']);
     });
 });

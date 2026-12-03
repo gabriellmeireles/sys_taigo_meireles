@@ -66,11 +66,17 @@ class MediaUsage
         return $counts;
     }
 
-    /** Subconsulta "está em uso" para filtrar a lista. */
-    public function usedIdsQuery(): \Illuminate\Database\Query\Builder
+    /** Onde uma mídia pode ser usada (filtro "Onde é usado" da tela 4.12). */
+    public const PLACES = ['artwork', 'exhibition', 'studio', 'press', 'page', 'series', 'seo'];
+
+    /** Subconsulta "está em uso" para filtrar a lista; com $place, só naquele tipo de lugar. */
+    public function usedIdsQuery(?string $place = null): \Illuminate\Database\Query\Builder
     {
         $query = null;
-        foreach ($this->sources() as [$table, $column]) {
+        foreach ($this->sources() as [$table, $column, , , $kind]) {
+            if ($place !== null && $kind !== $place) {
+                continue;
+            }
             $q = DB::table($table)->select("{$column} as id")->whereNotNull($column);
             $query = $query ? $query->union($q) : $q;
         }

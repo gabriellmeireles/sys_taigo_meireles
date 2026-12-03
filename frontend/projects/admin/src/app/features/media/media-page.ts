@@ -60,8 +60,19 @@ export class MediaPage {
     { value: 'no_alt', label: 'Sem texto alternativo' },
     { value: 'failed', label: 'Com falha' },
   ] as const;
+  protected readonly placeOptions = [
+    { value: '', label: 'Usado ou não' },
+    { value: 'any', label: 'Em uso (qualquer lugar)' },
+    { value: 'artwork', label: 'Em obras' },
+    { value: 'exhibition', label: 'Em exposições' },
+    { value: 'studio', label: 'No ateliê' },
+    { value: 'press', label: 'Na imprensa' },
+    { value: 'page', label: 'Em páginas' },
+    { value: 'series', label: 'Em séries' },
+    { value: 'seo', label: 'No SEO (imagem padrão)' },
+  ] as const;
 
-  protected readonly filters = signal<LibraryFilters>({ kind: '', filter: '', q: '', page: 1 });
+  protected readonly filters = signal<LibraryFilters>({ kind: '', filter: '', used_in: '', q: '', page: 1 });
   protected readonly items = signal<LibraryItem[] | null>(null);
   protected readonly meta = signal<{ current_page: number; last_page: number; total: number } | null>(null);
   protected readonly listError = signal<string | null>(null);
@@ -74,6 +85,11 @@ export class MediaPage {
   protected readonly working = signal(false);
   protected readonly errors = signal<Record<string, string>>({});
   protected readonly confirmDelete = signal(false);
+  /** Substituir arquivo: progresso do envio (0–100) e depois "processando" até a resposta. */
+  protected readonly replacing = signal<{ progress: number; processing: boolean } | null>(null);
+  protected readonly replaceError = signal<string | null>(null);
+  protected readonly replacedNote = signal(false);
+  private replaceRequest?: Subscription;
 
   protected readonly uploads = signal<UploadItem[]>([]);
   protected readonly dragging = signal(false);
@@ -93,6 +109,7 @@ export class MediaPage {
     inject(DestroyRef).onDestroy(() => {
       sub.unsubscribe();
       this.listRequest?.unsubscribe();
+      this.replaceRequest?.unsubscribe();
       clearTimeout(this.pollTimer);
     });
   }
@@ -102,6 +119,9 @@ export class MediaPage {
   }
 
   protected setFilter(change: Partial<LibraryFilters>): void {
+    // "Sem uso" e "Onde é usado" se contradizem: escolher um limpa o outro
+    if (change.used_in && this.filters().filter === 'unused') change = { ...change, filter: '' };
+    if (change.filter === 'unused' && this.filters().used_in) change = { ...change, used_in: '' };
     this.filters.update((f) => ({ ...f, ...change, page: change.page ?? 1 }));
     this.load();
   }
@@ -194,6 +214,7 @@ export class MediaPage {
   }
 
   protected open(item: LibraryItem): void {
+    this.resetReplace();
     this.detailError.set(null);
     this.errors.set({});
     this.tab.set('pt-BR');
@@ -204,7 +225,16 @@ export class MediaPage {
   }
 
   protected close(): void {
+    this.resetReplace();
     this.selected.set(null);
+  }
+
+  /** Trocar de arquivo (ou fechar) cancela uma substituição em andamento e limpa os avisos. */
+  private resetReplace(): void {
+    this.replaceRequest?.unsubscribe();
+    this.replacing.set(null);
+    this.replaceError.set(null);
+    this.replacedNote.set(false);
   }
 
   protected save(): void {
@@ -226,6 +256,50 @@ export class MediaPage {
         const l = Object.keys(fe)[0]?.split('.')[1] as Locale | undefined;
         if (l) this.tab.set(l);
         this.toasts.show(errorMessage(e, 'Não foi possível salvar.'), 'error');
+      },
+    });
+  }
+
+  /** Tipos aceitos na substituição: imagem por imagem, PDF por PDF. */
+  protected replaceAccept(d: LibraryDetail): string {
+    return d.kind === 'document' ? 'application/pdf' : ACCEPTED_TYPES.join(',');
+  }
+
+  protected replaceFile(files: FileList | null): void {
+    const d = this.selected();
+    const file = files?.[0];
+    if (!d || !file) return;
+    this.replaceError.set(null);
+    this.replacedNote.set(false);
+
+    const accepted = d.kind === 'document' ? ['application/pdf'] : [...ACCEPTED_TYPES];
+    if (!accepted.includes(file.type)) {
+      this.replaceError.set(d.kind === 'document' ? 'Substitua por um arquivo PDF.' : 'Substitua por uma imagem JPG, PNG, TIFF ou WebP.');
+      return;
+    }
+    if (file.size > MAX_UPLOAD_MB * 1024 * 1024) {
+      this.replaceError.set(`O arquivo passa do limite de ${MAX_UPLOAD_MB} MB.`);
+      return;
+    }
+
+    this.replacing.set({ progress: 0, processing: false });
+    this.replaceRequest?.unsubscribe();
+    this.replaceRequest = this.api.replace(d.id, file).subscribe({
+      next: (event) => {
+        if (event.type === HttpEventType.UploadProgress && event.total) {
+          const progress = Math.round((event.loaded / event.total) * 100);
+          this.replacing.set({ progress, processing: progress >= 100 && d.kind === 'image' });
+        } else if (event.type === HttpEventType.Response && event.body) {
+          this.replacing.set(null);
+          this.show(event.body.data);
+          this.replacedNote.set(d.kind === 'image' && !!event.body.data.translations['pt-BR'].alt_text);
+          this.toasts.show(`Arquivo substituído. ${d.usage.length ? 'Os lugares que o usam já mostram o novo.' : ''}`.trim());
+          this.load();
+        }
+      },
+      error: (e) => {
+        this.replacing.set(null);
+        this.replaceError.set(errorMessage(e, 'Não foi possível substituir o arquivo.'));
       },
     });
   }

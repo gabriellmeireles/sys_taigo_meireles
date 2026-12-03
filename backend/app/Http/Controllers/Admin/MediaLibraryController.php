@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Media\ImageVariantGenerator;
 use App\Domain\Media\MediaLibrary;
 use App\Domain\Media\MediaUsage;
 use App\Http\Controllers\Controller;
@@ -27,6 +28,7 @@ class MediaLibraryController extends Controller
         $f = $request->validate([
             'kind' => ['nullable', Rule::in(['image', 'document'])],
             'filter' => ['nullable', Rule::in(['unused', 'no_alt', 'failed'])],
+            'used_in' => ['nullable', Rule::in(['any', ...MediaUsage::PLACES])],
             'q' => ['nullable', 'string', 'max:100'],
             'page' => ['nullable', 'integer', 'min:1'],
         ]);
@@ -36,6 +38,7 @@ class MediaLibraryController extends Controller
             ->when($f['kind'] ?? null, fn ($q, $kind) => $q->where('kind', $kind))
             ->when($f['q'] ?? null, fn ($q, $term) => $q->where('original_filename', 'like', '%'.addcslashes($term, '%_\\').'%'))
             ->when(($f['filter'] ?? null) === 'unused', fn ($q) => $q->whereNotIn('id', $usage->usedIdsQuery()))
+            ->when($f['used_in'] ?? null, fn ($q, $place) => $q->whereIn('id', $usage->usedIdsQuery($place === 'any' ? null : $place)))
             ->when(($f['filter'] ?? null) === 'failed', fn ($q) => $q->where('processing_status', MediaFile::STATUS_FAILED))
             ->when(($f['filter'] ?? null) === 'no_alt', fn ($q) => $q->where('kind', 'image')->whereNotExists(fn ($s) => $s
                 ->from('media_file_translations as t')->whereColumn('t.media_file_id', 'media_files.id')
@@ -104,6 +107,31 @@ class MediaLibraryController extends Controller
         }
         $media->forceFill(['processing_status' => MediaFile::STATUS_PENDING, 'processing_error' => null])->save();
         GenerateImageVariants::dispatch($media->id);
+
+        return response()->json(['data' => $this->detailPayload($media->refresh(), $usage)]);
+    }
+
+    /**
+     * Substituir arquivo (tela 4.12): mesmo registro, então obras, exposições e páginas que
+     * usam a mídia passam a mostrar o arquivo novo sem reescolher. A imagem é processada na
+     * hora: se falhar, o arquivo atual continua.
+     */
+    public function replace(Request $request, MediaFile $media, MediaUsage $usage, MediaLibrary $library, ImageVariantGenerator $generator): JsonResponse
+    {
+        $maxMb = config('platform.media_max_upload_mb');
+        $isImage = $media->isImage();
+        $request->validate([
+            'file' => ['required', 'file', 'max:'.($maxMb * 1024),
+                'mimetypes:'.($isImage ? implode(',', MediaLibrary::IMAGE_MIMES) : 'application/pdf')],
+        ], [
+            'file.required' => 'Escolha o arquivo novo.',
+            'file.max' => "O arquivo passa do limite de {$maxMb} MB.",
+            'file.mimetypes' => $isImage ? 'Substitua por uma imagem JPG, PNG, TIFF ou WebP.' : 'Substitua por um arquivo PDF.',
+        ]);
+
+        // Uma foto grande pode levar mais que o tempo padrão do PHP para gerar as versões
+        set_time_limit(180);
+        $library->replace($media, $request->file('file'), $generator, $request->user());
 
         return response()->json(['data' => $this->detailPayload($media->refresh(), $usage)]);
     }
