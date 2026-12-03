@@ -1,0 +1,147 @@
+# Produção da plataforma Taigo Meireles (etapa 10) — VPS Linux CORE da Integrator (P-15).
+#
+#   Internet → caddy (HTTPS automático, portas 80/443)
+#                └─ web (nginx): taigomeireles.com (site), admin. (painel), api. (Laravel)
+#                     └─ api (PHP-FPM)  ·  worker (fila)  ·  scheduler (tarefas)  ·  db  ·  libretranslate
+#
+# Sempre a partir da raiz do repositório no servidor (/srv/taigo):
+#   docker compose -f deploy/compose.yml --env-file deploy/.env up -d
+# O atalho deploy/deploy.sh faz isso e o resto (build, migrações, caches). Ver deploy/README.md.
+name: taigo
+
+x-php: &php
+  build:
+    context: ../docker/php
+    args:
+      UID: ${APP_UID:-1000}
+      GID: ${APP_GID:-1000}
+  image: taigo-php:latest
+  restart: unless-stopped
+  volumes:
+    - ../:/var/www
+    - ./php-production.ini:/usr/local/etc/php/conf.d/zz-production.ini:ro
+  depends_on:
+    db:
+      condition: service_healthy
+  networks: [internal]
+  logging: &logging
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  # Proxy único com HTTPS (Let's Encrypt). Os 3 sites WordPress entram aqui também,
+  # pela rede "proxy" e por um arquivo em deploy/caddy/sites/ (ver README).
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?defina SITE_DOMAIN em deploy/.env}
+      ACME_EMAIL: ${ACME_EMAIL:?defina ACME_EMAIL em deploy/.env}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/sites:/etc/caddy/sites:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks: [proxy]
+    logging: *logging
+
+  web:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      # Só as variáveis do projeto são trocadas no modelo (as do nginx, como $uri, ficam)
+      NGINX_ENVSUBST_FILTER: "^SITE_DOMAIN$"
+    volumes:
+      - ../:/var/www:ro
+      - ./nginx/taigo.conf.template:/etc/nginx/templates/default.conf.template:ro
+    depends_on: [api]
+    networks: [proxy, internal]
+    logging: *logging
+
+  api:
+    <<: *php
+
+  # Fila: e-mails do contato, traduções, versões das imagens. Reinicia a cada hora (memória)
+  worker:
+    <<: *php
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3", "--max-time=3600"]
+
+  # Tarefas agendadas: métricas (00:10), limpeza de mensagens (03:15), base de países (dia 3)
+  scheduler:
+    <<: *php
+    command: ["php", "artisan", "schedule:work"]
+
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-taigo}
+      MYSQL_USER: ${DB_USERNAME:-taigo}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD em deploy/.env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD em deploy/.env}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --default-time-zone=+00:00
+      # 6 GB no servidor, divididos com LibreTranslate e 3 WordPress: banco enxuto
+      - --innodb-buffer-pool-size=384M
+      - --max-connections=60
+      - --performance-schema=OFF
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    networks: [internal]
+    logging: *logging
+
+  # Tradução automática só para a API (sem porta no servidor). ~1 GB com PT, EN e ES.
+  libretranslate:
+    image: libretranslate/libretranslate:latest
+    restart: unless-stopped
+    environment:
+      LT_LOAD_ONLY: pt,en,es
+      LT_DISABLE_WEB_UI: "true"
+      LT_UPDATE_MODELS: "true"
+      LT_THREADS: "2"
+    volumes:
+      - libretranslate-models:/home/libretranslate/.local
+    mem_limit: 1600m
+    healthcheck:
+      test: ["CMD-SHELL", "./venv/bin/python scripts/healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 40
+    networks: [internal]
+    logging: *logging
+
+  # Utilitário para o build do Angular (deploy.sh). Não fica rodando.
+  node:
+    image: node:lts-bookworm-slim
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    working_dir: /var/www/frontend
+    environment:
+      NG_CLI_ANALYTICS: "false"
+    volumes:
+      - ../frontend:/var/www/frontend
+    profiles: ["tools"]
+    networks: [internal]
+
+networks:
+  # Rede do proxy: os contêineres dos sites WordPress também entram nela
+  proxy:
+    name: proxy
+  internal:
+
+volumes:
+  caddy-data:
+  caddy-config:
+  db-data:
+  libretranslate-models:

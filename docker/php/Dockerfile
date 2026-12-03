@@ -1,4 +1,4 @@
-# PHP 8.4 FPM para a API Laravel (somente desenvolvimento)
+# PHP 8.4 FPM para a API Laravel (desenvolvimento e produção — deploy/compose.yml)
 FROM php:8.4-fpm-bookworm
 
 ARG UID=1000

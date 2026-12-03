@@ -7,13 +7,15 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Configuração inicial de contato e das respostas automáticas (PT, EN, ES).
- * Os textos são ponto de partida e são editados no painel.
+ * Os textos são ponto de partida e são editados no painel. Só cria o que falta: pode rodar
+ * de novo (ex.: a cada deploy) sem apagar o que foi alterado no painel.
  */
 class ContactSettingsSeeder extends Seeder
 {
     public function run(): void
     {
-        DB::table('contact_settings')->updateOrInsert(['id' => 1], [
+        DB::table('contact_settings')->insertOrIgnore([
+            'id' => 1,
             'recipient_email' => 'contato@taigomeireles.com',
         ]);
 
@@ -33,7 +35,7 @@ class ContactSettingsSeeder extends Seeder
         ];
 
         foreach ($replies as $locale => $reply) {
-            DB::table('auto_reply_templates')->updateOrInsert(['locale_code' => $locale], $reply + ['is_enabled' => 1]);
+            DB::table('auto_reply_templates')->insertOrIgnore(['locale_code' => $locale, 'is_enabled' => 1] + $reply);
         }
 
         // Mensagens pré-preenchidas do WhatsApp e referência copiada para o Instagram (P-10).

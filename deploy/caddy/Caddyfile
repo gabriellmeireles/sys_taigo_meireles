@@ -1,0 +1,22 @@
+# Proxy com HTTPS automático (Let's Encrypt) para tudo o que roda no servidor.
+# SITE_DOMAIN e ACME_EMAIL vêm de deploy/.env.
+{
+	email {$ACME_EMAIL}
+}
+
+# www → domínio principal (P-27)
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$SITE_DOMAIN}, admin.{$SITE_DOMAIN}, api.{$SITE_DOMAIN} {
+	encode zstd gzip
+	# Envio de imagens até 30 MB (P-30)
+	request_body {
+		max_size 32MB
+	}
+	reverse_proxy web:80
+}
+
+# Sites WordPress: um arquivo por site em deploy/caddy/sites/ (modelo no README)
+import /etc/caddy/sites/*.caddy

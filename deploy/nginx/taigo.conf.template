@@ -1,0 +1,105 @@
+# Produção: um nginx atrás do Caddy (que cuida do HTTPS) para os três endereços.
+# ${SITE_DOMAIN} vem de deploy/.env (ex.: taigomeireles.com).
+server_tokens off;
+
+# IP do visitante e HTTPS: o Caddy manda X-Forwarded-For/-Proto e o Laravel confia nele pela
+# rede interna do Docker (TRUSTED_PROXIES no backend/.env). Não usar real_ip aqui: o PHP
+# deixaria de ver o Caddy como origem e ignoraria o X-Forwarded-Proto (links sairiam em http).
+
+map $sent_http_content_type $static_cache {
+    default "no-cache";
+    ~*javascript|text/css|font/|image/ "public, max-age=31536000, immutable";
+}
+
+# ---------- API (Laravel): api.${SITE_DOMAIN} ----------
+server {
+    listen 80;
+    server_name api.${SITE_DOMAIN};
+    root /var/www/backend/public;
+    index index.php;
+    client_max_body_size 32M;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    # Só o ponto de entrada do Laravel é executado
+    location = /index.php {
+        fastcgi_pass api:9000;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+        fastcgi_read_timeout 180s;
+    }
+
+    location ~ \.php$ { return 404; }
+
+    # Versões otimizadas das imagens (só imagens; nomes mudam a cada envio → cache longo)
+    location ^~ /storage/ {
+        location ~* \.(?!(webp|jpe?g|png|avif)$)[^.]+$ { return 404; }
+        try_files $uri =404;
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Cross-Origin-Resource-Policy "cross-origin" always;
+        add_header Cache-Control "public, max-age=2592000" always;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}
+
+# ---------- Site público: ${SITE_DOMAIN} (P-16: meta dinâmica pelo Laravel) ----------
+server {
+    listen 80;
+    server_name ${SITE_DOMAIN};
+    root /var/www/frontend/dist/site/browser;
+
+    location / {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+        add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()" always;
+        add_header Cache-Control $static_cache always;
+        try_files $uri @shell;
+    }
+
+    # O index.html nunca é servido cru: sempre passa pela meta dinâmica
+    location = /index.html { try_files /nao-existe @shell; }
+    location = /sitemap.xml { try_files /nao-existe @laravel; }
+    location = /robots.txt { try_files /nao-existe @laravel; }
+    location ~ /\.(?!well-known) { deny all; }
+
+    location @shell {
+        include fastcgi_params;
+        fastcgi_pass api:9000;
+        fastcgi_param SCRIPT_FILENAME /var/www/backend/public/index.php;
+        fastcgi_param REQUEST_URI /_shell$request_uri;
+    }
+
+    location @laravel {
+        include fastcgi_params;
+        fastcgi_pass api:9000;
+        fastcgi_param SCRIPT_FILENAME /var/www/backend/public/index.php;
+    }
+}
+
+# ---------- Painel: admin.${SITE_DOMAIN} (SPA estática; os dados vêm da API) ----------
+server {
+    listen 80;
+    server_name admin.${SITE_DOMAIN};
+    root /var/www/frontend/dist/admin/browser;
+
+    location / {
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header X-Frame-Options "DENY" always;
+        add_header Referrer-Policy "same-origin" always;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Cache-Control $static_cache always;
+        try_files $uri /index.html;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}
+
+# Qualquer outro nome (acesso pelo IP etc.): nada
+server {
+    listen 80 default_server;
+    return 444;
+}

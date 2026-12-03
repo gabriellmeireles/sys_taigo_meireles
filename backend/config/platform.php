@@ -25,6 +25,9 @@ return [
     // Formulário de contato: tempo mínimo (s) entre abrir e enviar; menos que isso é robô.
     'contact_min_seconds' => (int) env('CONTACT_MIN_SECONDS', 3),
 
+    // Proxies confiáveis (Caddy em produção): IPs/redes separados por vírgula, "*" ou vazio.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     // Fuso usado no painel e nos cortes diários das métricas (P-17).
     'timezone' => env('SITE_TIMEZONE', 'America/Sao_Paulo'),
 

@@ -24,9 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Atrás de proxy/CDN/balanceador (produção): sem isto, IP do visitante (limites por IP,
         // métricas) e HTTPS (cookie seguro, HSTS) ficariam errados. TRUSTED_PROXIES no .env:
         // IPs/redes separados por vírgula, ou "*" quando só o proxy alcança o servidor. Vazio = nenhum.
-        if ($proxies = env('TRUSTED_PROXIES')) {
-            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
-        }
+        // Lido na requisição (TrustConfiguredProxies), porque aqui o .env ainda não foi carregado.
+        $middleware->replace(\Illuminate\Http\Middleware\TrustProxies::class, \App\Http\Middleware\TrustConfiguredProxies::class);
 
         // Sessão com cookie para requisições vindas do site e do painel (Sanctum, modo SPA).
         $middleware->statefulApi();
