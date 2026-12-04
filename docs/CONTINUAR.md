@@ -50,7 +50,7 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | Mídia em todos os campos de imagem; substituir arquivo e filtro "Onde é usado"; tutorial do painel | Pronta | `78b58eb`, `59c93da` |
 | Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
 | 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
-| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** (servidor preparado; próximo: passo 3, DNS) | — |
+| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** (servidor preparado; senha do SSH religada temporariamente; próximo: passo 3, DNS) | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
@@ -70,19 +70,30 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 ### Em andamento (04/12/2026) — retomar daqui
 
 - **VPS:** `vps13169.integrator.host` — IPv4 `184.107.166.175`, IPv6 `2607:f748:c2:113:1c00:58ff:fe00:b59`. Ubuntu 24.04.5, 4 núcleos, 5,8 GB, 99 GB.
-- **Passo 2 feito (04/12):** chave SSH copiada para o root; `server-setup.sh` rodado (Docker 29, Compose, firewall 22/80/443, fail2ban, swap 2 GB, sysstat, fuso America/Sao_Paulo, atualizações automáticas); usuário `deploy` entra pela chave e usa o Docker; `/srv/taigo` e `/srv/backups` criados. **SSH só aceita chave** (`/etc/ssh/sshd_config.d/00-sem-senha.conf`: sem senha, root só com chave) — testado: senha recusada.
+- **Passo 2 feito (04/12):** chave SSH copiada para o root; `server-setup.sh` rodado (Docker 29, Compose, firewall 22/80/443, fail2ban, swap 2 GB, sysstat, fuso America/Sao_Paulo, atualizações automáticas); usuário `deploy` entra pela chave e usa o Docker; `/srv/taigo` e `/srv/backups` criados. SSH com chave funcionando para root e deploy (`/etc/ssh/sshd_config.d/00-sem-senha.conf` controla a senha — ver o aviso abaixo).
   ```bash
   ssh deploy@184.107.166.175     # trabalho do dia a dia (deploy, logs)
   ssh root@184.107.166.175       # só para administração do sistema
   ```
-  **Outro computador:** a chave nova só entra adicionando a linha do `~/.ssh/id_ed25519.pub` dele em `~/.ssh/authorized_keys` do root e do deploy, a partir de um computador que já tem acesso (o login por senha está desligado). Se todos perderem acesso: console da VPS no painel da Integrator.
+- **⚠ Login por senha RELIGADO TEMPORARIAMENTE (04/12)**, a pedido, para cadastrar a chave do outro computador (só o root aceita senha). Em poucas horas no ar o fail2ban já tinha 94 tentativas falhas de robôs — desligar de novo assim que possível. **No outro computador (Ubuntu/WSL):**
+  ```bash
+  ssh-keygen -t ed25519 -C "nome-do-pc"                         # se ainda não existir ~/.ssh/id_ed25519.pub
+  ssh-copy-id -i ~/.ssh/id_ed25519.pub root@184.107.166.175     # pede a senha de root da Integrator
+  ssh root@184.107.166.175 'cat ~/.ssh/authorized_keys >> /home/deploy/.ssh/authorized_keys && sort -u -o /home/deploy/.ssh/authorized_keys /home/deploy/.ssh/authorized_keys'
+  ssh deploy@184.107.166.175 true && echo "chave ok no deploy"
+  ```
+  **Depois, desligar a senha** (a partir de qualquer computador com chave):
+  ```bash
+  ssh root@184.107.166.175 "printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' > /etc/ssh/sshd_config.d/00-sem-senha.conf && sshd -t && systemctl restart ssh"
+  ```
+  Se todos perderem acesso: console da VPS no painel da Integrator.
 - **Próximo — passo 3 (DNS):** o assistente precisa saber **onde o domínio `taigomeireles.com` está registrado** (Registro.br, GoDaddy, Integrator…) para orientar os registros A/AAAA (`@`, `www`, `admin`, `api`, `servidor`) e os de e-mail (MX do Zoho, SPF, DKIM, DMARC). Contas Brevo e Zoho já criadas (sem configurar: dependem do DNS).
 - Domínios dos 3 WordPress e se precisam migrar: só quando chegar o item 12.
 
 ### Falta (etapa 10b — publicar), na ordem
 
 1. [x] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git). Contas Brevo e Zoho criadas.
-2. [x] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…`, desligar login por senha (`deploy/README.md`, passos 1–2). Feito em 04/12.
+2. [x] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…` (`deploy/README.md`, passos 1–2). Feito em 04/12. **Pendente:** desligar de novo o login por senha depois de cadastrar a chave do outro computador (ver acima).
 3. [ ] **DNS** (`deploy/README.md`, passo 3): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
 5. [ ] **Primeira publicação** como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
