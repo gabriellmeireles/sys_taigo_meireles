@@ -1,6 +1,6 @@
 # Como continuar o desenvolvimento
 
-Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 30/11/2026, após a etapa 9.
+Nota de continuidade para quem retoma o projeto (pessoa ou assistente) em outro computador ou numa sessão nova. Atualizada em 03/12/2026, após a etapa 10a (kit de publicação).
 
 ## 1. Preparar o computador
 
@@ -45,19 +45,44 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | 6 — Contato: formulário com anti-spam, e-mails, caixa de entrada, configurações, retenção de 24 meses | Pronta | `4bb9299` |
 | 7 — Sobre, Exposições, Ateliê, Imprensa, Privacidade/Termos (API `006b3db`, painel `edaa619`, site) | Pronta | `5f3c5bc` |
 | 8 — Métricas sem cookies, agregação diária e Dashboard do painel | Pronta | `0e095d1` |
-| 9 — Acabamento: dados estruturados, acessibilidade (WCAG 2.2 AA) e telas em celular/tablet | Pronta | (este commit) |
-| Melhorias do painel: Mídia, SEO, Site, Administradores; balão de não lidas; datas do Dashboard | Pronta | (este commit) |
-| 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | (este commit) |
+| 9 — Acabamento: dados estruturados, acessibilidade (WCAG 2.2 AA) e telas em celular/tablet | Pronta | `576dc98` |
+| Melhorias do painel: Mídia, SEO, Site, Administradores; balão de não lidas; datas do Dashboard | Pronta | `72f57e8` |
+| Mídia em todos os campos de imagem; substituir arquivo e filtro "Onde é usado"; tutorial do painel | Pronta | `78b58eb`, `59c93da` |
+| Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
+| 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
 | **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Próxima** | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
-## 3. Próximas etapas (ordem combinada)
+## 3. O que foi feito por último e o que falta
 
-- **Biblioteca de Mídia refinada (03/12)** — ideias da especificação 4.12 feitas: "Substituir arquivo" mantendo os vínculos (`POST admin/media/{id}/replace`), filtro "Onde é usado" (`used_in`: qualquer lugar, obras, exposições, ateliê, imprensa, páginas, séries, SEO). O envio de vários arquivos direto na tela da Mídia já existia (fila com uma barra por arquivo).
-- **Tutorial do painel (03/12)** — passo a passo com prints de todas as telas, para quem usa o painel: `docs/tutorial/README.md` (texto) e `docs/tutorial/index.html` (página com os prints de `docs/tutorial/img/`). Prints feitos no ambiente de testes, com o e-mail e o nome do administrador trocados por genéricos. Se uma tela mudar, refazer o print correspondente e atualizar o texto.
+### Feito (03/12/2026)
 
-10. **Publicar no VPS da Integrator**: seguir `deploy/README.md` (contratar com Ubuntu 24.04 → `server-setup.sh` como root → DNS → `init-env.sh` + chave SMTP da Brevo → `deploy.sh --no-pull` → `admin:invite`). Depois: agendar `deploy/backup.sh` no cron e escolher o destino da cópia fora do servidor (`BACKUP_REMOTE`, rclone — **ainda não decidido**); `SITE_INDEXABLE=true` só quando o cliente aprovar.
+- **Kit de publicação `deploy/` (etapa 10a, `ce73733`)** — tudo o que dá para preparar antes de o servidor existir:
+  - `deploy/compose.yml`: produção em Docker (projeto `taigo`) — Caddy com HTTPS automático (Let's Encrypt; `www` → raiz; rede `proxy` também para os WordPress), nginx com site/painel/API, PHP-FPM, worker, scheduler, MySQL e LibreTranslate.
+  - Scripts: `server-setup.sh` (Docker, firewall, fail2ban, swap, sysstat, usuário `deploy`), `init-env.sh` (gera `deploy/.env` e `backend/.env` com senhas aleatórias), `deploy.sh` (build, migrações, caches, reinício, conferência dos 3 endereços), `backup.sh` (banco + originais, 14 dias, cópia externa via rclone).
+  - `deploy/README.md`: passo a passo completo (contratar, servidor, DNS e e-mail, primeira publicação, primeiro administrador, atualizações, backup/restauração, buscadores, WordPress).
+  - Correções: `TRUSTED_PROXIES` era ignorado (agora `TrustConfiguredProxies`, lido da configuração); `ContactSettingsSeeder` não sobrescreve mais o painel; site e painel em produção deduzem a API do domínio; comandos `admin:invite` e `media:regenerate`.
+  - Testado localmente com a pilha de produção inteira (`taigo.localhost`): HTTPS, redirecionamentos, meta dinâmica, convite + login com cookie seguro, envio de imagem e versões pela fila. Testes: 133 backend, 49 frontend.
+- **Biblioteca de Mídia refinada** — "Substituir arquivo" mantendo os vínculos (`POST admin/media/{id}/replace`), filtro "Onde é usado"; envio de vários arquivos na tela da Mídia; escolher da Mídia em todos os campos de imagem.
+- **Tutorial do painel** — `docs/tutorial/README.md` e `docs/tutorial/index.html` (prints em `docs/tutorial/img/`). Se uma tela mudar, refazer o print e atualizar o texto.
+
+### Falta (etapa 10b — publicar), na ordem
+
+1. [ ] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git).
+2. [ ] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…`, desligar login por senha (`deploy/README.md`, passos 1–2).
+3. [ ] **DNS** (`deploy/README.md`, passo 3): A/AAAA de `@`, `www`, `admin`, `api`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
+4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
+5. [ ] **Primeira publicação** como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
+6. [ ] **Primeiro administrador**: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
+7. [ ] **Conteúdo real**: obras, textos do Sobre, exposições etc. (o banco de produção começa vazio; nada do desenvolvimento é copiado).
+8. [ ] **Backup**: agendar `deploy/backup.sh` no cron (02:30) e **decidir o destino da cópia fora do servidor** (`BACKUP_REMOTE` + rclone: Backblaze B2, Google Drive…) — **ainda não decidido**.
+9. [ ] **Textos jurídicos** de Privacidade e Termos (P-25, do advogado) no painel.
+10. [ ] **Liberar buscadores** só com aprovação do cliente: `SITE_INDEXABLE=true` em `backend/.env`, `deploy.sh --no-pull`, cadastrar o sitemap no Google Search Console.
+11. [ ] **Sites WordPress** no mesmo servidor (seção 9 do `deploy/README.md`), quando for a hora.
+12. [ ] Depois de 2–4 semanas de e-mail sem problemas: DMARC de `p=none` para `p=quarantine`.
+
+Para testar o kit de novo sem servidor: copiar o projeto para outra pasta (sem `vendor`, `node_modules`, `.env`), `bash deploy/init-env.sh taigo.localhost teste@exemplo.test` e `bash deploy/deploy.sh --no-pull` (certificado local do Caddy: use `curl -k`); no fim, `docker compose -f deploy/compose.yml --env-file deploy/.env down -v`.
 
 ## 4. Decisões que valem para o código (resumo)
 
