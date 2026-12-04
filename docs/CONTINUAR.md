@@ -50,7 +50,7 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | Mídia em todos os campos de imagem; substituir arquivo e filtro "Onde é usado"; tutorial do painel | Pronta | `78b58eb`, `59c93da` |
 | Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
 | 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
-| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Próxima** | — |
+| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** (VPS contratada; passo 2) | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
@@ -67,9 +67,22 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 - **Biblioteca de Mídia refinada** — "Substituir arquivo" mantendo os vínculos (`POST admin/media/{id}/replace`), filtro "Onde é usado"; envio de vários arquivos na tela da Mídia; escolher da Mídia em todos os campos de imagem.
 - **Tutorial do painel** — `docs/tutorial/README.md` e `docs/tutorial/index.html` (prints em `docs/tutorial/img/`). Se uma tela mudar, refazer o print e atualizar o texto.
 
+### Em andamento (04/12/2026) — retomar daqui
+
+- **Feito pelo usuário:** VPS Linux CORE contratada (Ubuntu 24.04); contas criadas na **Brevo** e no **Zoho** (ainda sem configurar: dependem do DNS).
+- **Parado no passo 2:** copiar a chave SSH para o root da VPS. Rodar **no terminal do Ubuntu (WSL)**, sem `wsl` na frente (o prefixo `wsl` só vale no PowerShell):
+  ```bash
+  ssh-copy-id -i ~/.ssh/id_ed25519.pub root@IP-DO-SERVIDOR   # pede a senha de root uma vez
+  ssh root@IP-DO-SERVIDOR "hostname && lsb_release -ds"     # deve responder sem pedir senha
+  ```
+  **Em outro computador:** cada computador tem a sua chave. Se não existir `~/.ssh/id_ed25519.pub`, criar com `ssh-keygen -t ed25519` e copiar com o mesmo `ssh-copy-id` (enquanto o login por senha ainda estiver ligado). Depois que ele for desligado, uma chave nova só entra adicionando a linha da `.pub` em `~/.ssh/authorized_keys` a partir de um computador que já tem acesso.
+- **O assistente precisa receber** (nada de senha em conversa ou no Git): o **IPv4/IPv6** da VPS e **onde os domínios estão registrados** (Registro.br, GoDaddy, Integrator…), para o passo 3.
+- **Próximo, com o IP:** o assistente entra como root pela chave, roda `server-setup.sh` (o repositório é público, o `git clone` funciona sem senha), confere `ssh deploy@…` e só então desliga o login por senha.
+- Domínios dos 3 WordPress e se precisam migrar: só quando chegar o item 12.
+
 ### Falta (etapa 10b — publicar), na ordem
 
-1. [ ] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git).
+1. [x] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git). Contas Brevo e Zoho criadas.
 2. [ ] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…`, desligar login por senha (`deploy/README.md`, passos 1–2).
 3. [ ] **DNS** (`deploy/README.md`, passo 3): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
