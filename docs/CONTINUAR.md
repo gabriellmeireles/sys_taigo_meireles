@@ -106,7 +106,7 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 
 1. [x] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git). Conta Brevo criada (Zoho descartado em 04/12: sem plano gratuito).
 2. [x] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…` (`deploy/README.md`, passos 1–2). Feito em 04/12. **Pendente:** desligar de novo o login por senha depois de cadastrar a chave do outro computador (ver acima).
-3. [~] **DNS** (`deploy/README.md`, passo 3) — A/AAAA feitos em 04/12; falta o de e-mail (ver acima): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; Mail Settings em Email Forwarding (MX da Namecheap); SPF único (redirecionamento da Namecheap + Brevo), DKIM da Brevo, DMARC.
+3. [~] **DNS** (`deploy/README.md`, passo 3) — A/AAAA feitos em 04/12; falta o de e-mail (ver acima): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [ ] **E-mail**: Brevo — autenticar o domínio, remetentes `no-reply@` e `contato@`, chaves SMTP; `contato@` por redirecionamento da Namecheap para um Gmail, que envia como `contato@` pela Brevo (ver acima).
 5. [x] **Primeira publicação** (04/12; falta só a chave SMTP da Brevo no `backend/.env`) como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
 6. [ ] **Primeiro administrador**: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
