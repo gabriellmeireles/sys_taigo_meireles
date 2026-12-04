@@ -88,12 +88,10 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
   ```
   Se todos perderem acesso: console da VPS no painel da Integrator.
 - **Passo 3 (DNS, Namecheap — Advanced DNS):** A e AAAA de `@`, `www`, `admin`, `api`, `servidor` → `184.107.166.175` / `2607:f748:c2:113:1c00:58ff:fe00:b59` ✓. Os nameservers são da própria Namecheap (`dns1/dns2.registrar-servers.com`); conferir sempre neles: `dig +short <nome> @dns1.registrar-servers.com` (no servidor; o `dig` não está no WSL).
-- **E-mail — conferido em 04/12, incompleto:**
-  - ✓ DKIM da Brevo (`brevo1`/`brevo2._domainkey` → CNAME `b1`/`b2.taigomeireles-com.dkim.brevo.com`), código `brevo-code:…` e DMARC (`p=none`, relatórios para a Brevo) — manter.
-  - ✗ **MX:** só `mx.zoho.com` (10). Faltam `mx2.zoho.com` (20) e `mx3.zoho.com` (50) em Mail Settings → Custom MX.
-  - ✗ **SPF:** o antigo do redirecionamento saiu, mas o novo não existe. Criar TXT em `@`: `v=spf1 include:spf.brevo.com include:zohomail.com ~all`.
-  - ✗ **Zoho:** TXT de verificação (`zoho-verification=…`, se o domínio ainda não estiver verificado) e DKIM do Zoho (TXT com o nome que o painel do Zoho indicar), e clicar em Verificar no Zoho.
-  - Na Brevo, gerar a **chave SMTP** (SMTP & API → SMTP).
+- **E-mail — Zoho Mail grátis configurado pelo usuário (04/12)** (o primeiro cadastro só ofereceu planos pagos; depois o plano gratuito foi obtido). DNS conferido no `dns1.registrar-servers.com`:
+  - ✓ MX `mx.zoho.com` (10), `mx2.zoho.com` (20), `mx3.zoho.com` (50); TXT `zoho-verification=…`; DKIM do Zoho (`zmail._domainkey`); DKIM da Brevo (`brevo1`/`brevo2._domainkey` → `b1`/`b2.taigomeireles-com.dkim.brevo.com`); `brevo-code:…`; DMARC (`p=none`, relatórios para a Brevo).
+  - ✗ **SPF** está só com o Zoho (`v=spf1 include:zohomail.com ~all`). Editar o mesmo TXT para `v=spf1 include:zohomail.com include:spf.brevo.com ~all` (um único SPF).
+  - Falta na Brevo: remetente `no-reply@taigomeireles.com` e a **chave SMTP** (SMTP & API → SMTP) para o servidor.
 - **Passo 5 feito (04/12):** `/srv/taigo` clonado; `deploy/.env` e `backend/.env` gerados (`init-env.sh taigomeireles.com contato@taigomeireles.com`); `deploy.sh --no-pull` ok. Certificados Let's Encrypt emitidos para `taigomeireles.com`, `www`, `admin`, `api`. Conferido: site, painel e API respondem 200 por IPv4 e IPv6; `www`→raiz e `http`→`https`; `noindex` e `robots.txt` bloqueando (SITE_INDEXABLE=false); cabeçalhos de segurança. Memória ~1,1 GB de 5,8 GB. `deploy.sh` agora espera até 60 s na conferência (antes dava `000` enquanto os certificados saíam).
 - **Próximo:**
   1. Completar o DNS de e-mail (lista acima) e pôr a chave SMTP da Brevo no servidor: `ssh deploy@184.107.166.175`, `nano /srv/taigo/backend/.env` → `MAIL_USERNAME` (login SMTP da Brevo) e `MAIL_PASSWORD` (chave SMTP), depois `cd /srv/taigo && bash deploy/deploy.sh --no-pull`.
@@ -105,7 +103,7 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 
 1. [x] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git). Contas Brevo e Zoho criadas.
 2. [x] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…` (`deploy/README.md`, passos 1–2). Feito em 04/12. **Pendente:** desligar de novo o login por senha depois de cadastrar a chave do outro computador (ver acima).
-3. [~] **DNS** (`deploy/README.md`, passo 3) — A/AAAA feitos em 04/12; falta o de e-mail (ver acima): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
+3. [~] **DNS** (`deploy/README.md`, passo 3) — A/AAAA, MX, DKIM e DMARC feitos em 04/12; falta só incluir a Brevo no SPF (ver acima): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
 5. [x] **Primeira publicação** (04/12; falta só a chave SMTP da Brevo no `backend/.env`) como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
 6. [ ] **Primeiro administrador**: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
