@@ -41,7 +41,7 @@ Registradas no documento compartilhado e refletidas nos demais arquivos.
 | P-12 | Sem selo; nota opcional no rodapé |
 | P-13 | i18n em tempo de execução |
 | P-14 | Telefone opcional |
-| P-15 | **Decidido (03/12/2026):** VPS Linux CORE da Integrator (4 vCPU, 6 GB, 100 GB NVMe, Brasil), dividida com 3 sites WordPress; envio de e-mail pela Brevo nos 4 domínios; caixa `contato@taigomeireles.com` no Zoho Mail grátis. **Revisto em 04/12/2026:** o Zoho não ofereceu o plano gratuito para a conta (só pagos) → `contato@` passa a ser **redirecionamento de e-mail da Namecheap** para um Gmail, que responde como `contato@` pelo SMTP da Brevo (custo zero). Antes: Requisitos informados: SSH, Composer e Git; cron; Node.js; SSL; upload 30 MB, memória 1024 MB, 60 s de execução; e-mail `contato@taigomeireles.com`; backup da hospedagem |
+| P-15 | **Decidido (03/12/2026):** VPS Linux CORE da Integrator (4 vCPU, 6 GB, 100 GB NVMe, Brasil), dividida com 3 sites WordPress; envio de e-mail pela Brevo nos 4 domínios; caixa `contato@taigomeireles.com` no Zoho Mail grátis. Antes: Requisitos informados: SSH, Composer e Git; cron; Node.js; SSL; upload 30 MB, memória 1024 MB, 60 s de execução; e-mail `contato@taigomeireles.com`; backup da hospedagem |
 | P-16 | Meta dinâmica pelo Laravel (opção C) |
 | P-17 | `America/Sao_Paulo` |
 | P-18 | Soma dos únicos diários, rotulada |
