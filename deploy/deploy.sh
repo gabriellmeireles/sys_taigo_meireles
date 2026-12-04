@@ -48,9 +48,22 @@ step "Subindo os serviços"
 "${C[@]}" restart api worker scheduler web
 
 step "Conferindo"
-sleep 3
+# Tenta por até 60 s: logo após subir, o PHP ainda inicia e, na primeira vez, o Caddy ainda
+# está emitindo os certificados (aí a resposta é 000).
+ok=1
 for url in "https://api.${domain}/up" "https://${domain}/" "https://admin.${domain}/"; do
-  code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$url" || true)"
+  code=000
+  for _ in $(seq 1 20); do
+    code="$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$url" || true)"
+    [ "$code" = 200 ] && break
+    sleep 3
+  done
   printf '  %-45s %s\n' "$url" "$code"
+  [ "$code" = 200 ] || ok=0
 done
-echo "Pronto."
+if [ "$ok" = 1 ]; then
+  echo "Pronto."
+else
+  echo "Algum endereço não respondeu 200. Veja: docker compose -f deploy/compose.yml --env-file deploy/.env logs --tail=50 caddy web api"
+  exit 1
+fi

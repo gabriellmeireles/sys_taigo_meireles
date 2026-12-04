@@ -50,7 +50,7 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | Mídia em todos os campos de imagem; substituir arquivo e filtro "Onde é usado"; tutorial do painel | Pronta | `78b58eb`, `59c93da` |
 | Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
 | 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
-| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** (servidor preparado; senha do SSH religada temporariamente; próximo: passo 3, DNS) | — |
+| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** — **site no ar** em https://taigomeireles.com (04/12, ainda sem administrador e com `noindex`); falta e-mail e primeiro administrador | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
@@ -87,16 +87,27 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
   ssh root@184.107.166.175 "printf 'PasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\n' > /etc/ssh/sshd_config.d/00-sem-senha.conf && sshd -t && systemctl restart ssh"
   ```
   Se todos perderem acesso: console da VPS no painel da Integrator.
-- **Próximo — passo 3 (DNS):** o assistente precisa saber **onde o domínio `taigomeireles.com` está registrado** (Registro.br, GoDaddy, Integrator…) para orientar os registros A/AAAA (`@`, `www`, `admin`, `api`, `servidor`) e os de e-mail (MX do Zoho, SPF, DKIM, DMARC). Contas Brevo e Zoho já criadas (sem configurar: dependem do DNS).
+- **Passo 3 (DNS, Namecheap — Advanced DNS):** A e AAAA de `@`, `www`, `admin`, `api`, `servidor` → `184.107.166.175` / `2607:f748:c2:113:1c00:58ff:fe00:b59` ✓. Os nameservers são da própria Namecheap (`dns1/dns2.registrar-servers.com`); conferir sempre neles: `dig +short <nome> @dns1.registrar-servers.com` (no servidor; o `dig` não está no WSL).
+- **E-mail — conferido em 04/12, incompleto:**
+  - ✓ DKIM da Brevo (`brevo1`/`brevo2._domainkey` → CNAME `b1`/`b2.taigomeireles-com.dkim.brevo.com`), código `brevo-code:…` e DMARC (`p=none`, relatórios para a Brevo) — manter.
+  - ✗ **MX:** só `mx.zoho.com` (10). Faltam `mx2.zoho.com` (20) e `mx3.zoho.com` (50) em Mail Settings → Custom MX.
+  - ✗ **SPF:** o antigo do redirecionamento saiu, mas o novo não existe. Criar TXT em `@`: `v=spf1 include:spf.brevo.com include:zohomail.com ~all`.
+  - ✗ **Zoho:** TXT de verificação (`zoho-verification=…`, se o domínio ainda não estiver verificado) e DKIM do Zoho (TXT com o nome que o painel do Zoho indicar), e clicar em Verificar no Zoho.
+  - Na Brevo, gerar a **chave SMTP** (SMTP & API → SMTP).
+- **Passo 5 feito (04/12):** `/srv/taigo` clonado; `deploy/.env` e `backend/.env` gerados (`init-env.sh taigomeireles.com contato@taigomeireles.com`); `deploy.sh --no-pull` ok. Certificados Let's Encrypt emitidos para `taigomeireles.com`, `www`, `admin`, `api`. Conferido: site, painel e API respondem 200 por IPv4 e IPv6; `www`→raiz e `http`→`https`; `noindex` e `robots.txt` bloqueando (SITE_INDEXABLE=false); cabeçalhos de segurança. Memória ~1,1 GB de 5,8 GB. `deploy.sh` agora espera até 60 s na conferência (antes dava `000` enquanto os certificados saíam).
+- **Próximo:**
+  1. Completar o DNS de e-mail (lista acima) e pôr a chave SMTP da Brevo no servidor: `ssh deploy@184.107.166.175`, `nano /srv/taigo/backend/.env` → `MAIL_USERNAME` (login SMTP da Brevo) e `MAIL_PASSWORD` (chave SMTP), depois `cd /srv/taigo && bash deploy/deploy.sh --no-pull`.
+  2. Passo 6 — primeiro administrador: `cd /srv/taigo && docker compose -f deploy/compose.yml --env-file deploy/.env exec api php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"` (sem e-mail pronto: `--link`).
+  3. Desligar de novo a senha do SSH depois de cadastrar a chave do outro computador (aviso acima).
 - Domínios dos 3 WordPress e se precisam migrar: só quando chegar o item 12.
 
 ### Falta (etapa 10b — publicar), na ordem
 
 1. [x] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git). Contas Brevo e Zoho criadas.
 2. [x] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…` (`deploy/README.md`, passos 1–2). Feito em 04/12. **Pendente:** desligar de novo o login por senha depois de cadastrar a chave do outro computador (ver acima).
-3. [ ] **DNS** (`deploy/README.md`, passo 3): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
+3. [~] **DNS** (`deploy/README.md`, passo 3) — A/AAAA feitos em 04/12; falta o de e-mail (ver acima): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
-5. [ ] **Primeira publicação** como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
+5. [x] **Primeira publicação** (04/12; falta só a chave SMTP da Brevo no `backend/.env`) como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
 6. [ ] **Primeiro administrador**: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
 7. [ ] **Conteúdo real**: obras, textos do Sobre, exposições etc. (o banco de produção começa vazio; nada do desenvolvimento é copiado).
 8. [ ] **Backup**: agendar `deploy/backup.sh` no cron (02:30) e **decidir o destino da cópia fora do servidor** (`BACKUP_REMOTE` + rclone: Backblaze B2, Google Drive…) — **ainda não decidido**.
