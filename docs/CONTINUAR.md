@@ -50,7 +50,7 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | Mídia em todos os campos de imagem; substituir arquivo e filtro "Onde é usado"; tutorial do painel | Pronta | `78b58eb`, `59c93da` |
 | Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
 | 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
-| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** (VPS contratada; passo 2) | — |
+| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** (servidor preparado; próximo: passo 3, DNS) | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
@@ -69,21 +69,20 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 
 ### Em andamento (04/12/2026) — retomar daqui
 
-- **Feito pelo usuário:** VPS Linux CORE contratada (Ubuntu 24.04); contas criadas na **Brevo** e no **Zoho** (ainda sem configurar: dependem do DNS).
-- **Parado no passo 2:** copiar a chave SSH para o root da VPS. Rodar **no terminal do Ubuntu (WSL)**, sem `wsl` na frente (o prefixo `wsl` só vale no PowerShell):
+- **VPS:** `vps13169.integrator.host` — IPv4 `184.107.166.175`, IPv6 `2607:f748:c2:113:1c00:58ff:fe00:b59`. Ubuntu 24.04.5, 4 núcleos, 5,8 GB, 99 GB.
+- **Passo 2 feito (04/12):** chave SSH copiada para o root; `server-setup.sh` rodado (Docker 29, Compose, firewall 22/80/443, fail2ban, swap 2 GB, sysstat, fuso America/Sao_Paulo, atualizações automáticas); usuário `deploy` entra pela chave e usa o Docker; `/srv/taigo` e `/srv/backups` criados. **SSH só aceita chave** (`/etc/ssh/sshd_config.d/00-sem-senha.conf`: sem senha, root só com chave) — testado: senha recusada.
   ```bash
-  ssh-copy-id -i ~/.ssh/id_ed25519.pub root@IP-DO-SERVIDOR   # pede a senha de root uma vez
-  ssh root@IP-DO-SERVIDOR "hostname && lsb_release -ds"     # deve responder sem pedir senha
+  ssh deploy@184.107.166.175     # trabalho do dia a dia (deploy, logs)
+  ssh root@184.107.166.175       # só para administração do sistema
   ```
-  **Em outro computador:** cada computador tem a sua chave. Se não existir `~/.ssh/id_ed25519.pub`, criar com `ssh-keygen -t ed25519` e copiar com o mesmo `ssh-copy-id` (enquanto o login por senha ainda estiver ligado). Depois que ele for desligado, uma chave nova só entra adicionando a linha da `.pub` em `~/.ssh/authorized_keys` a partir de um computador que já tem acesso.
-- **O assistente precisa receber** (nada de senha em conversa ou no Git): o **IPv4/IPv6** da VPS e **onde os domínios estão registrados** (Registro.br, GoDaddy, Integrator…), para o passo 3.
-- **Próximo, com o IP:** o assistente entra como root pela chave, roda `server-setup.sh` (o repositório é público, o `git clone` funciona sem senha), confere `ssh deploy@…` e só então desliga o login por senha.
+  **Outro computador:** a chave nova só entra adicionando a linha do `~/.ssh/id_ed25519.pub` dele em `~/.ssh/authorized_keys` do root e do deploy, a partir de um computador que já tem acesso (o login por senha está desligado). Se todos perderem acesso: console da VPS no painel da Integrator.
+- **Próximo — passo 3 (DNS):** o assistente precisa saber **onde o domínio `taigomeireles.com` está registrado** (Registro.br, GoDaddy, Integrator…) para orientar os registros A/AAAA (`@`, `www`, `admin`, `api`, `servidor`) e os de e-mail (MX do Zoho, SPF, DKIM, DMARC). Contas Brevo e Zoho já criadas (sem configurar: dependem do DNS).
 - Domínios dos 3 WordPress e se precisam migrar: só quando chegar o item 12.
 
 ### Falta (etapa 10b — publicar), na ordem
 
 1. [x] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git). Contas Brevo e Zoho criadas.
-2. [ ] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…`, desligar login por senha (`deploy/README.md`, passos 1–2).
+2. [x] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…`, desligar login por senha (`deploy/README.md`, passos 1–2). Feito em 04/12.
 3. [ ] **DNS** (`deploy/README.md`, passo 3): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
 5. [ ] **Primeira publicação** como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
