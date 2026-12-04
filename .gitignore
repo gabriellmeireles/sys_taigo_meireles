@@ -17,3 +17,7 @@ Thumbs.db
 
 # Imagens reais de obras para testes locais (direitos do artista: fora do Git)
 dev-data/
+
+# Publicação: arquivos criados no servidor pelos scripts de deploy/
+deploy/caddy/sites/*.caddy
+deploy/portainer/admin-password

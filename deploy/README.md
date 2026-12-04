@@ -5,7 +5,8 @@ Tudo roda em Docker, igual ao desenvolvimento, com um proxy (Caddy) que cuida do
 
 ```
 Internet ─► Caddy (80/443, HTTPS automático) ─┬─► web (nginx) ─► site · painel · API (PHP)
-                                              └─► sites WordPress (cada um no seu contêiner)
+                                              ├─► sites WordPress (cada um no seu contêiner)
+                                              └─► Portainer (painel do servidor, com senha)
 Internos: db (MySQL) · worker (fila) · scheduler (tarefas) · libretranslate
 ```
 
@@ -14,6 +15,7 @@ Internos: db (MySQL) · worker (fila) · scheduler (tarefas) · libretranslate
 | `https://taigomeireles.com` | site (`www.` redireciona para cá) |
 | `https://admin.taigomeireles.com` | painel |
 | `https://api.taigomeireles.com` | API e imagens |
+| `https://servidor.taigomeireles.com` | Portainer: contêineres, logs e memória (seção 9) |
 
 > Senhas, chaves e tokens nunca vão para o Git nem para conversas: são digitados só no servidor.
 
@@ -49,7 +51,8 @@ No painel onde o domínio está registrado, criar (TTL 1 h):
 | A | `www` | IPv4 do servidor |
 | A | `admin` | IPv4 do servidor |
 | A | `api` | IPv4 do servidor |
-| AAAA | `@`, `www`, `admin`, `api` | IPv6 do servidor |
+| A | `servidor` | IPv4 do servidor (Portainer, seção 9) |
+| AAAA | `@`, `www`, `admin`, `api`, `servidor` | IPv6 do servidor |
 
 E-mail (P-15):
 
@@ -111,16 +114,18 @@ segundos durante o reinício.
 ## 7. Backup (obrigatório — a Integrator não faz)
 
 `deploy/backup.sh` guarda, por dia, o banco (`banco.sql.gz`) e os arquivos enviados (originais
-das imagens, PDFs) em `/srv/backups/taigo/`, mantendo 14 dias. Agendar no cron do deploy:
+das imagens, PDFs) em `/srv/backups/taigo/`, e de cada site WordPress o banco e o `wp-content`
+em `/srv/backups/wp-<nome>/`, mantendo 14 dias. Agendar no cron do deploy:
 
 ```bash
 crontab -e
 30 2 * * * bash /srv/taigo/deploy/backup.sh >> /srv/backups/backup.log 2>&1
 ```
 
-**Cópia fora do servidor:** sem ela, um problema no VPS leva junto os backups. Instale o
-`rclone` (`sudo apt install rclone`), configure um destino (`rclone config` — por exemplo
-Backblaze B2, Google Drive ou outro) e informe-o em `deploy/.env`: `BACKUP_REMOTE=nome:pasta`.
+**Cópia fora do servidor:** sem ela, um problema no VPS leva junto os backups. O `rclone` já vem
+do `server-setup.sh`: configure um destino como deploy (`rclone config` — por exemplo Backblaze
+B2, Google Drive ou outro) e informe-o em `deploy/.env`: `BACKUP_REMOTE=nome:pasta`. Lá ficam as
+pastas `taigo/` e `wp-<nome>/`, uma subpasta por dia.
 
 Restaurar (servidor novo ou desastre): subir o banco, importar `gunzip -c banco.sql.gz |
 docker compose … exec -T db sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'`,
@@ -136,18 +141,84 @@ no Google Search Console.
 
 ## 9. Sites WordPress no mesmo servidor
 
-Cada site WordPress roda no seu próprio contêiner, ligado à rede `proxy`, e o Caddy dá o HTTPS:
+Sem cPanel (o plano não tem, e ele não convive com o Docker). No lugar: o **wp-admin** de cada
+site para o dia a dia, o **Portainer** para ver e controlar os contêineres, o **Adminer** para o
+banco e **SFTP** para os arquivos. Cada site roda isolado (contêiner e banco próprios) em
+`/srv/sites/<nome>/`, e o Caddy dá o HTTPS.
 
-1. Criar `/srv/wp-<nome>/compose.yml` com os serviços `wordpress` e `mariadb` (banco próprio),
-   com o serviço `wordpress` ligado à rede externa `proxy` e com o nome de contêiner `wp-<nome>`.
-2. Criar `deploy/caddy/sites/<nome>.caddy` (modelo em `deploy/caddy/sites/README.md`).
-3. Recarregar o Caddy: `docker compose -f deploy/compose.yml --env-file deploy/.env exec caddy caddy reload --config /etc/caddy/Caddyfile`.
-4. E-mail: plugin **WP Mail SMTP** com a mesma conta Brevo (limite grátis de 300 envios/dia
-   somando os 4 domínios) e SPF/DKIM/DMARC do domínio do site na Brevo.
+### Criar um site
 
-Memória: o servidor tem 6 GB. A plataforma usa cerca de 2,5 GB (MySQL 384 MB de cache,
-LibreTranslate até 1,6 GB, PHP e nginx). Cada WordPress com MariaDB pede ~400–600 MB.
-Acompanhe com `docker stats` e `free -h`.
+DNS do domínio do site: registros A/AAAA de `@` e `www` para o servidor. Depois, como deploy:
+
+```bash
+cd /srv/taigo
+bash deploy/wordpress/novo-site.sh <nome> <dominio> <email-do-admin> "Título do site"
+# ex.: bash deploy/wordpress/novo-site.sh loja minhaloja.com.br voce@exemplo.com "Minha Loja"
+```
+
+O script cria a pasta com senhas aleatórias, sobe WordPress (PHP 8.4, segurança até 31/12/2028) e MariaDB, **instala o
+WordPress em português** pelo WP-CLI (a tela de instalação nunca fica aberta na internet), liga
+as atualizações automáticas de plugins e temas, cria o endereço no Caddy (`www` → domínio) e
+mostra uma vez a senha do usuário `admin` do WordPress.
+
+E-mail do site: plugin **WP Mail SMTP** com a mesma conta Brevo (limite grátis de 300 envios/dia
+somando os 4 domínios). Na Brevo, autenticar também o domínio do site e pôr no DNS dele o SPF
+`v=spf1 include:spf.brevo.com ~all`, o DKIM indicado e o DMARC `v=DMARC1; p=none`. Sem caixa de
+e-mail, esses domínios não precisam de MX.
+
+### Portainer (painel do servidor)
+
+Uma vez, depois da primeira publicação e do registro DNS `servidor`:
+
+```bash
+bash deploy/portainer/ativar.sh
+```
+
+Mostra uma senha (usuário `admin`) que vale para a janela de senha do navegador e para o login
+do Portainer em `https://servidor.taigomeireles.com`. Em **Containers** dá para ver se cada site
+está no ar, reiniciar, ler os logs e o uso de memória e CPU. O Portainer controla o Docker
+inteiro (equivale a root no servidor): não compartilhe essa senha e use-o para acompanhar e
+reiniciar; mudanças de estrutura continuam pelos scripts.
+
+### Banco (Adminer) e arquivos (SFTP)
+
+- **Banco:** `bash deploy/wordpress/adminer.sh <nome>` abre o Adminer só enquanto o comando
+  roda, e só pelo túnel SSH (o script mostra o comando do túnel e onde está a senha).
+- **Arquivos:** SFTP (FileZilla, WinSCP) com `deploy@IP-DO-SERVIDOR` e a mesma chave SSH, pasta
+  `/srv/sites/<nome>/html`. Os arquivos são do usuário deploy, então dá para editar e enviar.
+- **WP-CLI:** `cd /srv/sites/<nome> && docker compose run --rm cli wp <comando>` (ex.:
+  `wp plugin update --all`, `wp user list`).
+
+### Manutenção
+
+- WordPress é o alvo mais comum de ataques: núcleo, plugins e temas se atualizam sozinhos;
+  instale só plugins necessários e de fonte conhecida. Edição de código pelo wp-admin desligada
+  (`DISALLOW_FILE_EDIT`).
+- **Correções do PHP, Apache e MariaDB:** o WordPress se atualiza sozinho, mas as imagens
+  (`wordpress:6-php8.4-apache`, `mariadb:11.4`) só mudam quando são baixadas de novo. O
+  `deploy/wordpress/atualizar-imagens.sh` faz isso em todos os sites, recria só o que mudou,
+  confere se cada WordPress responde e apaga as imagens antigas. Agendar no cron do deploy,
+  junto com o backup (domingo às 03:30):
+  ```bash
+  crontab -e
+  30 3 * * 0 bash /srv/taigo/deploy/wordpress/atualizar-imagens.sh >> /srv/backups/atualizacoes.log 2>&1
+  ```
+  Linhas com `ERRO` no log pedem atenção. Também dá para rodar à mão a qualquer hora.
+- **Trocar a versão do PHP** (o 8.4 recebe correções de segurança até 31/12/2028): cada site tem
+  a cópia própria do `compose.yml` em `/srv/sites/<nome>/`. Mude ali `php8.4` para a versão nova
+  (na imagem `wordpress` e na `cli`), rode `docker compose up -d` e confira o site e os plugins.
+  O modelo em `deploy/wordpress/compose.yml` vale para os sites criados depois.
+- Backup: entra sozinho no `deploy/backup.sh` (seção 7).
+- Remover um site: `cd /srv/sites/<nome> && docker compose down -v`, apagar a pasta e
+  `deploy/caddy/sites/<nome>.caddy`, e recarregar o Caddy (comando abaixo).
+
+Recarregar o Caddy depois de mexer em `deploy/caddy/sites/`:
+`docker compose -f deploy/compose.yml --env-file deploy/.env exec caddy caddy reload --config /etc/caddy/Caddyfile`.
+
+Memória: o servidor tem 6 GB (mais 2 GB de swap). A plataforma usa cerca de 2,5 GB (MySQL 384 MB
+de cache, LibreTranslate até 1,6 GB, PHP e nginx). Cada WordPress tem limite de 512 MB e o banco
+dele 256 MB (na prática ~300–500 MB juntos); o Portainer, até 256 MB. Acompanhe pelo Portainer ou
+com `docker stats` e `free -h`.
 
 ## Comandos úteis
 

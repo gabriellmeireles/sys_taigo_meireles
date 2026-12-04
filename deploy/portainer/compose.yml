@@ -1,0 +1,32 @@
+# Portainer: painel web para ver e controlar os contêineres do servidor (sites WordPress,
+# plataforma, logs, uso de memória). Ativado por deploy/portainer/ativar.sh, que também cria
+# o endereço https://servidor.<domínio> no Caddy, protegido por senha.
+#
+# Atenção: o Portainer controla o Docker inteiro (equivale a acesso root ao servidor). Por isso
+# fica atrás de duas senhas (a do Caddy e a do próprio Portainer) e não tem porta própria.
+name: portainer
+
+services:
+  portainer:
+    image: portainer/portainer-ce:lts
+    container_name: portainer
+    restart: unless-stopped
+    # HTTP só dentro da rede "proxy" (o HTTPS é do Caddy). A senha do administrador vem do
+    # arquivo criado pelo ativar.sh — sem a tela "crie o administrador" exposta na internet.
+    command: ["--http-enabled", "--admin-password-file", "/run/portainer-admin"]
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./admin-password:/run/portainer-admin:ro
+      - portainer-data:/data
+    mem_limit: 256m
+    networks: [proxy]
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+networks:
+  proxy:
+    external: true
+
+volumes:
+  portainer-data:

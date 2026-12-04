@@ -6,7 +6,7 @@
 #
 # Faz: atualizações automáticas de segurança, Docker, firewall (22, 80, 443), fail2ban,
 # memória de troca (swap) de 2 GB, sysstat (histórico de CPU — política da Integrator),
-# fuso America/Sao_Paulo e o usuário "deploy" (dono de /srv/taigo, sem senha, só chave SSH).
+# fuso America/Sao_Paulo e o usuário "deploy" (dono de /srv/taigo e /srv/sites, sem senha, só chave SSH).
 set -euo pipefail
 
 [ "$(id -u)" = 0 ] || { echo "Rode como root: sudo bash $0"; exit 1; }
@@ -19,7 +19,7 @@ step "Atualizando o sistema"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get -y -q upgrade
-apt-get -y -q install ca-certificates curl git ufw fail2ban unattended-upgrades sysstat
+apt-get -y -q install ca-certificates curl git ufw fail2ban unattended-upgrades sysstat rclone
 dpkg-reconfigure -f noninteractive unattended-upgrades
 
 step "Fuso horário"
@@ -69,7 +69,7 @@ if ! id deploy >/dev/null 2>&1; then
   adduser --disabled-password --gecos "" deploy
 fi
 usermod -aG docker deploy
-install -d -o deploy -g deploy /srv/taigo /srv/backups
+install -d -o deploy -g deploy /srv/taigo /srv/sites /srv/backups
 if [ -f /root/.ssh/authorized_keys ] && [ ! -f /home/deploy/.ssh/authorized_keys ]; then
   install -d -m 700 -o deploy -g deploy /home/deploy/.ssh
   install -m 600 -o deploy -g deploy /root/.ssh/authorized_keys /home/deploy/.ssh/authorized_keys
@@ -80,8 +80,11 @@ cat <<'MSG'
 
 Pronto. Próximos passos (deploy/README.md):
   1. Teste entrar como deploy:   ssh deploy@IP-DO-SERVIDOR
-  2. Só depois de confirmar que a chave funciona, desligue senha no SSH:
-       sudo sed -i 's/^#\?PasswordAuthentication .*/PasswordAuthentication no/' /etc/ssh/sshd_config
-       sudo systemctl restart ssh
+  2. Só depois de confirmar que a chave funciona, desligue senha no SSH (neste terminal, como root;
+     o usuário deploy não tem sudo):
+       echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/00-sem-senha.conf
+       systemctl restart ssh
+     (em sshd_config.d porque, no Ubuntu 24.04, vale a primeira regra lida, e a imagem do
+     provedor pode trazer lá uma que liga a senha)
   3. Como deploy: clone o repositório em /srv/taigo e rode deploy/init-env.sh
 MSG

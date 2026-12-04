@@ -71,7 +71,7 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 
 1. [ ] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git).
 2. [ ] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…`, desligar login por senha (`deploy/README.md`, passos 1–2).
-3. [ ] **DNS** (`deploy/README.md`, passo 3): A/AAAA de `@`, `www`, `admin`, `api`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
+3. [ ] **DNS** (`deploy/README.md`, passo 3): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
 5. [ ] **Primeira publicação** como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
 6. [ ] **Primeiro administrador**: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
@@ -79,8 +79,9 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 8. [ ] **Backup**: agendar `deploy/backup.sh` no cron (02:30) e **decidir o destino da cópia fora do servidor** (`BACKUP_REMOTE` + rclone: Backblaze B2, Google Drive…) — **ainda não decidido**.
 9. [ ] **Textos jurídicos** de Privacidade e Termos (P-25, do advogado) no painel.
 10. [ ] **Liberar buscadores** só com aprovação do cliente: `SITE_INDEXABLE=true` em `backend/.env`, `deploy.sh --no-pull`, cadastrar o sitemap no Google Search Console.
-11. [ ] **Sites WordPress** no mesmo servidor (seção 9 do `deploy/README.md`), quando for a hora.
-12. [ ] Depois de 2–4 semanas de e-mail sem problemas: DMARC de `p=none` para `p=quarantine`.
+11. [ ] **Painel do servidor**: `bash deploy/portainer/ativar.sh` (Portainer em `servidor.taigomeireles.com`, com senha).
+12. [ ] **Sites WordPress** no mesmo servidor, quando for a hora: um comando por site, `deploy/wordpress/novo-site.sh <nome> <dominio> <email> "Título"` (seção 9 do `deploy/README.md`); DNS do domínio do site e a Brevo autenticada nele. Junto com o primeiro site, agendar no cron a atualização semanal das imagens (`deploy/wordpress/atualizar-imagens.sh`, domingo 03:30).
+13. [ ] Depois de 2–4 semanas de e-mail sem problemas: DMARC de `p=none` para `p=quarantine`.
 
 Para testar o kit de novo sem servidor: copiar o projeto para outra pasta (sem `vendor`, `node_modules`, `.env`), `bash deploy/init-env.sh taigo.localhost teste@exemplo.test` e `bash deploy/deploy.sh --no-pull` (certificado local do Caddy: use `curl -k`); no fim, `docker compose -f deploy/compose.yml --env-file deploy/.env down -v`.
 
@@ -108,6 +109,7 @@ Detalhes em `docs/09-decisoes-e-pendencias.md`.
 - **Só o painel usa sessão**: `SANCTUM_STATEFUL_DOMAINS=localhost:4201`. Se o site estiver na lista, o formulário recebe 419 (CSRF). Em outro computador com `backend/.env` antigo, tire `localhost:4200` dessa linha.
 - Produção (decidido em 01/12): domínio `taigomeireles.com` — site na raiz (`www` redireciona), painel em `admin.`, API em `api.` (valores prontos comentados no fim de `backend/.env.example`); e-mails saem de `no-reply@taigomeireles.com`; Instagram `instagram.com/taigomeireles` (já vem no seeder); LibreTranslate no próprio servidor.
 - Hospedagem e e-mail (decidido em 03/12, P-15): **VPS Linux CORE da Integrator** (integrator.com.br/plano-vps-linux: 4 vCPU AMD EPYC, 6 GB, 100 GB NVMe, 1 IPv4 + 1 IPv6, servidor no Brasil, acesso root, sem painel e sem suporte a configuração; o site não cita backup, então o backup do banco e das imagens para fora do servidor é nosso). Política de CPU da Integrator: só limita quem mantém todos os núcleos no máximo na maior parte de 7 dias; instalar `sysstat` para ter o histórico. No mesmo servidor ficarão também **3 sites WordPress** (cada um em contêiner próprio, com banco separado, atrás de um proxy único com HTTPS). **Envio de e-mail dos 4 domínios: Brevo** (plano grátis, 300/dia somando todos; SMTP no `.env` e plugin WP Mail SMTP nos WordPress). **Caixa de e-mail: só `contato@taigomeireles.com`, no Zoho Mail grátis** (os outros 3 domínios só enviam, sem MX). DNS: um único SPF por domínio (Brevo, e no taigomeireles.com também Zoho), DKIM e DMARC. Em Ajustes → Contato, o e-mail que recebe as mensagens passa a ser `contato@taigomeireles.com`.
+- Gerenciar os WordPress sem cPanel (decidido em 04/12, opção 2): cPanel e painéis parecidos (CloudPanel, HestiaCP…) querem o servidor limpo e as portas 80/443, então não convivem com o Docker. No lugar: wp-admin no dia a dia; **Portainer** (`deploy/portainer/`, em `servidor.<domínio>`, atrás do `basic_auth` do Caddy e com o administrador criado por arquivo de senha — nunca a tela de criação aberta); **Adminer** sob demanda só por túnel SSH (`deploy/wordpress/adminer.sh`); **SFTP** como deploy. Sites em `/srv/sites/<nome>` criados por `deploy/wordpress/novo-site.sh` (WordPress 6 + PHP 8.4 rodando com o UID do deploy, MariaDB 11.4 próprio, instalação pelo WP-CLI em pt_BR, atualizações automáticas, `DISALLOW_FILE_EDIT`, limites de memória 512 MB + 256 MB). `backup.sh` inclui os WordPress (banco + `wp-content`) e grava com `umask 077`; destino externo em `<remoto>/taigo/` e `<remoto>/wp-<nome>/`. Imagens (PHP, Apache, MariaDB) atualizadas toda semana por `deploy/wordpress/atualizar-imagens.sh` no cron (domingo 03:30). Testado localmente (04/12): 2 sites, HTTPS, `www`, Portainer com e sem senha, Adminer, backup e a atualização semanal.
 
 ## 5. Como trabalhamos
 

@@ -1,0 +1,80 @@
+# Um site WordPress. Copiado para /srv/sites/<nome>/ por deploy/wordpress/novo-site.sh, junto
+# com o .env do site (nome, senhas do banco). Comandos, sempre dentro da pasta do site:
+#   docker compose ps                         situação
+#   docker compose logs -f --tail=100         erros recentes
+#   docker compose run --rm cli wp plugin list
+#
+# Os arquivos do WordPress ficam em ./html, com o mesmo dono do usuário deploy: dá para
+# mexer por SFTP e o próprio WordPress consegue se atualizar.
+services:
+  wordpress:
+    image: wordpress:6-php8.4-apache
+    container_name: wp-${WP_NAME:?defina WP_NAME no .env}
+    restart: unless-stopped
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment: &wp-env
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_NAME: wordpress
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      WORDPRESS_CONFIG_EXTRA: |
+        define('DISALLOW_FILE_EDIT', true);
+        define('WP_MEMORY_LIMIT', '128M');
+    volumes:
+      - ./html:/var/www/html
+      - ./php.ini:/usr/local/etc/php/conf.d/zz-site.ini:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+    networks: [proxy, internal]
+    logging: &logging
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?defina DB_ROOT_PASSWORD no .env}
+    command:
+      - --innodb-buffer-pool-size=64M
+      - --max-connections=30
+      - --performance-schema=OFF
+    volumes:
+      - db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+    mem_limit: 256m
+    networks: [internal]
+    logging: *logging
+
+  # WP-CLI (não fica rodando): docker compose run --rm cli wp <comando>
+  cli:
+    image: wordpress:cli-php8.4
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    environment:
+      <<: *wp-env
+      HOME: /tmp
+    volumes:
+      - ./html:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    profiles: ["cli"]
+    networks: [internal]
+
+networks:
+  # Rede do Caddy (criada por deploy/compose.yml): é por ela que o site recebe as visitas
+  proxy:
+    external: true
+  internal:
+
+volumes:
+  db:
