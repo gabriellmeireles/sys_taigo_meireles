@@ -59,7 +59,7 @@ E-mail (P-15):
 | Tipo | Nome | Valor | Para quê |
 |---|---|---|---|
 | MX | `@` | os 3 do Zoho (`mx.zoho.com`, `mx2…`, `mx3…`) | caixa `contato@` |
-| TXT | `@` | `v=spf1 include:spf.brevo.com include:zoho.com ~all` | um único SPF (Brevo envia, Zoho recebe/envia) |
+| TXT | `@` | `v=spf1 include:zohomail.com include:spf.brevo.com ~all` | um único SPF (Brevo envia, Zoho recebe/envia) |
 | TXT | (o que a Brevo indicar) | chave DKIM da Brevo | assinatura do `no-reply@` |
 | TXT | (o que o Zoho indicar) | chave DKIM do Zoho | assinatura do `contato@` |
 | TXT | `_dmarc` | `v=DMARC1; p=none; rua=mailto:contato@taigomeireles.com` | relatórios; depois de 2–4 semanas sem problemas, `p=quarantine` |
