@@ -1,0 +1,182 @@
+## 1. Apresentação
+
+Esta Política de Privacidade estabelece as condições de coleta, utilização, armazenamento e proteção de dados pessoais dos visitantes e usuários do site Taigo Meireles, disponível em taigomeireles.com.
+
+O site tem como finalidade apresentar a trajetória artística de Taigo Meireles, divulgar suas obras, exposições, atividades e disponibilizar canais de comunicação com interessados, colecionadores, arquitetos e demais visitantes.
+
+O tratamento de dados pessoais é realizado em conformidade com a Lei nº 13.709/2018 — Lei Geral de Proteção de Dados Pessoais (LGPD) e demais normas aplicáveis.
+
+## 2. Identificação do responsável
+
+Responsável pelo tratamento dos dados pessoais:
+
+Taigo Meireles
+Pessoa física
+Localidade: Brasília – Distrito Federal – Brasil
+E-mail: contato@taigomeireles.com
+Site: https://taigomeireles.com
+
+Para assuntos relacionados à privacidade e proteção de dados, o titular poderá entrar em contato pelo endereço eletrônico indicado acima.
+
+## 3. Dados pessoais coletados
+
+O site poderá coletar os seguintes dados pessoais:
+
+### 3.1. Formulário de contato
+
+- Nome;
+- Endereço de e-mail;
+- Telefone;
+- Conteúdo da mensagem enviada.
+
+### 3.2. Comunicação por e-mail e WhatsApp
+
+Quando o visitante entrar em contato diretamente por esses canais, poderão ser tratados os dados fornecidos voluntariamente durante a comunicação, incluindo informações necessárias ao atendimento de solicitações e consultas sobre obras.
+
+### 3.3. Newsletter
+
+Caso o visitante opte por se inscrever na newsletter, poderão ser coletados:
+
+- Endereço de e-mail;
+- Registro da inscrição;
+- Registro da confirmação de inscrição;
+- Informações necessárias para administrar o cancelamento da assinatura.
+
+### 3.4. Dados de navegação
+
+O sistema poderá registrar informações técnicas e estatísticas relacionadas à utilização do site, incluindo:
+
+- Endereço IP, quando registrado pelos mecanismos técnicos;
+- Páginas acessadas;
+- Data e horário dos acessos;
+- Idioma utilizado;
+- País ou região estimada;
+- Origem do acesso;
+- Informações sobre obras visualizadas.
+
+Essas informações são utilizadas para gerar métricas internas e compreender o funcionamento e a utilização do site.
+
+## 4. Finalidades do tratamento
+
+Os dados pessoais poderão ser utilizados para:
+
+- Responder mensagens e solicitações;
+- Atender interessados nas obras do artista;
+- Fornecer informações sobre disponibilidade e valores;
+- Manter comunicação com visitantes;
+- Administrar inscrições e cancelamentos da newsletter;
+- Enviar comunicações institucionais autorizadas;
+- Elaborar estatísticas internas de utilização;
+- Identificar páginas e obras de maior interesse;
+- Melhorar a experiência de navegação;
+- Garantir a segurança e o funcionamento do site;
+- Cumprir obrigações legais e regulatórias.
+
+## 5. Bases legais
+
+O tratamento dos dados pessoais poderá ocorrer com fundamento nas hipóteses legais previstas na LGPD, especialmente:
+
+- Consentimento do titular;
+- Procedimentos preliminares relacionados a contrato, quando aplicável;
+- Legítimo interesse, observados os direitos e liberdades fundamentais do titular;
+- Cumprimento de obrigação legal ou regulatória;
+- Exercício regular de direitos.
+
+A base legal será definida conforme a finalidade específica de cada operação de tratamento.
+
+## 6. Newsletter
+
+A inscrição na newsletter será voluntária.
+
+O cadastro deverá utilizar mecanismo de confirmação de inscrição (double opt-in), no qual o interessado confirma seu endereço eletrônico antes de receber comunicações.
+
+O titular poderá cancelar sua inscrição a qualquer momento, utilizando o mecanismo de descadastramento disponibilizado nas mensagens ou solicitando o cancelamento pelo e-mail contato@taigomeireles.com.
+
+O cancelamento interromperá o envio de novas comunicações promocionais, ressalvadas as informações necessárias à comprovação e administração da solicitação.
+
+## 7. Compartilhamento de dados
+
+Os dados pessoais não serão comercializados.
+
+Poderá ocorrer compartilhamento limitado de informações quando necessário para:
+
+- Hospedagem e funcionamento do site;
+- Envio e recebimento de mensagens;
+- Operação da newsletter;
+- Exibição de conteúdos incorporados de plataformas externas;
+- Atendimento de obrigações legais;
+- Cumprimento de determinações de autoridades competentes.
+
+Os terceiros envolvidos deverão tratar os dados de acordo com suas respectivas responsabilidades e as normas aplicáveis.
+
+## 8. Integrações com plataformas externas
+
+O site poderá disponibilizar conteúdos ou links relacionados a plataformas externas, incluindo Instagram e YouTube.
+
+Ao interagir com esses serviços, o visitante poderá estar sujeito às políticas de privacidade e aos termos de utilização das respectivas plataformas.
+
+O responsável pelo site não controla integralmente as práticas de tratamento de dados realizadas por terceiros em seus próprios ambientes.
+
+## 9. Cookies e tecnologias semelhantes
+
+O site utiliza ou poderá utilizar cookies estritamente necessários ao seu funcionamento.
+
+Esses recursos podem ser empregados para:
+
+- Manter funcionalidades essenciais;
+- Gerenciar sessões;
+- Garantir a segurança;
+- Preservar preferências técnicas necessárias à navegação.
+
+O projeto não prevê, nesta versão, a utilização de cookies de publicidade ou ferramentas externas de rastreamento e análise comportamental.
+
+A utilização efetiva deverá corresponder às configurações técnicas implementadas no site.
+
+## 10. Armazenamento e segurança
+
+São adotadas medidas técnicas e administrativas destinadas a proteger os dados pessoais contra acessos não autorizados, perda, alteração, divulgação ou qualquer forma de tratamento inadequado.
+
+Os dados serão armazenados pelo período necessário ao cumprimento das finalidades informadas, observadas as obrigações legais e regulatórias aplicáveis.
+
+Nenhum sistema de armazenamento ou transmissão de informações é absolutamente livre de riscos.
+
+## 11. Transferência internacional de dados
+
+Determinadas integrações e serviços tecnológicos poderão envolver o processamento ou armazenamento de dados fora do território brasileiro.
+
+Quando ocorrer transferência internacional de dados pessoais, serão observados os requisitos previstos na LGPD e na regulamentação aplicável da Autoridade Nacional de Proteção de Dados (ANPD).
+
+## 12. Direitos dos titulares
+
+Nos termos da LGPD, o titular poderá solicitar, conforme aplicável:
+
+- Confirmação da existência de tratamento;
+- Acesso aos dados pessoais;
+- Correção de dados incompletos, inexatos ou desatualizados;
+- Anonimização, bloqueio ou eliminação de dados desnecessários ou excessivos;
+- Portabilidade, quando regulamentada e aplicável;
+- Eliminação dos dados tratados com consentimento, ressalvadas as hipóteses legais de conservação;
+- Informação sobre compartilhamento;
+- Informação sobre a possibilidade de não fornecer consentimento e suas consequências;
+- Revogação do consentimento.
+
+As solicitações deverão ser encaminhadas para contato@taigomeireles.com.
+
+## 13. Dados de crianças e adolescentes
+
+O site não é direcionado especificamente a crianças.
+
+Caso sejam identificados dados pessoais de crianças ou adolescentes tratados em desacordo com a legislação aplicável, serão adotadas as medidas cabíveis, considerando especialmente seu melhor interesse.
+
+## 14. Atualizações desta política
+
+Esta Política de Privacidade poderá ser atualizada para refletir mudanças nas funcionalidades do site, nas práticas de tratamento de dados ou na legislação aplicável.
+
+A versão vigente estará disponível nesta página.
+
+## 15. Contato
+
+Para dúvidas, solicitações ou assuntos relacionados à privacidade e proteção de dados:
+
+E-mail: contato@taigomeireles.com
+Site: https://taigomeireles.com
