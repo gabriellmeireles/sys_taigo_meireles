@@ -50,7 +50,7 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | Mídia em todos os campos de imagem; substituir arquivo e filtro "Onde é usado"; tutorial do painel | Pronta | `78b58eb`, `59c93da` |
 | Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
 | 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
-| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** — **site no ar** em https://taigomeireles.com (04/12, com `noindex`); e-mail e administrador prontos; falta conteúdo real, cópia externa do backup e desligar a senha do SSH | — |
+| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** — **site no ar** em https://taigomeireles.com (04/12, com `noindex`); e-mail e administrador prontos; falta conteúdo real e desligar a senha do SSH | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
@@ -108,7 +108,7 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 5. [x] **Primeira publicação** (04/12) como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
 6. [x] **Primeiro administrador** (04/12): convite aceito em `contato@taigomeireles.com`; Ajustes → Contato e e-mails de teste feitos pelo usuário.
 7. [ ] **Conteúdo real**: obras, textos do Sobre, exposições etc. (o banco de produção começa vazio; nada do desenvolvimento é copiado).
-8. [~] **Backup** — agendado em 04/12 no cron do `deploy` (todo dia 02:30, log em `/srv/backups/backup.log`; primeiro backup conferido: banco com 52 tabelas + arquivos em `/srv/backups/taigo/AAAA-MM-DD/`, 14 dias). **Falta decidir o destino da cópia fora do servidor** (`BACKUP_REMOTE` + rclone: Backblaze B2, Google Drive…).
+8. [x] **Backup** (04–05/12): cron do `deploy` todo dia 02:30 (log em `/srv/backups/backup.log`), 14 dias no servidor em `/srv/backups/taigo/AAAA-MM-DD/`. **Cópia fora: Google Drive criptografado** (rclone: remote `gdrive`, escopo `drive.file`, pasta `taigo-backups`; remote `gdrive-cripto` do tipo crypt; `BACKUP_REMOTE=gdrive-cripto:` em `deploy/.env`), guardando 30 dias. Testado em 05/12: backup enviado, nomes e conteúdo embaralhados no Drive, download decifrado idêntico ao local. **As duas senhas do crypt ficam com o usuário (gerenciador de senhas)** — sem elas não dá para abrir os backups do Drive.
 9. [ ] **Textos jurídicos** de Privacidade e Termos (P-25, do advogado) no painel.
 10. [ ] **Liberar buscadores** só com aprovação do cliente: `SITE_INDEXABLE=true` em `backend/.env`, `deploy.sh --no-pull`, cadastrar o sitemap no Google Search Console.
 11. [ ] **Painel do servidor**: `bash deploy/portainer/ativar.sh` (Portainer em `servidor.taigomeireles.com`, com senha).
