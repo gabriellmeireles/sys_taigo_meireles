@@ -91,7 +91,7 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 - **E-mail — Zoho Mail grátis configurado pelo usuário (04/12)** (o primeiro cadastro só ofereceu planos pagos; depois o plano gratuito foi obtido). DNS conferido no `dns1.registrar-servers.com`:
   - ✓ MX `mx.zoho.com` (10), `mx2.zoho.com` (20), `mx3.zoho.com` (50); TXT `zoho-verification=…`; DKIM do Zoho (`zmail._domainkey`); DKIM da Brevo (`brevo1`/`brevo2._domainkey` → `b1`/`b2.taigomeireles-com.dkim.brevo.com`); `brevo-code:…`; DMARC (`p=none`, relatórios para a Brevo).
   - ✓ **SPF** (04/12): `v=spf1 include:zohomail.com include:spf.brevo.com ~all` — único SPF do domínio.
-  - Falta na Brevo: remetente `no-reply@taigomeireles.com` e a **chave SMTP** (SMTP & API → SMTP) para o servidor.
+  - ✓ Chave SMTP da Brevo no `backend/.env` do servidor (login `…@smtp-brevo.com`), 04/12.
 - **Passo 5 feito (04/12):** `/srv/taigo` clonado; `deploy/.env` e `backend/.env` gerados (`init-env.sh taigomeireles.com contato@taigomeireles.com`); `deploy.sh --no-pull` ok. Certificados Let's Encrypt emitidos para `taigomeireles.com`, `www`, `admin`, `api`. Conferido: site, painel e API respondem 200 por IPv4 e IPv6; `www`→raiz e `http`→`https`; `noindex` e `robots.txt` bloqueando (SITE_INDEXABLE=false); cabeçalhos de segurança. Memória ~1,1 GB de 5,8 GB. `deploy.sh` agora espera até 60 s na conferência (antes dava `000` enquanto os certificados saíam).
 - **Próximo:**
   1. Completar o DNS de e-mail (lista acima) e pôr a chave SMTP da Brevo no servidor: `ssh deploy@184.107.166.175`, `nano /srv/taigo/backend/.env` → `MAIL_USERNAME` (login SMTP da Brevo) e `MAIL_PASSWORD` (chave SMTP), depois `cd /srv/taigo && bash deploy/deploy.sh --no-pull`.
@@ -104,9 +104,9 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 1. [x] **Contratar** o VPS Linux CORE da Integrator com **Ubuntu 24.04**; anotar IPv4/IPv6 (sem senha em conversa nem no Git). Contas Brevo e Zoho criadas.
 2. [x] **Preparar o servidor**: chave SSH, `server-setup.sh` como root, testar `ssh deploy@…` (`deploy/README.md`, passos 1–2). Feito em 04/12. **Pendente:** desligar de novo o login por senha depois de cadastrar a chave do outro computador (ver acima).
 3. [x] **DNS** (`deploy/README.md`, passo 3) — feito em 04/12 (A/AAAA, MX do Zoho, SPF, DKIM do Zoho e da Brevo, DMARC): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
-4. [ ] **E-mail**: Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
-5. [x] **Primeira publicação** (04/12; falta só a chave SMTP da Brevo no `backend/.env`) como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
-6. [ ] **Primeiro administrador**: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
+4. [x] **E-mail** (04/12: Zoho grátis para `contato@`, Brevo enviando pelo site): Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
+5. [x] **Primeira publicação** (04/12) como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
+6. [~] **Primeiro administrador** — convite enviado em 04/12 para `contato@taigomeireles.com` (saiu pela Brevo sem falhas); falta aceitar o convite (72 h) e configurar Ajustes → Contato: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
 7. [ ] **Conteúdo real**: obras, textos do Sobre, exposições etc. (o banco de produção começa vazio; nada do desenvolvimento é copiado).
 8. [ ] **Backup**: agendar `deploy/backup.sh` no cron (02:30) e **decidir o destino da cópia fora do servidor** (`BACKUP_REMOTE` + rclone: Backblaze B2, Google Drive…) — **ainda não decidido**.
 9. [ ] **Textos jurídicos** de Privacidade e Termos (P-25, do advogado) no painel.
