@@ -51,7 +51,7 @@ import { NAV_PAGES } from './site-header';
       </div>
     </div>
     <div class="ui-container tm-footer__legal">
-      <span>© {{ year }} Taigo Meireles</span>
+      <span>© {{ year }} Taigo Meireles. {{ i18n.t('footer.rights') }}</span>
       <span>
         <a [routerLink]="config.pagePath('privacy', i18n.locale())">{{ i18n.t('footer.privacy') }}</a>
         ·
