@@ -122,10 +122,35 @@ crontab -e
 30 2 * * * bash /srv/taigo/deploy/backup.sh >> /srv/backups/backup.log 2>&1
 ```
 
-**Cópia fora do servidor:** sem ela, um problema no VPS leva junto os backups. O `rclone` já vem
-do `server-setup.sh`: configure um destino como deploy (`rclone config` — por exemplo Backblaze
-B2, Google Drive ou outro) e informe-o em `deploy/.env`: `BACKUP_REMOTE=nome:pasta`. Lá ficam as
-pastas `taigo/` e `wp-<nome>/`, uma subpasta por dia.
+**Cópia fora do servidor:** sem ela, um problema no VPS leva junto os backups. Lá fora ficam as
+pastas `taigo/` e `wp-<nome>/`, uma subpasta por dia, e só os **últimos 30 dias** (o script apaga
+os mais antigos). Destino escolhido (04/12/2026): **Google Drive, criptografado** — os backups
+têm as mensagens do formulário (dados pessoais), então o Drive só vê arquivos embaralhados.
+
+Configuração (uma vez, como **deploy** no servidor; `rclone` já instalado):
+
+1. `rclone config` → `n` (novo) → nome **`gdrive`** → tipo **`drive`** (Google Drive).
+   - `client_id` e `client_secret`: Enter (em branco).
+   - `scope`: **`drive.file`** (o rclone só enxerga as pastas que ele mesmo criar).
+   - `service_account_file`: Enter. `Edit advanced config?` `n`.
+   - `Use web browser to automatically authenticate?` **`n`** (o servidor não tem navegador).
+     Ele mostra um comando `rclone authorize "drive" "…"`.
+2. **No seu computador** (Ubuntu/WSL, com `sudo apt install rclone`), rode esse comando exatamente
+   como apareceu: abre o navegador, você entra na conta Google e autoriza. O terminal mostra um
+   código (token) longo — copie tudo e cole no servidor, na pergunta `config_token>`.
+   `Configure this as a Shared Drive?` `n` → `y` (confirmar) .
+3. Ainda no `rclone config`: `n` (novo) → nome **`gdrive-cripto`** → tipo **`crypt`** →
+   `remote`: **`gdrive:taigo-backups`** → `filename_encryption`: `standard` →
+   `directory_name_encryption`: `true` → senha: **`g`** (gerar), 128 bits, aceitar → segunda senha
+   (salt): **`g`** de novo → `y` → `q` (sair).
+4. **Guarde as duas senhas geradas** (e o conteúdo de `~/.config/rclone/rclone.conf`) no seu
+   gerenciador de senhas. **Sem elas, os backups do Drive não podem ser abertos** — e se o servidor
+   for perdido, o `rclone.conf` dele vai junto.
+5. Em `deploy/.env`: `BACKUP_REMOTE=gdrive-cripto:` e teste: `bash deploy/backup.sh` e
+   `rclone ls gdrive-cripto:` (nomes legíveis aqui; no Drive aparecem embaralhados).
+
+Para restaurar a partir do Drive num servidor novo: recriar os dois remotes com as **mesmas**
+senhas (ou copiar o `rclone.conf` guardado) e `rclone copy gdrive-cripto:taigo/AAAA-MM-DD ./`.
 
 Restaurar (servidor novo ou desastre): subir o banco, importar `gunzip -c banco.sql.gz |
 docker compose … exec -T db sh -c 'mysql -u"$MYSQL_USER" -p"$MYSQL_PASSWORD" "$MYSQL_DATABASE"'`,

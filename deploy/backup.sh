@@ -25,7 +25,11 @@ finish() {
   local name="$1" dest="$root/$1/$day"
   find "$root/$name" -mindepth 1 -maxdepth 1 -type d -mtime +14 -exec rm -rf {} +
   if [ -n "$remote" ] && command -v rclone >/dev/null; then
+    # Copia o dia e, lá fora, guarda só os últimos REMOTE_KEEP_DAYS (o Drive grátis tem 15 GB e
+    # cada backup leva todos os originais das imagens)
     rclone copy "$dest" "${remote}/${name}/${day}" --quiet
+    rclone delete "${remote}/${name}" --min-age "${REMOTE_KEEP_DAYS:-30}d" --quiet || true
+    rclone rmdirs "${remote}/${name}" --leave-root --quiet || true
   fi
   echo "$(date '+%F %T') backup ok: ${name} $(du -sh "$dest" | cut -f1) em ${dest}"
 }
