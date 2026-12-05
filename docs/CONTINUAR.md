@@ -50,7 +50,7 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | Mídia em todos os campos de imagem; substituir arquivo e filtro "Onde é usado"; tutorial do painel | Pronta | `78b58eb`, `59c93da` |
 | Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
 | 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
-| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** — **site no ar** em https://taigomeireles.com (04/12, ainda sem administrador e com `noindex`); falta e-mail e primeiro administrador | — |
+| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** — **site no ar** em https://taigomeireles.com (04/12, com `noindex`); e-mail e administrador prontos; falta conteúdo real, cópia externa do backup e desligar a senha do SSH | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
@@ -106,9 +106,9 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 3. [x] **DNS** (`deploy/README.md`, passo 3) — feito em 04/12 (A/AAAA, MX do Zoho, SPF, DKIM do Zoho e da Brevo, DMARC): A/AAAA de `@`, `www`, `admin`, `api`, `servidor`; MX do Zoho; SPF único (Brevo + Zoho), DKIM da Brevo e do Zoho, DMARC.
 4. [x] **E-mail** (04/12: Zoho grátis para `contato@`, Brevo enviando pelo site): Brevo — autenticar o domínio, remetente `no-reply@taigomeireles.com`, gerar chave SMTP; Zoho — caixa `contato@taigomeireles.com`.
 5. [x] **Primeira publicação** (04/12) como `deploy` em `/srv/taigo`: `git clone`, `init-env.sh taigomeireles.com <email>`, preencher `MAIL_USERNAME`/`MAIL_PASSWORD` em `backend/.env`, `deploy.sh --no-pull`.
-6. [~] **Primeiro administrador** — convite enviado em 04/12 para `contato@taigomeireles.com` (saiu pela Brevo sem falhas); falta aceitar o convite (72 h) e configurar Ajustes → Contato: `php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"`; no painel, Ajustes → Contato (WhatsApp, e-mail destinatário) e os e-mails de teste.
+6. [x] **Primeiro administrador** (04/12): convite aceito em `contato@taigomeireles.com`; Ajustes → Contato e e-mails de teste feitos pelo usuário.
 7. [ ] **Conteúdo real**: obras, textos do Sobre, exposições etc. (o banco de produção começa vazio; nada do desenvolvimento é copiado).
-8. [ ] **Backup**: agendar `deploy/backup.sh` no cron (02:30) e **decidir o destino da cópia fora do servidor** (`BACKUP_REMOTE` + rclone: Backblaze B2, Google Drive…) — **ainda não decidido**.
+8. [~] **Backup** — agendado em 04/12 no cron do `deploy` (todo dia 02:30, log em `/srv/backups/backup.log`; primeiro backup conferido: banco com 52 tabelas + arquivos em `/srv/backups/taigo/AAAA-MM-DD/`, 14 dias). **Falta decidir o destino da cópia fora do servidor** (`BACKUP_REMOTE` + rclone: Backblaze B2, Google Drive…).
 9. [ ] **Textos jurídicos** de Privacidade e Termos (P-25, do advogado) no painel.
 10. [ ] **Liberar buscadores** só com aprovação do cliente: `SITE_INDEXABLE=true` em `backend/.env`, `deploy.sh --no-pull`, cadastrar o sitemap no Google Search Console.
 11. [ ] **Painel do servidor**: `bash deploy/portainer/ativar.sh` (Portainer em `servidor.taigomeireles.com`, com senha).
