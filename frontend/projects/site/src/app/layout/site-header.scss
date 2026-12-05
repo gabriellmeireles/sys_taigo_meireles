@@ -42,16 +42,24 @@
 }
 
 .tm-header__brand {
-  font-family: var(--font-title);
-  font-size: 1.125rem;
-  letter-spacing: 0.2em;
-  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
   color: inherit;
-  white-space: nowrap;
+  text-decoration: none;
 
-  @media (min-width: 1280px) {
-    font-size: 1.25rem;
+  // Logo (mão + nome): a cor vem do texto, então fica branco sobre a obra do Início
+  .ui-logo {
+    width: 206px;
+    transition: width var(--dur-base) var(--ease);
+
+    @media (min-width: 1280px) {
+      width: 237px;
+    }
   }
+}
+
+:host(.tm-header--compact) .tm-header__brand .ui-logo {
+  width: 186px;
 }
 
 .tm-header__nav {

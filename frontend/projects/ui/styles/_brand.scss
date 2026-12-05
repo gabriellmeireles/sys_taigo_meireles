@@ -9,10 +9,11 @@
 }
 
 // Proporções das artes originais; a largura padrão pode ser trocada com width/height.
-.ui-logo--horizontal { aspect-ratio: 707 / 130; width: 200px; }
+.ui-logo--horizontal { aspect-ratio: 720 / 152; width: 206px; }
 .ui-logo--assinatura { aspect-ratio: 676 / 232; width: 220px; }
 .ui-logo--selo { aspect-ratio: 1; width: 120px; }
 .ui-logo--mao { aspect-ratio: 361 / 512; width: 40px; }
+.ui-logo--atelie { aspect-ratio: 246 / 525; width: 60px; }
 
 // Alto contraste do Windows: sem isso o fundo forçado esconderia a marca.
 @media (forced-colors: active) {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactSettingsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ExhibitionController;
+use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\MediaLibraryController;
 use App\Http\Controllers\Admin\MessageController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\ContentController;
 use App\Http\Controllers\Public\DocumentController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\MaintenanceController as PublicMaintenanceController;
 use App\Http\Controllers\Public\SiteController;
 use Illuminate\Support\Facades\Route;
 
@@ -40,6 +42,7 @@ use Illuminate\Support\Facades\Route;
 // Site público
 Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('site', [SiteController::class, 'show']);
+    Route::get('maintenance', [PublicMaintenanceController::class, 'show']);
     Route::get('pages/{key}', [ContentController::class, 'page'])->where('key', '[a-z]+');
     Route::get('exhibitions', [ContentController::class, 'exhibitions']);
     Route::get('exhibitions/{slug}', [ContentController::class, 'exhibition']);
@@ -119,6 +122,9 @@ Route::prefix('admin')->group(function () {
         // Configurações → Site e SEO (gerais)
         Route::get('settings/site', [SiteSettingsController::class, 'site']);
         Route::put('settings/site', [SiteSettingsController::class, 'updateSite']);
+        Route::get('settings/maintenance', [MaintenanceController::class, 'show']);
+        Route::put('settings/maintenance', [MaintenanceController::class, 'update']);
+        Route::post('settings/maintenance/token', [MaintenanceController::class, 'renewToken']);
         Route::get('settings/seo', [SiteSettingsController::class, 'seo']);
         Route::put('settings/seo', [SiteSettingsController::class, 'updateSeo']);
         Route::get('seo', [SeoController::class, 'index']);

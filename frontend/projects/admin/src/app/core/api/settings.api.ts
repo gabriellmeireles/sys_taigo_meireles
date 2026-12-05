@@ -30,6 +30,14 @@ export interface SeoSettings {
   indexable?: boolean;
 }
 
+export interface MaintenanceSettings {
+  enabled: boolean;
+  messages: Record<Locale, string | null>;
+  /** Só leitura */
+  default_messages?: Record<Locale, string>;
+  preview_url?: string;
+}
+
 /** Configurações → Site (4.18) e SEO geral (4.15). */
 @Injectable({ providedIn: 'root' })
 export class SettingsApi {
@@ -46,6 +54,18 @@ export class SettingsApi {
 
   saveSite(s: SiteSettings): Observable<SiteSettings> {
     return this.http.put<{ data: SiteSettings }>(this.url('site'), s).pipe(map((r) => r.data));
+  }
+
+  maintenance(): Observable<MaintenanceSettings> {
+    return this.http.get<{ data: MaintenanceSettings }>(this.url('maintenance')).pipe(map((r) => r.data));
+  }
+
+  saveMaintenance(m: Pick<MaintenanceSettings, 'enabled' | 'messages'>): Observable<MaintenanceSettings> {
+    return this.http.put<{ data: MaintenanceSettings }>(this.url('maintenance'), m).pipe(map((r) => r.data));
+  }
+
+  renewMaintenanceToken(): Observable<MaintenanceSettings> {
+    return this.http.post<{ data: MaintenanceSettings }>(this.url('maintenance/token'), {}).pipe(map((r) => r.data));
   }
 
   seo(): Observable<SeoSettings> {

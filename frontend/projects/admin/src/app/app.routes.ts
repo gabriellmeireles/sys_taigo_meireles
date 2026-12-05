@@ -86,6 +86,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/settings/site-settings-page').then((m) => m.SiteSettingsPage),
       },
       {
+        path: 'configuracoes/manutencao',
+        title: t('Manutenção'),
+        canDeactivate: [unsavedChangesGuard],
+        loadComponent: () => import('./features/settings/maintenance-page').then((m) => m.MaintenancePage),
+      },
+      {
         path: 'paginas',
         title: t('Páginas'),
         loadComponent: () => import('./features/pages/pages-list-page').then((m) => m.PagesListPage),

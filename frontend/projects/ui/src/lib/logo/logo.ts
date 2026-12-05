@@ -1,12 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-export type LogoVariant = 'horizontal' | 'assinatura' | 'selo' | 'mao';
+export type LogoVariant = 'horizontal' | 'assinatura' | 'selo' | 'mao' | 'atelie';
 
 /**
  * Marca Taigo Meireles (manual da marca). Desenhada com a cor do texto (currentColor),
  * então serve em fundo claro e escuro sem arquivos diferentes:
  *   <ui-logo variant="horizontal" />                 cabeçalho
  *   <ui-logo variant="selo" class="ui-on-dark" />    fundo #262626 (versão I)
+ *   <ui-logo variant="atelie" />                     marca do Ateliê (rodapé)
  * Nunca usar sobre fotos de obras (sem marca d'água — requisito).
  */
 @Component({

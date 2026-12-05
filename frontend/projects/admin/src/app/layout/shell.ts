@@ -55,6 +55,7 @@ export class Shell {
         { label: 'Contato', link: '/configuracoes/contato' },
         { label: 'Respostas automáticas', link: '/configuracoes/respostas-automaticas' },
         { label: 'Site', link: '/configuracoes/site' },
+        { label: 'Manutenção', link: '/configuracoes/manutencao' },
         { label: 'Administradores', link: '/administradores' },
         { label: 'Minha conta', link: '/minha-conta' },
       ],

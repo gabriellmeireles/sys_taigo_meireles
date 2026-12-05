@@ -36,6 +36,13 @@ export class PublicApi {
   private readonly http = inject(HttpClient);
   private readonly base = `${environment.apiBaseUrl}/api/v1/public`;
 
+  /** Estado da manutenção (sem cache). Com o código de pré-visualização, volta desligada. */
+  maintenance(preview: string | null): Observable<{ enabled: boolean; messages: Record<SiteLocale, string> | null }> {
+    const params = preview ? new HttpParams().set('preview', preview) : undefined;
+    return this.http.get<{ data: { enabled: boolean; messages: Record<SiteLocale, string> | null } }>(
+      `${this.base}/maintenance`, { params }).pipe(map((r) => r.data));
+  }
+
   site(): Observable<SiteConfigData> {
     return this.http.get<{ data: SiteConfigData }>(`${this.base}/site`).pipe(map((r) => r.data));
   }

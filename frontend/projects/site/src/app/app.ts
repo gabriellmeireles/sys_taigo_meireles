@@ -7,15 +7,20 @@ import { UiProgress, UiToastOutlet } from '@tm/ui';
 import { Analytics } from './core/analytics';
 import { I18n } from './core/i18n';
 import { LayoutState } from './core/layout-state';
+import { Maintenance } from './core/maintenance';
 import { Seo } from './core/seo';
 import { SiteFooter } from './layout/site-footer';
+import { MaintenancePage } from './layout/maintenance-page';
 import { SiteHeader } from './layout/site-header';
 
 @Component({
   selector: 'tm-root',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, UiToastOutlet, UiProgress, SiteHeader, SiteFooter],
+  imports: [RouterOutlet, UiToastOutlet, UiProgress, SiteHeader, SiteFooter, MaintenancePage],
   template: `
+    @if (maintenance.active()) {
+      <tm-maintenance-page />
+    } @else {
     @if (navigating()) {
       <ui-progress class="tm-page-loader" [label]="i18n.t('common.loading')" />
     }
@@ -29,6 +34,7 @@ import { SiteHeader } from './layout/site-header';
       <p class="tm-offline" role="status">{{ i18n.t('offline') }}</p>
     }
     <ui-toast-outlet />
+    }
   `,
   styles: `
     :host { display: flex; flex-direction: column; min-height: 100vh; }
@@ -44,6 +50,7 @@ import { SiteHeader } from './layout/site-header';
 export class App {
   protected readonly i18n = inject(I18n);
   protected readonly layout = inject(LayoutState);
+  protected readonly maintenance = inject(Maintenance);
   protected readonly navigating = signal(false);
   protected readonly offline = signal(typeof navigator !== 'undefined' && navigator.onLine === false);
 
@@ -61,6 +68,8 @@ export class App {
       } else if (e instanceof NavigationEnd) {
         this.navigating.set(false);
         const path = e.urlAfterRedirects.split(/[?#]/)[0];
+        // Em manutenção não há página a descrever nem visita a contar
+        if (this.maintenance.active()) return;
         seo.update(path, this.i18n.locale());
         // "/" só escolhe o idioma e redireciona: não conta como acesso
         if (path !== '/') analytics.pageView(path);

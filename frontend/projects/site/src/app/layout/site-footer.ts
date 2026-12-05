@@ -5,6 +5,7 @@ import { ContactLinks } from '../core/contact-links';
 import { I18n, TextKey } from '../core/i18n';
 import { SiteConfig } from '../core/site-config';
 import { Icon } from '../shared/icon';
+import { UiLogo } from '@tm/ui';
 import { LanguageSwitcher } from './language-switcher';
 import { NAV_PAGES } from './site-header';
 
@@ -12,13 +13,16 @@ import { NAV_PAGES } from './site-header';
 @Component({
   selector: 'tm-site-footer',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, LanguageSwitcher, Icon],
+  imports: [RouterLink, LanguageSwitcher, Icon, UiLogo],
   // Elemento próprio não é landmark: o papel deixa rodapé reconhecível por leitores de tela
   host: { class: 'tm-footer ui-on-dark', role: 'contentinfo' },
   template: `
     <div class="ui-container tm-footer__grid">
       <div class="tm-footer__brand">
-        <a [routerLink]="config.pagePath('home', i18n.locale())" class="tm-footer__name">TAIGO MEIRELES</a>
+        <div class="tm-footer__logos">
+          <a [routerLink]="config.pagePath('home', i18n.locale())"><ui-logo variant="selo" /></a>
+          <a [routerLink]="config.pagePath('studio', i18n.locale())"><ui-logo variant="atelie" [label]="i18n.t('footer.studioLogo')" /></a>
+        </div>
         @if (texts().footer_tagline) {
           <p class="ui-muted">{{ texts().footer_tagline }}</p>
         }
@@ -66,8 +70,14 @@ import { NAV_PAGES } from './site-header';
     :host { display: block; padding-block: var(--space-8) var(--space-6); }
     .tm-footer__grid { display: grid; gap: var(--space-7); }
     @media (min-width: 768px) { .tm-footer__grid { grid-template-columns: 2fr 1fr 1fr; gap: var(--grid-gutter); } }
-    .tm-footer__name { font-family: var(--font-title); font-size: 1.25rem; letter-spacing: 0.2em; text-decoration: none; }
-    .tm-footer__brand p { margin-top: var(--space-3); }
+    .tm-footer__logos { display: flex; align-items: center; justify-content: center; gap: var(--space-6); }
+    @media (min-width: 768px) { .tm-footer__logos { justify-content: flex-start; gap: var(--space-8); } }
+    .tm-footer__logos a { display: inline-flex; color: inherit; }
+    .tm-footer__logos .ui-logo--selo { width: 120px; }
+    /* Mesma altura do selo */
+    .tm-footer__logos .ui-logo--atelie { width: auto; height: 120px; }
+    .tm-footer__brand p { margin-top: var(--space-5); text-align: center; }
+    @media (min-width: 768px) { .tm-footer__brand p { text-align: left; } }
     h2.ui-eyebrow { font-family: var(--font-text); margin-bottom: var(--space-3); color: var(--color-stone); }
     ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2); }
     ul a { display: inline-flex; align-items: center; gap: var(--space-1); text-decoration: none; min-height: 32px; }

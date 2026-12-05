@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Domain\Site\PublicCatalog;
+use App\Domain\Site\Maintenance;
 use App\Domain\Site\PublicRoutes;
 use App\Domain\Site\SeoResolver;
 use App\Domain\Site\SiteShell;
@@ -18,13 +19,22 @@ use Illuminate\Http\Response;
  */
 class ShellController extends Controller
 {
-    public function page(SeoResolver $seo, SiteShell $shell, string $path = ''): Response
+    public function page(SeoResolver $seo, SiteShell $shell, Maintenance $maintenance, string $path = ''): Response
     {
         $meta = $seo->resolve('/'.$path);
 
         if (($meta['status'] ?? 200) === 301) {
             // Location relativo: vale para o host do site, seja qual for
             return response('', 301)->header('Location', $meta['location']);
+        }
+
+        // Manutenção: buscadores recebem 503 (volta depois, sem tirar as páginas do índice).
+        // O HTML é o mesmo; quem tem o código de pré-visualização vê o site normal no navegador.
+        if ($maintenance->enabled()) {
+            return response($shell->render($meta), 503)
+                ->header('Content-Type', 'text/html; charset=UTF-8')
+                ->header('Retry-After', '3600')
+                ->header('Cache-Control', 'no-store');
         }
 
         return response($shell->render($meta), $meta['status'] ?? 200)

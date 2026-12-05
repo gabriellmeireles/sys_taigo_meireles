@@ -10,6 +10,7 @@ import { ContactLinks } from '../core/contact-links';
 import { I18n, TextKey } from '../core/i18n';
 import { SiteConfig } from '../core/site-config';
 import { Icon } from '../shared/icon';
+import { UiLogo } from '@tm/ui';
 import { LanguageSwitcher } from './language-switcher';
 
 export const NAV_PAGES: PageKey[] = ['about', 'gallery', 'available', 'exhibitions', 'studio', 'press', 'contact'];
@@ -22,7 +23,7 @@ export const NAV_PAGES: PageKey[] = ['about', 'gallery', 'available', 'exhibitio
 @Component({
   selector: 'tm-site-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, RouterLinkActive, LanguageSwitcher, Icon],
+  imports: [RouterLink, RouterLinkActive, LanguageSwitcher, Icon, UiLogo],
   host: {
     class: 'tm-header',
     role: 'banner',
@@ -32,7 +33,7 @@ export const NAV_PAGES: PageKey[] = ['about', 'gallery', 'available', 'exhibitio
   },
   template: `
     <div class="tm-header__bar ui-container">
-      <a class="tm-header__brand" [routerLink]="homePath()">TAIGO MEIRELES</a>
+      <a class="tm-header__brand" [routerLink]="homePath()"><ui-logo variant="horizontal" /></a>
 
       <nav class="tm-header__nav" [attr.aria-label]="i18n.t('nav.label')">
         <ul>
@@ -53,7 +54,7 @@ export const NAV_PAGES: PageKey[] = ['about', 'gallery', 'available', 'exhibitio
 
     <dialog #menu class="tm-menu" [attr.aria-label]="i18n.t('nav.label')" (close)="menuOpen.set(false)">
       <div class="tm-menu__top ui-container">
-        <a class="tm-header__brand" [routerLink]="homePath()">TAIGO MEIRELES</a>
+        <a class="tm-header__brand" [routerLink]="homePath()"><ui-logo variant="horizontal" /></a>
         <button type="button" class="tm-header__menu-btn tm-menu__close" (click)="closeMenu()">
           {{ i18n.t('menu.close') }}
         </button>

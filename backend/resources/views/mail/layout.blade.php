@@ -1,4 +1,6 @@
-{{-- Layout simples dos e-mails da plataforma: sem imagens externas nem rastreamento. --}}
+{{-- Layout dos e-mails da plataforma: sem imagens externas nem rastreamento. O logo vai anexado
+     ao próprio e-mail (embed), então aparece sem o leitor precisar "mostrar imagens".
+     Fora de um envio (pré-visualização), cai no nome em texto. --}}
 <!doctype html>
 <html lang="{{ $lang ?? 'pt-BR' }}">
 <head>
@@ -10,7 +12,14 @@
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f2f1;">
     <tr><td align="center" style="padding:32px 16px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#ffffff;">
-        <tr><td style="padding:28px 32px;border-bottom:1px solid #e7e3e2;font-family:Georgia,'Times New Roman',serif;letter-spacing:0.2em;font-size:16px;">TAIGO MEIRELES</td></tr>
+        <tr><td align="center" style="padding:28px 32px 24px;border-bottom:1px solid #e7e3e2;font-family:Georgia,'Times New Roman',serif;letter-spacing:0.2em;font-size:16px;">
+          @if (isset($message) && $message instanceof \Illuminate\Mail\Message)
+            <img src="{{ $message->embed(resource_path('mail/logo-email.png')) }}" width="210" height="70" alt="Taigo Meireles"
+                 style="display:block;width:210px;height:auto;border:0;outline:none;text-decoration:none;">
+          @else
+            TAIGO MEIRELES
+          @endif
+        </td></tr>
         <tr><td style="padding:28px 32px;">@yield('content')</td></tr>
       </table>
     </td></tr>

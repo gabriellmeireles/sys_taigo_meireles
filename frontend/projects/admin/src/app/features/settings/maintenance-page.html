@@ -1,0 +1,74 @@
+<div class="adm-page-head">
+  <div class="ui-stack" style="--stack-gap: var(--space-2)">
+    <span class="ui-eyebrow">Ajustes</span>
+    <h1>Manutenção</h1>
+  </div>
+</div>
+
+@if (loadError()) {
+  <section class="adm-panel">
+    <ui-state kind="error" [title]="loadError()!">
+      <button uiButton="secondary" type="button" (click)="load()">Tentar novamente</button>
+    </ui-state>
+  </section>
+} @else if (!loaded()) {
+  <section class="adm-panel"><ui-skeleton shape="text" [lines]="6" /></section>
+} @else {
+  @if (saved()?.enabled) {
+    <p class="adm-notice adm-notice--error" role="status" style="margin-bottom: var(--space-5)">
+      O site está em manutenção: os visitantes veem só o logo e a mensagem.
+    </p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <section class="adm-panel">
+      <h2>Site em manutenção</h2>
+      <label class="ui-toggle">
+        <input type="checkbox" role="switch" formControlName="enabled" />
+        <span class="ui-toggle__track" aria-hidden="true"></span>
+        <span class="ui-toggle__label">Mostrar a página de manutenção no lugar do site</span>
+        <span class="ui-toggle__state" data-on="Ligado" data-off="Desligado" aria-hidden="true"></span>
+      </label>
+      <p class="adm-form-note" style="margin-top: var(--space-2)">
+        Vale ao salvar, para quem abrir ou recarregar o site. O painel continua funcionando normalmente.
+        Os buscadores entendem que é temporário e não tiram as páginas do Google.
+      </p>
+    </section>
+
+    <section class="adm-panel" formGroupName="messages">
+      <h2>Mensagem</h2>
+      <p class="adm-form-note">Aparece abaixo do logo, no idioma do visitante. Campo vazio usa o texto padrão daquele idioma.</p>
+      <div class="ui-stack" style="--stack-gap: var(--space-5)">
+        @for (l of locales; track l) {
+          <ui-form-field [label]="localeLabels[l]" [error]="err('messages.' + l)">
+            <textarea uiInput [formControlName]="l" rows="3" maxlength="500"
+                      [placeholder]="saved()?.default_messages?.[l] ?? ''"></textarea>
+          </ui-form-field>
+        }
+      </div>
+    </section>
+
+    @if (saved()?.preview_url; as url) {
+      <section class="adm-panel">
+        <h2>Ver o site durante a manutenção</h2>
+        <p class="adm-form-note">
+          Abra este endereço para conferir o site normal enquanto a manutenção está ligada. O navegador lembra o acesso;
+          não compartilhe o endereço. Se ele vazar, gere outro.
+        </p>
+        <p style="margin-block: var(--space-3); word-break: break-all"><code>{{ url }}</code></p>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-3)">
+          <a uiButton="secondary" [href]="url" target="_blank" rel="noopener">Abrir o site</a>
+          <button uiButton="secondary" type="button" (click)="copy(url)">Copiar endereço</button>
+          <button uiButton="link" type="button" [loading]="renewing()" (click)="renew()">Gerar novo endereço</button>
+        </div>
+      </section>
+    }
+
+    <div class="adm-actions">
+      <span class="adm-actions__note">
+        @if (form.dirty) { Alterações não salvas. } @else { Salvar publica no site na hora. }
+      </span>
+      <button uiButton="primary" type="submit" [loading]="saving()">{{ saving() ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </form>
+}

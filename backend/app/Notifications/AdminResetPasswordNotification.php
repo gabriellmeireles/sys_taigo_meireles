@@ -38,6 +38,8 @@ class AdminResetPasswordNotification extends Notification implements ShouldQueue
             ->action('Definir nova senha', $this->url($notifiable))
             ->line("Este link vale por {$minutes} minutos e só pode ser usado uma vez.")
             ->line('Se você não fez este pedido, ignore este e-mail. Sua senha continua a mesma.')
-            ->salutation('Painel Taigo Meireles');
+            ->salutation('Painel Taigo Meireles')
+            // Mesmo layout (e logo) dos e-mails do site
+            ->view(['mail.notification', 'mail.notification-text']);
     }
 }

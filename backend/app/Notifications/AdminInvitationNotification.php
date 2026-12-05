@@ -38,6 +38,8 @@ class AdminInvitationNotification extends Notification implements ShouldQueue
             ->line("Você foi convidado{$by} para administrar o site de Taigo Meireles.")
             ->action('Definir minha senha', $this->url($notifiable))
             ->line("Este link vale por {$hours} horas. Depois disso, peça um novo convite.")
-            ->salutation('Painel Taigo Meireles');
+            ->salutation('Painel Taigo Meireles')
+            // Mesmo layout (e logo) dos e-mails do site
+            ->view(['mail.notification', 'mail.notification-text']);
     }
 }
