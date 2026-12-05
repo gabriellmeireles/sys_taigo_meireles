@@ -151,3 +151,25 @@ Detalhes em `docs/09-decisoes-e-pendencias.md`.
 - Um commit por etapa (ou parte), mensagem em português descrevendo o que entrou; push no `main`.
 - Textos de interface em português do Brasil; código e comentários em português onde ajuda a entender regras de negócio.
 - Mudanças no banco: sempre nova migração (o `schema_v1.sql` é a base histórica).
+
+## 6. Como publicar uma alteração (site no ar)
+
+Fluxo: **muda no computador → testa → GitHub → o servidor busca e publica.** Nunca editar arquivos direto no servidor (`/srv/taigo`): o próximo `git pull` do deploy entraria em conflito.
+
+1. **Alterar e ver localmente** (ambiente de desenvolvimento ligado com `docker compose up -d`): site em `frontend/projects/site/`, estilos do design system em `frontend/projects/ui/styles/`, painel em `frontend/projects/admin/`, API em `backend/`. O site em http://localhost:4200 recarrega a cada alteração; conferir desktop e celular (F12, modo responsivo).
+2. **Testar:** `bash scripts/test-frontend.sh` (testes + build de produção; se passa aqui, passa no servidor) e, se mexeu no backend, `bash scripts/test.sh`. Para ver como fica em produção: `bash scripts/ng.sh npx ng build site` e abrir http://localhost:4300.
+3. **GitHub:**
+   ```bash
+   git add -A
+   git commit -m "Site: <o que mudou>"
+   git push origin main
+   ```
+4. **Publicar:**
+   ```bash
+   ssh deploy@184.107.166.175
+   cd /srv/taigo && bash deploy/deploy.sh
+   ```
+   Sem `--no-pull`, o script puxa o `main`, recompila site e painel, roda migrações, reinicia e confere os três endereços (200). Fora do ar só alguns segundos no reinício.
+5. **Se der errado:** `git revert HEAD && git push origin main` no computador e rodar o `deploy.sh` de novo no servidor.
+
+O assistente pode fazer os passos 1–3 e também o 4, a partir de um computador com a chave SSH cadastrada no servidor.
