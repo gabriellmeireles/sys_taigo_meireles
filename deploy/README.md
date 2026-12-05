@@ -138,7 +138,9 @@ Configuração (uma vez, como **deploy** no servidor; `rclone` já instalado):
 2. **No seu computador** (Ubuntu/WSL, com `sudo apt install rclone`), rode esse comando exatamente
    como apareceu: abre o navegador, você entra na conta Google e autoriza. O terminal mostra um
    código (token) longo — copie tudo e cole no servidor, na pergunta `config_token>`.
-   `Configure this as a Shared Drive?` `n` → `y` (confirmar) .
+   `Configure this as a Shared Drive?` `n` → `y` (confirmar). Se aparecer o erro *"listing Team
+   Drives failed … insufficient authentication scopes"*, é esperado com o `drive.file` e **o remote
+   já ficou salvo** (confira com `rclone listremotes`): siga para o passo 3 com outro `rclone config`.
 3. Ainda no `rclone config`: `n` (novo) → nome **`gdrive-cripto`** → tipo **`crypt`** →
    `remote`: **`gdrive:taigo-backups`** → `filename_encryption`: `standard` →
    `directory_name_encryption`: `true` → senha: **`g`** (gerar), 128 bits, aceitar → segunda senha
