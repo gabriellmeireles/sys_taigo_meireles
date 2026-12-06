@@ -15,7 +15,7 @@ Guia passo a passo para quem cuida do site: cadastrar obras, escrever os textos,
 
 ## 1. Entrar no painel
 
-![Tela de entrada do painel](img/01-entrar.jpg)
+![Tela de entrada do painel](../../frontend/projects/admin/public/tutorial/img/01-entrar.jpg)
 
 1. Abra o endereço do painel no navegador.
 2. Digite seu **e-mail** e sua **senha**. O ícone do olho mostra a senha enquanto você digita.
@@ -25,7 +25,7 @@ Depois de 5 tentativas erradas seguidas, o painel pede para esperar um minuto an
 
 ### Esqueci minha senha
 
-![Tela para recuperar a senha](img/02-esqueci-senha.jpg)
+![Tela para recuperar a senha](../../frontend/projects/admin/public/tutorial/img/02-esqueci-senha.jpg)
 
 1. Na tela de entrada, clique em **Esqueci minha senha**.
 2. Digite o e-mail cadastrado e envie.
@@ -42,13 +42,13 @@ Clique em **Sair**, no canto superior direito. **Ver o site ↗** abre o site p�
 
 O Dashboard é a primeira tela do painel. Ele mostra como o site está sendo visitado, **sem usar cookies** e sem guardar dados pessoais de quem visita.
 
-![Dashboard com os números do período](img/03-dashboard.jpg)
+![Dashboard com os números do período](../../frontend/projects/admin/public/tutorial/img/03-dashboard.jpg)
 
 1. Escolha o período no topo: **Hoje**, **7 dias**, **30 dias** ou **Personalizado** (escolha as datas *De* e *Até*).
 2. Os cartões mostram **Acessos**, **Visitantes únicos**, **Mensagens recebidas**, **Cliques no WhatsApp** e **Cliques no Instagram**. A seta indica se subiu ou caiu em relação ao período anterior do mesmo tamanho.
 3. Role a página para ver os gráficos: **Acessos por dia**, **Contato por obra** (quais obras geram mais conversas por WhatsApp, Instagram e formulário), **Obras mais vistas**, **De onde vêm as visitas** (Google, redes sociais, links), **Países** e **Idiomas e aparelhos**.
 
-![Gráficos e contato por obra](img/04-dashboard-graficos.jpg)
+![Gráficos e contato por obra](../../frontend/projects/admin/public/tutorial/img/04-dashboard-graficos.jpg)
 
 Embaixo de cada gráfico, **Ver os números em tabela** mostra os mesmos dados em forma de lista.
 
@@ -56,9 +56,9 @@ Embaixo de cada gráfico, **Ver os números em tabela** mostra os mesmos dados e
 
 Tudo que os visitantes enviam pelo formulário do site chega aqui (e também por e-mail). O número vermelho ao lado de **Mensagens**, no menu, mostra quantas ainda não foram lidas.
 
-![Menu com o aviso de mensagens não lidas](img/05-menu-mensagens.jpg)
+![Menu com o aviso de mensagens não lidas](../../frontend/projects/admin/public/tutorial/img/05-menu-mensagens.jpg)
 
-![Caixa de entrada com uma mensagem aberta](img/11-mensagem.jpg)
+![Caixa de entrada com uma mensagem aberta](../../frontend/projects/admin/public/tutorial/img/11-mensagem.jpg)
 
 1. Clique em **Mensagens** no menu.
 2. Use **Todas**, **Não lidas** e **Lidas** para filtrar, ou a busca por nome, e-mail ou texto.
@@ -76,7 +76,7 @@ As mensagens são apagadas automaticamente depois do prazo escolhido em **Ajuste
 
 ### A lista de obras
 
-![Lista de obras](img/20-obras.jpg)
+![Lista de obras](../../frontend/projects/admin/public/tutorial/img/20-obras.jpg)
 
 - **+ Nova obra** cadastra uma obra.
 - Busque pelo título ou filtre por **Status** e **Série**.
@@ -87,7 +87,7 @@ As mensagens são apagadas automaticamente depois do prazo escolhido em **Ajuste
 
 ### Cadastrar uma obra
 
-![Formulário de nova obra](img/21-obra-nova.jpg)
+![Formulário de nova obra](../../frontend/projects/admin/public/tutorial/img/21-obra-nova.jpg)
 
 1. Clique em **+ Nova obra**.
 2. Em **Dados**, preencha **Título** e **Ano** (obrigatórios), as dimensões em centímetros (altura × largura; profundidade é opcional) e escolha **Série**, **Técnica** e **Categoria**. Se faltar uma opção, cadastre antes em *Séries*, *Técnicas* ou *Categorias* (seção 5).
@@ -101,7 +101,7 @@ As mensagens são apagadas automaticamente depois do prazo escolhido em **Ajuste
 
 ### Escolher uma imagem que já está na Mídia
 
-![Janela Escolher da Mídia](img/23-obra-escolher-midia.jpg)
+![Janela Escolher da Mídia](../../frontend/projects/admin/public/tutorial/img/23-obra-escolher-midia.jpg)
 
 1. Clique em **Escolher da Mídia**.
 2. Busque pelo nome do arquivo e clique nas imagens desejadas (pode marcar várias).
@@ -111,7 +111,7 @@ Essa opção existe em todos os lugares que pedem imagem: obras, exposições, a
 
 ### Editar, traduzir e excluir
 
-![Edição de uma obra](img/22-obra-editar.jpg)
+![Edição de uma obra](../../frontend/projects/admin/public/tutorial/img/22-obra-editar.jpg)
 
 - As abas no topo — **PT (origem)**, **EN** e **ES** — trocam o idioma dos textos. Veja como revisar uma tradução na seção 11.
 - Mudou algo? Clique em **Salvar e publicar**.
@@ -121,9 +121,9 @@ Essa opção existe em todos os lugares que pedem imagem: obras, exposições, a
 
 Toda obra tem **uma série, uma técnica e uma categoria**. As três telas funcionam do mesmo jeito.
 
-![Lista de séries](img/25-series.jpg)
+![Lista de séries](../../frontend/projects/admin/public/tutorial/img/25-series.jpg)
 
-![Cadastrar uma nova série](img/28-serie-nova.jpg)
+![Cadastrar uma nova série](../../frontend/projects/admin/public/tutorial/img/28-serie-nova.jpg)
 
 1. Clique em **+ Nova série** (ou técnica, ou categoria).
 2. Escreva o nome em português. Os nomes em inglês e espanhol são opcionais e **traduzidos à mão** (nomes de série costumam ser títulos próprios). Vazio, o site usa o português.
@@ -133,17 +133,17 @@ Toda obra tem **uma série, uma técnica e uma categoria**. As três telas funci
 
 | Técnicas | Categorias |
 |---|---|
-| ![Técnicas](img/26-tecnicas.jpg) | ![Categorias](img/27-categorias.jpg) |
+| ![Técnicas](../../frontend/projects/admin/public/tutorial/img/26-tecnicas.jpg) | ![Categorias](../../frontend/projects/admin/public/tutorial/img/27-categorias.jpg) |
 
 ## 6. Páginas
 
 Aqui ficam os textos das páginas fixas do site: Início, Sobre, Galeria, Obras disponíveis, Exposições, Ateliê, Imprensa, Contato, Política de Privacidade e Termos de Uso.
 
-![Lista de páginas](img/30-paginas.jpg)
+![Lista de páginas](../../frontend/projects/admin/public/tutorial/img/30-paginas.jpg)
 
 ### Textos da página
 
-![Edição dos textos de uma página](img/31-pagina-editar.jpg)
+![Edição dos textos de uma página](../../frontend/projects/admin/public/tutorial/img/31-pagina-editar.jpg)
 
 1. Clique em **Editar** na página desejada.
 2. Em **Textos**, ajuste o **Título** e a **Introdução** (o texto curto no topo). O endereço da página é fixo.
@@ -154,24 +154,24 @@ Aqui ficam os textos das páginas fixas do site: Início, Sobre, Galeria, Obras 
 
 Início e Sobre são montadas por **seções**: obra em destaque, manifesto, biografia, trajetória, imagem com texto e outros blocos.
 
-![Lista de seções da página Sobre](img/34-pagina-secoes.jpg)
+![Lista de seções da página Sobre](../../frontend/projects/admin/public/tutorial/img/34-pagina-secoes.jpg)
 
 1. Use ↑ ↓ para mudar a ordem dos blocos.
 2. **Ocultar** tira o bloco do site sem apagar (e **Mostrar** traz de volta).
 3. **Editar** abre o bloco; **Excluir** apaga.
 4. **+ Adicionar seção** cria um bloco novo: escolha o **Tipo de bloco**, preencha os campos e clique em **Salvar seção**.
 
-![Nova seção](img/32-pagina-secao.jpg)
+![Nova seção](../../frontend/projects/admin/public/tutorial/img/32-pagina-secao.jpg)
 
-![Edição de uma seção](img/33-pagina-secao-editar.jpg)
+![Edição de uma seção](../../frontend/projects/admin/public/tutorial/img/33-pagina-secao-editar.jpg)
 
 ## 7. Exposições
 
-![Lista de exposições](img/35-exposicoes.jpg)
+![Lista de exposições](../../frontend/projects/admin/public/tutorial/img/35-exposicoes.jpg)
 
 O site separa sozinho as exposições em **Em cartaz**, **Futuras** e **Passadas**, pelas datas.
 
-![Edição de uma exposição](img/36-exposicao-editar.jpg)
+![Edição de uma exposição](../../frontend/projects/admin/public/tutorial/img/36-exposicao-editar.jpg)
 
 1. Clique em **+ Nova exposição** (ou em **Editar**).
 2. **Datas e local:** início (obrigatório), fim (vazio = evento de um dia), nome do local, cidade, país (sigla de 2 letras, como BR ou PT) e o site do local.
@@ -184,9 +184,9 @@ O site separa sozinho as exposições em **Em cartaz**, **Futuras** e **Passadas
 
 A página Ateliê mostra fotos e vídeos do espaço, do processo e dos bastidores, num mosaico.
 
-![Itens do ateliê](img/40-atelie.jpg)
+![Itens do ateliê](../../frontend/projects/admin/public/tutorial/img/40-atelie.jpg)
 
-![Novo item do ateliê](img/41-atelie-novo.jpg)
+![Novo item do ateliê](../../frontend/projects/admin/public/tutorial/img/41-atelie-novo.jpg)
 
 1. Clique em **+ Novo item**.
 2. Escolha o **Tipo** (foto ou vídeo do YouTube), o **Tema** (O espaço, Processo ou Bastidores) e o **Formato no mosaico** (normal, larga ou alta).
@@ -197,9 +197,9 @@ A página Ateliê mostra fotos e vídeos do espaço, do processo e dos bastidore
 
 Matérias, entrevistas, vídeos, links e documentos (como o release ou a biografia em PDF).
 
-![Lista da imprensa](img/45-imprensa.jpg)
+![Lista da imprensa](../../frontend/projects/admin/public/tutorial/img/45-imprensa.jpg)
 
-![Edição de um item de imprensa](img/46-imprensa-editar.jpg)
+![Edição de um item de imprensa](../../frontend/projects/admin/public/tutorial/img/46-imprensa-editar.jpg)
 
 1. Clique em **+ Novo item**.
 2. Escolha o **Tipo** (Matéria, Entrevista, Vídeo, Documento PDF ou Link), o **Veículo** e a **Data de publicação**.
@@ -211,7 +211,7 @@ Matérias, entrevistas, vídeos, links e documentos (como o release ou a biograf
 
 A biblioteca com todas as imagens e PDFs enviados ao site.
 
-![Biblioteca de mídia](img/50-midia.jpg)
+![Biblioteca de mídia](../../frontend/projects/admin/public/tutorial/img/50-midia.jpg)
 
 - **Enviar:** arraste arquivos para a área tracejada ou clique em *selecione arquivos*. Pode enviar vários de uma vez; cada um tem sua barra de progresso.
 - **Buscar e filtrar:** busca pelo nome; **Tudo / Imagens / PDFs**; **Mostrar** (sem uso, sem texto alternativo, com falha); **Onde é usado** (em obras, exposições, ateliê, imprensa, páginas, séries ou SEO).
@@ -219,7 +219,7 @@ A biblioteca com todas as imagens e PDFs enviados ao site.
 
 ### Detalhe de um arquivo
 
-![Detalhe de uma imagem](img/51-midia-detalhe.jpg)
+![Detalhe de uma imagem](../../frontend/projects/admin/public/tutorial/img/51-midia-detalhe.jpg)
 
 Clique num arquivo para ver:
 
@@ -235,7 +235,7 @@ Clique num arquivo para ver:
 
 O site existe em português, inglês e espanhol. O português é a origem; o inglês e o espanhol são traduzidos automaticamente e devem ser **revisados**.
 
-![Central de traduções](img/55-traducoes.jpg)
+![Central de traduções](../../frontend/projects/admin/public/tutorial/img/55-traducoes.jpg)
 
 1. Clique em **Traduções** no menu. O topo mostra quanto de cada idioma já foi revisado.
 2. Escolha o **Idioma** (EN ou ES) e filtre por **Estado**:
@@ -245,7 +245,7 @@ O site existe em português, inglês e espanhol. O português é a origem; o ing
    - ✓ **Revisada**: conferida por você.
 3. Clique em **Revisar** numa linha. Abre o item já na aba do idioma.
 
-![Revisando uma tradução](img/56-traducao-revisar.jpg)
+![Revisando uma tradução](../../frontend/projects/admin/public/tutorial/img/56-traducao-revisar.jpg)
 
 4. Abaixo de cada campo aparece o texto original em português. Corrija o que for preciso.
 5. Clique em **Salvar e publicar**. A tradução passa a *Revisada*.
@@ -257,24 +257,24 @@ Nomes de séries, técnicas e categorias não são traduzidos pela máquina: esc
 
 SEO é como o site aparece no Google e nas prévias de link do WhatsApp, Instagram e outras redes.
 
-![Padrões de SEO](img/60-seo.jpg)
+![Padrões de SEO](../../frontend/projects/admin/public/tutorial/img/60-seo.jpg)
 
 1. **Padrões do site:** o complemento do título (ex.: *“Galeria — Taigo Meireles”*), a descrição padrão e a **imagem ao compartilhar** usada quando a página não tem imagem própria (ideal: horizontal, 1200 × 630 px).
 2. O aviso **Indexação desligada** aparece só no ambiente de testes. No site oficial ela é ligada.
 3. Clique em **Salvar padrões**.
 
-![Páginas do site no SEO](img/62-seo-lista.jpg)
+![Páginas do site no SEO](../../frontend/projects/admin/public/tutorial/img/62-seo-lista.jpg)
 
 4. Em **Páginas do site**, cada página e obra mostra o título e a descrição que o Google recebe, com alertas como *Descrição repetida*, *Descrição curta* ou *Título longo*. Marque **Só com problemas** para ver apenas as que precisam de atenção.
 5. Clique em **Editar** para escrever um texto próprio. Vazio, o painel usa o padrão.
 
-![Editando o SEO de uma página](img/61-seo-editar.jpg)
+![Editando o SEO de uma página](../../frontend/projects/admin/public/tutorial/img/61-seo-editar.jpg)
 
 ## 13. Ajustes
 
 ### Contato
 
-![Ajustes de contato](img/65-contato.jpg)
+![Ajustes de contato](../../frontend/projects/admin/public/tutorial/img/65-contato.jpg)
 
 - **E-mail que recebe as mensagens:** para onde vão as mensagens do formulário (não aparece no site). **Enviar e-mail de teste** confirma que está chegando; salve antes de testar um endereço novo.
 - **WhatsApp:** número com código do país e DDD (ex.: +55 11 99999-9999). Vazio, o botão some do site.
@@ -284,7 +284,7 @@ SEO é como o site aparece no Google e nas prévias de link do WhatsApp, Instagr
 
 ### Respostas automáticas
 
-![Respostas automáticas](img/66-respostas.jpg)
+![Respostas automáticas](../../frontend/projects/admin/public/tutorial/img/66-respostas.jpg)
 
 Quem envia o formulário recebe uma confirmação no idioma em que estava navegando.
 
@@ -295,7 +295,7 @@ Quem envia o formulário recebe uma confirmação no idioma em que estava navega
 
 ### Site
 
-![Ajustes do site](img/67-site.jpg)
+![Ajustes do site](../../frontend/projects/admin/public/tutorial/img/67-site.jpg)
 
 - **Textos do site** por idioma: nome do site, frase do rodapé, avisos de obra vendida e reservada e o texto de *preço sob consulta*.
 - **Obras e preços:** *Mostrar preço só em obras disponíveis* (recomendado ligado) e a cor do fundo da moldura das obras.
@@ -307,9 +307,9 @@ Quem envia o formulário recebe uma confirmação no idioma em que estava navega
 
 ### Convidar outra pessoa
 
-![Administradores](img/70-administradores.jpg)
+![Administradores](../../frontend/projects/admin/public/tutorial/img/70-administradores.jpg)
 
-![Convidar administrador](img/72-convidar.jpg)
+![Convidar administrador](../../frontend/projects/admin/public/tutorial/img/72-convidar.jpg)
 
 1. Em **Administradores**, clique em **+ Convidar administrador**.
 2. Informe **nome** e **e-mail** e clique em **Enviar convite**.
@@ -319,7 +319,7 @@ Todos os administradores têm as mesmas permissões. Você pode desativar ou exc
 
 ### Minha conta
 
-![Minha conta](img/71-minha-conta.jpg)
+![Minha conta](../../frontend/projects/admin/public/tutorial/img/71-minha-conta.jpg)
 
 - **Dados:** seu nome e o e-mail usado para entrar. Clique em **Salvar dados**.
 - **Alterar senha:** digite a senha atual e a nova duas vezes (mínimo de 12 caracteres). Ao trocar, outros navegadores onde você estava conectado são desconectados.
@@ -328,21 +328,21 @@ Todos os administradores têm as mesmas permissões. Você pode desativar ou exc
 
 Tudo o que você cadastra no painel aparece assim para os visitantes.
 
-![Página inicial do site](img/80-site-inicio.jpg)
+![Página inicial do site](../../frontend/projects/admin/public/tutorial/img/80-site-inicio.jpg)
 
-![Galeria de obras](img/81-site-galeria.jpg)
+![Galeria de obras](../../frontend/projects/admin/public/tutorial/img/81-site-galeria.jpg)
 
 A **página da obra** mostra as fotos, os dados, o status, o preço (quando liberado) e os botões para consultar pelo WhatsApp, Instagram ou e-mail.
 
-![Página de uma obra](img/82-site-obra.jpg)
+![Página de uma obra](../../frontend/projects/admin/public/tutorial/img/82-site-obra.jpg)
 
 | Obras disponíveis | Exposições |
 |---|---|
-| ![Obras disponíveis](img/83-site-disponiveis.jpg) | ![Exposições](img/84-site-exposicoes.jpg) |
+| ![Obras disponíveis](../../frontend/projects/admin/public/tutorial/img/83-site-disponiveis.jpg) | ![Exposições](../../frontend/projects/admin/public/tutorial/img/84-site-exposicoes.jpg) |
 
 | Contato | No celular |
 |---|---|
-| ![Página de contato](img/85-site-contato.jpg) | ![Página da obra no celular](img/86-site-celular.jpg) |
+| ![Página de contato](../../frontend/projects/admin/public/tutorial/img/85-site-contato.jpg) | ![Página da obra no celular](../../frontend/projects/admin/public/tutorial/img/86-site-celular.jpg) |
 
 ## Dúvidas frequentes
 

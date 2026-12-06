@@ -13,6 +13,8 @@ interface NavItem {
   link?: string;
   /** Mostra o número de mensagens não lidas. */
   badge?: boolean;
+  /** Página fora do painel (abre em nova aba), ex.: o tutorial. */
+  href?: string;
 }
 
 /** Estrutura do painel (tela 4.0): menu lateral escuro + barra superior. */
@@ -60,6 +62,8 @@ export class Shell {
         { label: 'Minha conta', link: '/minha-conta' },
       ],
     },
+    // Tutorial: página estática em public/tutorial (prints em public/tutorial/img)
+    { title: 'Ajuda', items: [{ label: 'Tutorial do painel', href: '/tutorial/index.html' }] },
   ];
 
   constructor() {

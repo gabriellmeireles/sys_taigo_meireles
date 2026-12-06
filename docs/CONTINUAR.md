@@ -66,7 +66,7 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
   - Correções: `TRUSTED_PROXIES` era ignorado (agora `TrustConfiguredProxies`, lido da configuração); `ContactSettingsSeeder` não sobrescreve mais o painel; site e painel em produção deduzem a API do domínio; comandos `admin:invite` e `media:regenerate`.
   - Testado localmente com a pilha de produção inteira (`taigo.localhost`): HTTPS, redirecionamentos, meta dinâmica, convite + login com cookie seguro, envio de imagem e versões pela fila. Testes: 133 backend, 49 frontend.
 - **Biblioteca de Mídia refinada** — "Substituir arquivo" mantendo os vínculos (`POST admin/media/{id}/replace`), filtro "Onde é usado"; envio de vários arquivos na tela da Mídia; escolher da Mídia em todos os campos de imagem.
-- **Tutorial do painel** — `docs/tutorial/README.md` e `docs/tutorial/index.html` (prints em `docs/tutorial/img/`). Se uma tela mudar, refazer o print e atualizar o texto.
+- **Tutorial do painel** — página em `frontend/projects/admin/public/tutorial/index.html` (prints em `…/tutorial/img/`), publicada com o painel em `admin.taigomeireles.com/tutorial/index.html` e ligada no menu lateral (Ajuda → Tutorial do painel, nova aba; 06/12). Versão em texto: `docs/tutorial/README.md` (usa os mesmos prints). Se uma tela mudar, refazer o print **com nome novo** (o nginx guarda imagens no cache do navegador por 1 ano) e atualizar o texto.
 
 ### Em andamento (04/12/2026) — retomar daqui
 

@@ -14,7 +14,11 @@
         <ul>
           @for (item of group.items; track item.label) {
             <li>
-              @if (item.link) {
+              @if (item.href) {
+                <a [href]="item.href" target="_blank" rel="noopener">
+                  <span>{{ item.label }} <span aria-hidden="true">↗</span><span class="ui-visually-hidden"> (abre em nova aba)</span></span>
+                </a>
+              } @else if (item.link) {
                 <a [routerLink]="item.link" routerLinkActive="is-active" ariaCurrentWhenActive="page">
                   <span>
                     {{ item.label }}
