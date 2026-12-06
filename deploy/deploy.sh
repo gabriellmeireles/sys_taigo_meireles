@@ -58,6 +58,12 @@ for url in "https://api.${domain}/up" "https://${domain}/" "https://admin.${doma
     [ "$code" = 200 ] && break
     sleep 3
   done
+  # Site em manutenção (ligada no painel) responde 503 de propósito: não é erro do deploy
+  if [ "$code" = 503 ] && [ "$url" = "https://${domain}/" ] \
+    && curl -s --max-time 10 "https://api.${domain}/api/v1/public/maintenance" | grep -q '"enabled":true'; then
+    printf '  %-45s %s (manutenção ligada no painel)\n' "$url" "$code"
+    continue
+  fi
   printf '  %-45s %s\n' "$url" "$code"
   [ "$code" = 200 ] || ok=0
 done
