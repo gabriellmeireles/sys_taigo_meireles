@@ -59,7 +59,7 @@ import { MediaPicker } from './media-picker';
                 <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="first" (click)="images.move(i, -1)" [attr.aria-label]="'Mover imagem ' + (i + 1) + ' para cima'">↑</button>
                 <button uiButton="secondary" type="button" class="adm-icon-btn" [disabled]="last" (click)="images.move(i, 1)" [attr.aria-label]="'Mover imagem ' + (i + 1) + ' para baixo'">↓</button>
               }
-              <button uiButton="link" type="button" (click)="images.remove(img.key)">{{ multiple() ? 'Remover' : 'Trocar' }}</button>
+              <button uiButton="link" type="button" (click)="images.remove(img.key)">{{ multiple() || !required() ? 'Remover' : 'Trocar' }}</button>
             </div>
           </li>
         }
