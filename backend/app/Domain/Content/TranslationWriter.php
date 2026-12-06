@@ -5,6 +5,7 @@ namespace App\Domain\Content;
 use App\Domain\Catalog\Slugger;
 use App\Domain\Localization\TranslatableTypes;
 use App\Domain\Localization\TranslationSync;
+use App\Jobs\TranslateEntity;
 use App\Models\Admin;
 use App\Models\Locale;
 use Illuminate\Database\Eloquent\Model;
@@ -23,7 +24,8 @@ class TranslationWriter
     /** @param array<string, array<string, mixed>> $incoming locale => campos */
     public function save(Model $model, array $incoming, ?Admin $by = null): void
     {
-        $def = TranslatableTypes::get(TranslatableTypes::typeOf($model));
+        $type = TranslatableTypes::typeOf($model);
+        $def = TranslatableTypes::get($type);
 
         if (isset($incoming[Locale::SOURCE])) {
             $this->saveLocale($model, $def, Locale::SOURCE, (array) $incoming[Locale::SOURCE]);
@@ -32,6 +34,10 @@ class TranslationWriter
             if ($locale !== Locale::SOURCE && in_array($locale, Locale::ALL, true)
                 && $this->saveLocale($model, $def, $locale, (array) $values)) {
                 $this->sync->markReviewed($model, $locale, $by);
+                if ($def['auto']) {
+                    // Campo apagado neste idioma: volta a ter a tradução automática (não o português)
+                    TranslateEntity::dispatch($type, $model->getKey(), $locale, onlyEmpty: true)->afterCommit();
+                }
             }
         }
         $this->sync->sourceSaved($model);
@@ -49,6 +55,17 @@ class TranslationWriter
             }
         }
 
+        $existing = DB::table($def['table'])->where($def['fk'], $model->getKey())->where('locale_code', $locale)->first();
+
+        if ($locale !== Locale::SOURCE && $def['auto'] && $this->allEmpty($def, $fields, $existing)) {
+            // Tudo apagado neste idioma: volta a ser tradução automática (refeita em sourceSaved)
+            if ($existing && $existing->translation_status === 'manual') {
+                $this->sync->resetToAuto($model, $locale);
+            }
+
+            return false;
+        }
+
         $titleRequired = $def['title_required'] ?? true;
         if ($titleRequired && empty($fields[$def['title']])) {
             return false; // sem título não há tradução (o idioma cai para o de origem)
@@ -57,7 +74,6 @@ class TranslationWriter
             return false; // nada escrito neste idioma
         }
 
-        $existing = DB::table($def['table'])->where($def['fk'], $model->getKey())->where('locale_code', $locale)->first();
         if ($existing && $this->same($existing, $fields)) {
             return false;
         }
@@ -75,6 +91,19 @@ class TranslationWriter
         }
 
         $model->saveTranslation($locale, $fields, 'manual');
+
+        return true;
+    }
+
+    /** Nenhum texto no idioma depois desta gravação (contando os campos que o painel não enviou). */
+    private function allEmpty(array $def, array $fields, ?object $existing): bool
+    {
+        foreach (array_merge($def['fields'], array_keys($def['json'] ?? [])) as $field) {
+            $value = array_key_exists($field, $fields) ? $fields[$field] : ($existing->{$field} ?? null);
+            if (trim((string) $value) !== '') {
+                return false;
+            }
+        }
 
         return true;
     }

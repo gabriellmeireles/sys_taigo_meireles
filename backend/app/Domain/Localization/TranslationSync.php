@@ -156,6 +156,78 @@ class TranslationSync
         return true;
     }
 
+    /**
+     * Completa, com a tradução automática, só os campos que ficaram vazios num idioma
+     * revisado à mão (o administrador apagou o texto). O que foi escrito à mão fica.
+     *
+     * @throws TranslationFailed
+     */
+    public function fillEmpty(Model $model, string $locale): bool
+    {
+        $def = TranslatableTypes::get(TranslatableTypes::typeOf($model));
+        $source = $this->row($def, $model->getKey(), Locale::SOURCE);
+        $current = $this->row($def, $model->getKey(), $locale);
+        if (! $source || ! $current) {
+            return false;
+        }
+
+        $texts = [];
+        foreach ($def['fields'] as $field) {
+            if (trim((string) ($current->{$field} ?? '')) === '' && trim((string) ($source->{$field} ?? '')) !== '') {
+                $texts[$field] = (string) $source->{$field};
+            }
+        }
+        $jsonItems = [];
+        foreach ($def['json'] ?? [] as $field => $key) {
+            $mine = json_decode((string) ($current->{$field} ?? 'null'), true) ?: [];
+            $theirs = json_decode((string) ($source->{$field} ?? 'null'), true) ?: [];
+            if (! $mine && $theirs) {
+                $jsonItems[$field] = $theirs;
+                foreach ($theirs as $i => $item) {
+                    $texts["{$field}.{$i}"] = (string) ($item[$key] ?? '');
+                }
+            }
+        }
+        if (! $texts) {
+            return false;
+        }
+
+        $translated = $this->translator->translate($texts, Locale::SOURCE, $locale);
+        $values = [];
+        foreach ($def['fields'] as $field) {
+            if (array_key_exists($field, $texts) && trim((string) ($translated[$field] ?? '')) !== '') {
+                $values[$field] = $translated[$field];
+            }
+        }
+        foreach ($jsonItems as $field => $items) {
+            $key = $def['json'][$field];
+            foreach ($items as $i => $item) {
+                $items[$i][$key] = $translated["{$field}.{$i}"] ?? $item[$key] ?? null;
+            }
+            $values[$field] = json_encode($items, JSON_UNESCAPED_UNICODE);
+        }
+        if (! $values) {
+            return false;
+        }
+        $this->update($def, $model->getKey(), $locale, $values);
+
+        return true;
+    }
+
+    /**
+     * O administrador apagou todo o texto de um idioma: ele volta a ser automático
+     * e é retraduzido na fila (sourceSaved), em vez de ficar vazio.
+     */
+    public function resetToAuto(Model $model, string $locale): void
+    {
+        $def = TranslatableTypes::get(TranslatableTypes::typeOf($model));
+        $this->update($def, $model->getKey(), $locale, [
+            'translation_status' => 'auto',
+            'is_outdated' => false,
+            'source_hash' => null,
+        ]);
+    }
+
     /** @return string[] idiomas de destino */
     public function targets(): array
     {

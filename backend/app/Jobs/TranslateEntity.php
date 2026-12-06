@@ -21,7 +21,8 @@ class TranslateEntity implements ShouldQueue
     public array $backoff = [15, 60, 300];
     public int $timeout = 120;
 
-    public function __construct(public string $type, public int $id, public string $locale) {}
+    /** $onlyEmpty: completa só os campos apagados de um idioma revisado à mão. */
+    public function __construct(public string $type, public int $id, public string $locale, public bool $onlyEmpty = false) {}
 
     public function handle(TranslationSync $sync, Translator $translator): void
     {
@@ -31,7 +32,12 @@ class TranslateEntity implements ShouldQueue
         }
 
         try {
-            $sync->translate($model, $this->locale);
+            $done = $this->onlyEmpty
+                ? $sync->fillEmpty($model, $this->locale)
+                : $sync->translate($model, $this->locale);
+            if (! $done && $this->onlyEmpty) {
+                return;
+            }
             $this->integration('active', $translator->name(), null);
         } catch (TranslationFailed $e) {
             // Serviço fora do ar: registra para o painel e tenta de novo mais tarde,

@@ -54,6 +54,34 @@ class ContentTest extends TestCase
         ]])->assertOk()->assertJsonPath('data.translation_states.es', 'manual');
     }
 
+    public function test_texto_apagado_num_idioma_volta_para_a_traducao_automatica(): void
+    {
+        $pt = ['title' => 'Sobre', 'intro' => 'Pintor brasileiro.', 'body' => 'Vive em Goiânia.'];
+        $this->fromPanel()->putJson(self::ADMIN.'/pages/about', ['translations' => ['pt-BR' => $pt]])->assertOk();
+
+        // Escreve à mão no inglês e depois apaga a introdução
+        $this->fromPanel()->putJson(self::ADMIN.'/pages/about', ['translations' => [
+            'pt-BR' => $pt, 'en' => ['title' => 'About the artist', 'intro' => 'Brazilian painter.', 'body' => 'Lives in Goiânia.'],
+        ]])->assertOk();
+        $this->fromPanel()->putJson(self::ADMIN.'/pages/about', ['translations' => [
+            'pt-BR' => $pt, 'en' => ['title' => 'About the artist', 'intro' => '', 'body' => 'Lives in Goiânia.'],
+        ]])->assertOk()->assertJsonPath('data.translation_states.en', 'manual');
+
+        // O campo apagado recebe a tradução automática; o resto escrito à mão fica
+        $this->getJson(self::PUB.'/pages/about?locale=en')->assertOk()
+            ->assertJsonPath('data.title', 'About the artist')
+            ->assertJsonPath('data.intro', '[en] Pintor brasileiro.')
+            ->assertJsonPath('data.body', 'Lives in Goiânia.');
+
+        // Apagou tudo do idioma: volta a ser automático por inteiro
+        $empty = array_fill_keys(['title', 'intro', 'body', 'seo_title', 'seo_description'], ''); // o que o painel envia
+        $this->fromPanel()->putJson(self::ADMIN.'/pages/about', ['translations' => ['pt-BR' => $pt, 'en' => $empty]])
+            ->assertOk()->assertJsonPath('data.translation_states.en', 'auto');
+        $this->getJson(self::PUB.'/pages/about?locale=en')->assertOk()
+            ->assertJsonPath('data.title', '[en] Sobre')
+            ->assertJsonPath('data.body', '[en] Vive em Goiânia.');
+    }
+
     public function test_secoes_do_sobre_com_imagens_ordem_e_linha_do_tempo_traduzida(): void
     {
         $img = $this->makeImage();
