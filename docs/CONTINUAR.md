@@ -128,6 +128,8 @@ Detalhes em `docs/09-decisoes-e-pendencias.md`.
 - Preços opcionais, obrigatórios com "exibir preço" ligado; preço só aparece para obras disponíveis.
 - Upload até 30 MB (JPG, PNG, TIFF, WebP); original privado; versões 480/960/1600/2400 WebP+JPEG e 1200×630; sem marca d'água.
 - Tradução automática: LibreTranslate (trocável); nomes de séries/técnicas/categorias traduzidos à mão.
+- Texto apagado em EN/ES (06/12): campo apagado num idioma revisado recebe a tradução automática só nele (`TranslationSync::fillEmpty`, job `TranslateEntity` com `onlyEmpty`); idioma todo apagado volta a ser automático (`resetToAuto`) e é retraduzido. Antes, o campo ficava vazio e o site mostrava o português. Páginas que já estavam assim só mudam ao salvar de novo ou retraduzir.
+- Imagens da obra: o editor não salva enquanto alguma imagem está enviando ou processando (aviso "Aguarde…"); imagem com falha não é gravada; o site só mostra a obra com a imagem principal pronta.
 - Sessão do painel expira após 1 h; tokens de senha 60 min, convite 72 h.
 - Mensagens de contato apagadas após 24 meses (`site_settings.message_retention_days = 730`).
 - Sem banner de cookies; fontes locais; YouTube só após clique.
