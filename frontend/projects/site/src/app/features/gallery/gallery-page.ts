@@ -97,8 +97,10 @@ export class GalleryPage {
         selected: s.status,
       });
     }
-    // Grupo com uma opção só não ajuda a filtrar (a menos que já esteja em uso)
-    return groups.filter((g) => g.options.length > 1 || g.selected.length > 0);
+    // Séries, categorias e técnicas aparecem sempre que houver opção (mostram o que existe no acervo).
+    // Ano e situação com uma opção só não ajudam a filtrar (a menos que já estejam em uso).
+    const always: Group[] = ['category', 'technique', 'series'];
+    return groups.filter((g) => g.selected.length > 0 || g.options.length > (always.includes(g.key) ? 0 : 1));
   });
 
   /** Chips dos filtros ativos, com o nome no idioma atual. */
