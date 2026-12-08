@@ -56,14 +56,19 @@ import { NAV_PAGES } from './site-header';
     </div>
     <div class="ui-container tm-footer__legal">
       <span>© {{ year }} Taigo Meireles. {{ i18n.t('footer.rights') }}</span>
-      <span>
-        <a [routerLink]="config.pagePath('privacy', i18n.locale())">{{ i18n.t('footer.privacy') }}</a>
-        ·
-        <a [routerLink]="config.pagePath('terms', i18n.locale())">{{ i18n.t('footer.terms') }}</a>
-        @if (config.data().geoip_attribution) {
-          · <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>
-        }
-      </span>
+      <div class="tm-footer__end">
+        <span class="tm-footer__links">
+          <a [routerLink]="config.pagePath('privacy', i18n.locale())">{{ i18n.t('footer.privacy') }}</a>
+          ·
+          <a [routerLink]="config.pagePath('terms', i18n.locale())">{{ i18n.t('footer.terms') }}</a>
+          @if (config.data().geoip_attribution) {
+            · <a href="https://db-ip.com" target="_blank" rel="noopener">IP Geolocation by DB-IP</a>
+          }
+        </span>
+        <a class="tm-footer__dev" href="https://be2in.com.br" target="_blank" rel="noopener">
+          <img src="/img/developed-by-be2in.png" alt="Developed by be2in" width="192" height="27" loading="lazy" />
+        </a>
+      </div>
     </div>
   `,
   styles: `
@@ -89,6 +94,12 @@ import { NAV_PAGES } from './site-header';
       font-size: var(--fs-caption); color: var(--color-stone);
     }
     .tm-footer__legal a { color: inherit; }
+    .tm-footer__legal { align-items: flex-start; }
+    /* Canto inferior direito: links legais e, logo abaixo, a assinatura de quem desenvolveu */
+    .tm-footer__end { display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-3); margin-left: auto; text-align: right; }
+    .tm-footer__dev { display: inline-flex; opacity: 0.8; transition: opacity 0.2s; }
+    .tm-footer__dev:hover, .tm-footer__dev:focus-visible { opacity: 1; }
+    .tm-footer__dev img { width: 144px; height: auto; }
   `,
 })
 export class SiteFooter {
