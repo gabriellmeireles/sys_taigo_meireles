@@ -3,6 +3,10 @@
     <a routerLink="/obras" class="ui-body-sm">← Obras</a>
     <h1>{{ artworkId() ? (sourceTranslation().title || 'Editar obra') : 'Nova obra' }}</h1>
   </div>
+  <!-- Depois de salvar, já cadastra a próxima sem voltar à lista -->
+  @if (artworkId()) {
+    <a routerLink="/obras/nova" uiButton="primary">+ Nova obra</a>
+  }
 </div>
 
 @if (loadError()) {
