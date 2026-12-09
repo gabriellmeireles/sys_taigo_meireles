@@ -51,7 +51,7 @@ git config credential.https://github.com.helper '!gh auth git-credential'
 | Segurança (cabeçalhos, limites de imagem, nginx) e decisões de produção/hospedagem (P-15) | Pronta | `2423114`, `a958e0f` |
 | Logos novos (cabeçalho, rodapé com Ateliê, e-mails), rodapé com direitos reservados e modo manutenção pelo painel — publicados em 05/12 | Pronta | `51b2f28`, `bfa4077` |
 | 10a — Kit de publicação (`deploy/`): Docker de produção com Caddy (HTTPS), scripts de servidor, deploy e backup; testado localmente | Pronta | `ce73733` |
-| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** — **site no ar** em https://taigomeireles.com (04/12, com `noindex`; **em manutenção desde 06/12, ligada de propósito pelo usuário** — desligar em Ajustes → Manutenção quando liberar); e-mail e administrador prontos; falta conteúdo real e desligar a senha do SSH | — |
+| **10b — Contratar o VPS e publicar** (seguir `deploy/README.md`) | **Em andamento** — **site no ar** em https://taigomeireles.com (04/12, com `noindex`; **em manutenção desde 06/12, ligada de propósito pelo usuário** — desligar em Ajustes → Manutenção quando liberar); e-mail e administrador prontos; falta conteúdo real, publicar o editor visual (`b77311e`) e desligar a senha do SSH | — |
 
 Documento de especificação também no claude.ai (conta do projeto): "Plataforma Taigo Meireles — Especificação V1" — https://claude.ai/artifact/HnmUrziVYLaM1g9UCwsvHe
 
@@ -68,7 +68,7 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
 - **Biblioteca de Mídia refinada** — "Substituir arquivo" mantendo os vínculos (`POST admin/media/{id}/replace`), filtro "Onde é usado"; envio de vários arquivos na tela da Mídia; escolher da Mídia em todos os campos de imagem.
 - **Tutorial do painel** — página em `frontend/projects/admin/public/tutorial/index.html` (prints em `…/tutorial/img/`), publicada com o painel em `admin.taigomeireles.com/tutorial/index.html` e ligada no menu lateral (Ajuda → Tutorial do painel, nova aba; 06/12). Versão em texto: `docs/tutorial/README.md` (usa os mesmos prints). Se uma tela mudar, refazer o print **com nome novo** (o nginx guarda imagens no cache do navegador por 1 ano) e atualizar o texto.
 
-### Em andamento (04/12/2026) — retomar daqui
+### Em andamento (04–09/12/2026) — retomar daqui
 
 - **VPS:** `vps13169.integrator.host` — IPv4 `184.107.166.175`, IPv6 `2607:f748:c2:113:1c00:58ff:fe00:b59`. Ubuntu 24.04.5, 4 núcleos, 5,8 GB, 99 GB.
 - **Passo 2 feito (04/12):** chave SSH copiada para o root; `server-setup.sh` rodado (Docker 29, Compose, firewall 22/80/443, fail2ban, swap 2 GB, sysstat, fuso America/Sao_Paulo, atualizações automáticas); usuário `deploy` entra pela chave e usa o Docker; `/srv/taigo` e `/srv/backups` criados. SSH com chave funcionando para root e deploy (`/etc/ssh/sshd_config.d/00-sem-senha.conf` controla a senha — ver o aviso abaixo).
@@ -94,10 +94,13 @@ Documento de especificação também no claude.ai (conta do projeto): "Plataform
   - ✓ **SPF** (04/12): `v=spf1 include:zohomail.com include:spf.brevo.com ~all` — único SPF do domínio.
   - ✓ Chave SMTP da Brevo no `backend/.env` do servidor (login `…@smtp-brevo.com`), 04/12.
 - **Passo 5 feito (04/12):** `/srv/taigo` clonado; `deploy/.env` e `backend/.env` gerados (`init-env.sh taigomeireles.com contato@taigomeireles.com`); `deploy.sh --no-pull` ok. Certificados Let's Encrypt emitidos para `taigomeireles.com`, `www`, `admin`, `api`. Conferido: site, painel e API respondem 200 por IPv4 e IPv6; `www`→raiz e `http`→`https`; `noindex` e `robots.txt` bloqueando (SITE_INDEXABLE=false); cabeçalhos de segurança. Memória ~1,1 GB de 5,8 GB. `deploy.sh` agora espera até 60 s na conferência (antes dava `000` enquanto os certificados saíam).
-- **Próximo:**
-  1. Completar o DNS de e-mail (lista acima) e pôr a chave SMTP da Brevo no servidor: `ssh deploy@184.107.166.175`, `nano /srv/taigo/backend/.env` → `MAIL_USERNAME` (login SMTP da Brevo) e `MAIL_PASSWORD` (chave SMTP), depois `cd /srv/taigo && bash deploy/deploy.sh --no-pull`.
-  2. Passo 6 — primeiro administrador: `cd /srv/taigo && docker compose -f deploy/compose.yml --env-file deploy/.env exec api php artisan admin:invite contato@taigomeireles.com "Taigo Meireles"` (sem e-mail pronto: `--link`).
-  3. Desligar de novo a senha do SSH depois de cadastrar a chave do outro computador (aviso acima).
+- **Sessão de 08–09/12 — retomar daqui:**
+  - **Editor visual dos textos (Tiptap), commit `b77311e`, ainda NÃO publicado no servidor.** Detalhes na seção 4 ("Conteúdos"). Testado localmente (painel, site, tradução real EN/ES); os atalhos digitados (`## `, `- `, `1. `, `> ` no começo da linha) não puderam ser testados pela automação — conferir à mão na primeira vez. Decisão do usuário: Introdução das páginas fica no modo curto (só negrito, itálico, quebra de linha); Texto no modo completo.
+  - **Publicar:** `ssh deploy@184.107.166.175`, `cd /srv/taigo && bash deploy/deploy.sh` (puxa o `main`, instala o Tiptap pelo `package-lock`, recompila site e painel). Depois, no painel no ar, abrir uma página e conferir o editor.
+  - **SSH bloqueado na rede do computador `3CR6423`** (09/12): a porta 22 abre, mas a troca de dados do SSH trava — o mesmo acontece com o GitHub na 22 (na 443 passa). Não é a VPS. Daqui só dá para publicar trocando de rede (roteador do celular, casa) ou pelo console da VPS no painel da Integrator.
+  - **⚠ Ainda pendente: desligar a senha do SSH** (comando acima). Confirmar antes que a chave do outro computador já foi cadastrada.
+  - Ambiente local: depois de um `git pull` com migração nova, rodar `docker compose exec api php artisan migrate` (em 09/12 o site local dava 500 em `/public/maintenance` por falta da migração da manutenção). Depois de instalar pacotes npm, `bash scripts/restart-frontend.sh`.
+- **Feito em 04–06/12 (antes era "Próximo"):** DNS de e-mail, chave SMTP da Brevo no servidor e primeiro administrador.
 - Domínios dos 3 WordPress e se precisam migrar: só quando chegar o item 12.
 
 ### Falta (etapa 10b — publicar), na ordem
