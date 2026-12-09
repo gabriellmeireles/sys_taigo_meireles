@@ -9,7 +9,8 @@ Guia passo a passo para quem cuida do site: cadastrar obras, escrever os textos,
 - **O português é a língua de origem.** Você escreve tudo em português; o painel gera o inglês e o espanhol automaticamente, e você pode revisar.
 - **Salvar publica na hora.** Não existe rascunho: ao clicar em *Salvar* ou *Salvar e publicar*, o site já mostra a mudança.
 - **Campos com \*** são obrigatórios. Os textos cinza abaixo de cada campo explicam o que vai nele.
-- **Textos longos** (descrições, biografia) aceitam formatação simples: uma linha em branco separa parágrafos; uma linha começando com `## ` vira título, `### ` subtítulo e `- ` item de lista.
+- **Textos longos** (descrições, biografia, apresentação) usam um **editor visual**: o texto já aparece formatado enquanto você escreve. Barra de botões: **N** (negrito), *I* (itálico), link, **T** (título), **T** pequeno (subtítulo), lista, lista numerada, citação, desfazer e refazer. Selecione o trecho e clique no botão. **Enter** abre outro parágrafo e **Shift+Enter** quebra a linha. Atalhos: Ctrl+B, Ctrl+I, Ctrl+K (link), Ctrl+Z (desfazer). Para um link, selecione o texto, clique no botão de link e digite o endereço (`site.com.br`, um e-mail ou um caminho do site, como `/pt/contato`).
+- **Textos curtos** (resumos, legendas, citações, introduções e marcos da linha do tempo) aceitam só negrito, itálico e quebra de linha (Enter).
 - **Imagens:** JPG, PNG, TIFF ou WebP, até 30 MB cada. O painel guarda o original sem mexer e cria versões leves para o site.
 - **Por segurança**, a sessão termina depois de 1 hora sem uso. É só entrar de novo.
 

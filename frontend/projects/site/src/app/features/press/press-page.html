@@ -1,7 +1,7 @@
 <section class="ui-container tm-press">
   <header class="tm-press__head">
     <h1>{{ page()?.title ?? config.pageTitle('press', i18n.locale()) }}</h1>
-    @if (page()?.intro) { <p class="ui-body-lg ui-muted">{{ page()!.intro }}</p> }
+    @if (page()?.intro) { <p class="ui-body-lg ui-muted"><ui-inline-text [text]="page()!.intro" /></p> }
   </header>
 
   @if (error()) {
@@ -36,7 +36,7 @@
             <div class="tm-press__body">
               @if (item.outlet_name) { <p class="ui-eyebrow">{{ item.outlet_name }}</p> }
               <h2 class="tm-press__title">{{ item.title }}</h2>
-              @if (item.summary) { <p>{{ item.summary }}</p> }
+              @if (item.summary) { <p><ui-inline-text [text]="item.summary" /></p> }
               @if (item.video) {
                 <tm-youtube-facade class="tm-press__video" [videoId]="item.video.youtube_id" [title]="item.title" />
               }
@@ -67,7 +67,7 @@
               } @else {
                 <span>{{ k.title }}</span>
               }
-              @if (k.summary) { <p class="ui-caption">{{ k.summary }}</p> }
+              @if (k.summary) { <p class="ui-caption"><ui-inline-text [text]="k.summary" /></p> }
             </li>
           }
         </ul>

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton, UiSkeleton, UiState } from '@tm/ui';
+import { UiButton, UiSkeleton, UiState, UiInlineText } from '@tm/ui';
 import type { PageData, PressData, PressItem, PressType } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n, LOCALE_NAMES, TextKey } from '../../core/i18n';
@@ -16,7 +16,7 @@ const TYPES: PressType[] = ['article', 'interview', 'video', 'document', 'link']
 @Component({
   selector: 'tm-press-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, Icon, YoutubeFacade],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, Icon, YoutubeFacade, UiInlineText],
   templateUrl: './press-page.html',
   styleUrl: './press-page.scss',
 })

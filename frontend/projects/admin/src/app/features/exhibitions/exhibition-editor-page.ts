@@ -8,13 +8,14 @@ import { errorMessage, fieldErrors } from '../../core/api/errors';
 import { ArtworkListItem, LOCALES, Locale, Media } from '../../core/api/models';
 import { HasUnsavedChanges } from '../../core/auth/guards';
 import { ImageField } from '../../shared/image-field';
+import { TextEditor } from '../../shared/text-editor/text-editor';
 import { LocaleBar, LocalizedForm } from '../../shared/localized-form';
 
 /** Tela 4.9 — Editor de exposição. */
 @Component({
   selector: 'adm-exhibition-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState, ImageField, LocaleBar],
+  imports: [TextEditor, ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState, ImageField, LocaleBar],
   templateUrl: './exhibition-editor-page.html',
 })
 export class ExhibitionEditorPage implements HasUnsavedChanges {

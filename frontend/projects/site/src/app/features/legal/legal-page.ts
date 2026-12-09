@@ -1,11 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
-import { UiButton, UiSkeleton, UiState } from '@tm/ui';
+import { UiButton, UiSkeleton, UiState, UiRichText, UiInlineText, parseTextBlocks } from '@tm/ui';
 import type { PageData, PageKey } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n } from '../../core/i18n';
 import { SiteConfig } from '../../core/site-config';
 import { formatDate } from '../../shared/dates';
-import { TextBlocks, parseTextBlocks } from '../../shared/text-blocks';
 
 /**
  * Política de Privacidade e Termos de Uso (docs/02 §3.10): texto longo com índice de âncoras
@@ -14,7 +13,7 @@ import { TextBlocks, parseTextBlocks } from '../../shared/text-blocks';
 @Component({
   selector: 'tm-legal-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [UiButton, UiSkeleton, UiState, TextBlocks],
+  imports: [UiButton, UiSkeleton, UiState, UiRichText, UiInlineText],
   template: `
     <article class="ui-container tm-legal">
       @if (error()) {
@@ -29,7 +28,7 @@ import { TextBlocks, parseTextBlocks } from '../../shared/text-blocks';
         <header class="tm-legal__head">
           <h1>{{ page()!.title }}</h1>
           @if (updated()) { <p class="ui-muted">{{ updated() }}</p> }
-          @if (page()!.intro) { <p class="ui-body-lg">{{ page()!.intro }}</p> }
+          @if (page()!.intro) { <p class="ui-body-lg"><ui-inline-text [text]="page()!.intro" /></p> }
         </header>
         <div class="tm-legal__layout">
           @if (toc().length > 1) {
@@ -44,7 +43,7 @@ import { TextBlocks, parseTextBlocks } from '../../shared/text-blocks';
           }
           <div class="tm-legal__body">
             @if (page()!.body) {
-              <tm-text class="ui-prose" [text]="page()!.body" />
+              <ui-rich-text class="ui-prose" [text]="page()!.body" />
             } @else {
               <p class="ui-muted">{{ i18n.t('legal.empty') }}</p>
             }

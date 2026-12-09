@@ -41,6 +41,7 @@ import {
 } from '../../core/api/models';
 import { HasUnsavedChanges } from '../../core/auth/guards';
 import { MediaPicker } from '../../shared/media-picker';
+import { TextEditor } from '../../shared/text-editor/text-editor';
 import { ACCEPTED_TYPES, ImageUploads, MAX_UPLOAD_MB } from './image-uploads';
 
 type TranslationForm = FormGroup<{
@@ -56,7 +57,7 @@ type TranslationForm = FormGroup<{
 @Component({
   selector: 'adm-artwork-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
+  imports: [TextEditor, 
     ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiProgress,
     UiSkeleton, UiState, UiTranslationBadge, MediaPicker,
   ],

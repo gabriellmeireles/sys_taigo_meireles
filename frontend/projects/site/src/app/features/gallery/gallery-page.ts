@@ -4,7 +4,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { type SiteLocale, UiButton, UiChip, UiSkeleton, UiState } from '@tm/ui';
+import { type SiteLocale, UiButton, UiChip, UiSkeleton, UiState, UiInlineText } from '@tm/ui';
 import { Observable, Subject, Subscription, debounceTime, distinctUntilChanged, forkJoin, map, of } from 'rxjs';
 import type { ArtworkCardData, FilterOptions, PageData, Paginated } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
@@ -46,7 +46,7 @@ type Group = 'category' | 'technique' | 'series' | 'year' | 'status';
 @Component({
   selector: 'tm-gallery-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiChip, UiSkeleton, UiState, ArtworkTile, DirectChannels, Icon, FilterDropdown, FilterOptionsList],
+  imports: [RouterLink, UiButton, UiChip, UiSkeleton, UiState, ArtworkTile, DirectChannels, Icon, FilterDropdown, FilterOptionsList, UiInlineText],
   templateUrl: './gallery-page.html',
   styleUrl: './gallery-page.scss',
 })

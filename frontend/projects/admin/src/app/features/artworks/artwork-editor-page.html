@@ -96,9 +96,9 @@
       <div class="adm-fields" [formGroup]="tGroup()" style="margin-top: var(--space-5)">
         <ng-container>
           <ui-form-field class="adm-span-2" [label]="'Descrição' + (locale() === 'pt-BR' ? '' : ' (' + localeLabels[locale()] + ')')"
-                         hint="Texto sobre a obra. Separe parágrafos com uma linha em branco."
+                         hint="Texto sobre a obra. Enter abre outro parágrafo; Shift+Enter quebra a linha. Para link, selecione o trecho e clique no botão de link."
                          [error]="err('translations.' + locale() + '.description')">
-            <textarea uiInput formControlName="description" rows="6" maxlength="20000"></textarea>
+            <adm-text-editor formControlName="description" [rows]="6" />
           </ui-form-field>
           @if (locale() !== 'pt-BR' && sourceTranslation().description) {
             <p class="adm-source-text adm-span-2">Original: {{ sourceTranslation().description }}</p>

@@ -2,6 +2,7 @@
 
 namespace Tests\Unit;
 
+use App\Domain\Content\FormattedText;
 use App\Domain\Localization\LibreTranslateTranslator;
 use App\Domain\Localization\TranslationFailed;
 use Illuminate\Http\Client\Request;
@@ -21,7 +22,76 @@ class LibreTranslateTranslatorTest extends TestCase
 
         $this->assertSame(['title' => 'Tiger I', 'description' => 'Oil on canvas.'], $out);
         Http::assertSent(fn (Request $r) => $r['source'] === 'pt' && $r['target'] === 'en'
-            && $r['q'] === ['Tigre I', 'Óleo sobre tela.'] && $r['format'] === 'text');
+            && $r['q'] === ['Tigre I', 'Óleo sobre tela.'] && $r['format'] === 'html');
+    }
+
+    public function test_mantem_titulos_listas_paragrafos_negrito_e_italico(): void
+    {
+        // Respostas como as do LibreTranslate real: espaços dentro das tags e entidades HTML
+        Http::fake(['lt.test/translate' => Http::response(['translatedText' => [
+            'Taigo is a <b> visual artist</b> &amp; painter.',
+            'He lives in <i>São Paulo</i>.',
+            'Training',
+            '<b>Oil</b> painting',
+            'Drawing',
+        ]])]);
+
+        $out = (new LibreTranslateTranslator('http://lt.test'))->translate(['body' => implode("\n", [
+            'Taigo é um **artista plástico** & pintor.',
+            'Vive em *São Paulo*.',
+            '',
+            '## Formação',
+            '- Pintura a **óleo**',
+            '- Desenho',
+        ])], 'pt-BR', 'en');
+
+        $this->assertSame(implode("\n", [
+            'Taigo is a **visual artist** & painter.',
+            'He lives in *São Paulo*.',
+            '',
+            '## Training',
+            '- **Oil** painting',
+            '- Drawing',
+        ]), $out['body']);
+        Http::assertSent(fn (Request $r) => $r['q'] === [
+            'Taigo é um <b>artista plástico</b> &amp; pintor.',
+            'Vive em <i>São Paulo</i>.',
+            'Formação',
+            'Pintura a <b>óleo</b>',
+            'Desenho',
+        ]);
+    }
+
+    public function test_texto_simples_sai_sem_marcadores(): void
+    {
+        $this->assertSame("Título\nUm *x* e\n2 * 3", FormattedText::plain("## Título\n- Um \\*x\\* e\n2 * 3"));
+        $this->assertSame("Título\nUm forte e leve.", FormattedText::plain("## Título\n- Um **forte** e *leve*."));
+        $this->assertSame("Veja o site.\num\nPintar", FormattedText::plain("Veja [o site](https://a.com/?x=1&y=2).\n1. um\n> Pintar"));
+    }
+
+    public function test_mantem_links_listas_numeradas_e_citacoes(): void
+    {
+        Http::fake(['lt.test/translate' => Http::response(['translatedText' => [
+            'See <a href="https://a.com/?x=1&amp;y=2"> the <b>site</b></a>.',
+            'first',
+            'To paint is to <i>remember</i>.',
+        ]])]);
+
+        $out = (new LibreTranslateTranslator('http://lt.test'))->translate(['body' => implode("\n", [
+            'Veja [o **site**](https://a.com/?x=1&y=2).',
+            '1. primeiro',
+            '> Pintar é *lembrar*.',
+            '>',
+        ])], 'pt-BR', 'en');
+
+        $this->assertSame(implode("\n", [
+            'See [the **site**](https://a.com/?x=1&y=2).',
+            '1. first',
+            '> To paint is to *remember*.',
+            '>',
+        ]), $out['body']);
+        Http::assertSent(fn (Request $r) => $r['q'][0] === 'Veja <a href="https://a.com/?x=1&amp;y=2">o <b>site</b></a>.'
+            && $r['q'][1] === 'primeiro' && $r['q'][2] === 'Pintar é <i>lembrar</i>.');
     }
 
     public function test_erro_do_servico_vira_falha_de_traducao(): void

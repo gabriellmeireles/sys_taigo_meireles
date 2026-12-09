@@ -56,8 +56,12 @@
           <ui-form-field [label]="uses().heading!"><input uiInput type="text" formControlName="heading" maxlength="250" /></ui-form-field>
         }
         @if (uses().body) {
-          <ui-form-field [label]="uses().body!" hint="Linha em branco separa parágrafos.">
-            <textarea uiInput formControlName="body" rows="5" maxlength="20000"></textarea>
+          <ui-form-field [label]="uses().body!" [hint]="inlineBody() ? 'Negrito e itálico pela barra (ou Ctrl+B / Ctrl+I). Enter quebra a linha.' : 'Enter abre outro parágrafo; Shift+Enter quebra a linha. Para link, selecione o trecho e clique no botão de link.'">
+            @if (inlineBody()) {
+              <adm-text-editor formControlName="body" [inline]="true" [rows]="5" />
+            } @else {
+              <adm-text-editor formControlName="body" [rows]="5" />
+            }
           </ui-form-field>
         }
         @if (uses().attribution) {
@@ -75,8 +79,8 @@
               <li>
                 <input class="ui-input adm-timeline__year" type="text" [value]="row.year" maxlength="20" placeholder="Ano"
                        [attr.aria-label]="'Ano do marco ' + (i + 1)" (input)="setRow(i, 'year', $any($event.target).value)" />
-                <textarea class="ui-input" rows="2" maxlength="1000" [value]="row.text" placeholder="O que aconteceu"
-                          [attr.aria-label]="'Texto do marco ' + (i + 1)" (input)="setRow(i, 'text', $any($event.target).value)"></textarea>
+                <adm-text-editor class="adm-timeline__text" [inline]="true" [rows]="2" [text]="row.text" [ariaLabel]="'Texto do marco ' + (i + 1)"
+                                 (textChange)="setRow(i, 'text', $event)" />
                 <button uiButton="link" type="button" (click)="removeRow(i)">Remover</button>
               </li>
             }

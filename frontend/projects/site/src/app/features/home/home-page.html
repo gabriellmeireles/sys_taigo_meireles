@@ -35,7 +35,7 @@
   @if (manifesto(); as m) {
     <section class="ui-container ui-section tm-manifesto">
       <blockquote>
-        <p class="tm-manifesto__quote">{{ m.body || m.heading }}</p>
+        <p class="tm-manifesto__quote"><ui-inline-text [text]="m.body || m.heading" /></p>
         @if (m.attribution) {
           <footer class="ui-muted">— {{ m.attribution }}</footer>
         }
@@ -52,7 +52,7 @@
       <div class="ui-stack">
         <p class="ui-eyebrow">{{ i18n.t('home.about') }}</p>
         @if (s.heading) { <h2>{{ s.heading }}</h2> }
-        @if (s.body) { <p class="ui-body-lg">{{ s.body }}</p> }
+        @if (s.body) { <ui-rich-text class="ui-body-lg" [text]="s.body" /> }
         <a uiButton="link" [routerLink]="path('about')">{{ s.cta_label || i18n.t('home.aboutCta') }} →</a>
       </div>
     </section>

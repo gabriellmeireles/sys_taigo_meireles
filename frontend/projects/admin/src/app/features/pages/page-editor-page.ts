@@ -1,13 +1,14 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { ToastService, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState } from '@tm/ui';
+import { ToastService, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState, plainText } from '@tm/ui';
 import { SITE_URL } from '../../core/api/api-config';
 import { ContentApi, PageData, PageField, PageSectionData, SECTION_LABELS } from '../../core/api/content.api';
 import { errorMessage, fieldErrors } from '../../core/api/errors';
 import { LOCALES, Locale } from '../../core/api/models';
 import { HasUnsavedChanges } from '../../core/auth/guards';
 import { LocaleBar, LocalizedForm } from '../../shared/localized-form';
+import { TextEditor } from '../../shared/text-editor/text-editor';
 import { SectionEditor } from './section-editor';
 
 /** Páginas cujo corpo é texto longo (com títulos ##). */
@@ -17,7 +18,7 @@ const LONG_BODY = ['privacy', 'terms'];
 @Component({
   selector: 'adm-page-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState, LocaleBar, SectionEditor],
+  imports: [TextEditor, ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState, LocaleBar, SectionEditor],
   templateUrl: './page-editor-page.html',
 })
 export class PageEditorPage implements HasUnsavedChanges {
@@ -157,7 +158,8 @@ export class PageEditorPage implements HasUnsavedChanges {
   protected preview(s: PageSectionData): string {
     const t = s.translations['pt-BR'];
     if (s.section_type === 'hero_artwork') return s.artwork ? `${s.artwork.title} (${s.artwork.year})` : 'Sem obra';
-    const text = t?.heading || t?.body || (t?.items?.length ? `${t.items.length} marco(s)` : '');
+    const text = plainText(t?.heading || t?.body || (t?.items?.length ? `${t.items.length} marco(s)` : ''))
+      .replace(/^\s*(#{2,3}|[-•])\s+/gm, '').replace(/\s+/g, ' ').trim();
     return text ? (text.length > 90 ? text.slice(0, 90) + '…' : text) : '(sem texto)';
   }
 }

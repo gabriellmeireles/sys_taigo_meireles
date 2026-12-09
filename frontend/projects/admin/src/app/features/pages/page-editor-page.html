@@ -20,13 +20,13 @@
                      [hint]="'Endereço: /' + (tab() === 'pt-BR' ? 'pt' : tab()) + '/' + (page()!.translations[tab()]?.slug ?? '') + ' (fixo)'">
         <input uiInput type="text" formControlName="title" maxlength="200" />
       </ui-form-field>
-      <ui-form-field label="Introdução" [error]="err('intro')" hint="Texto curto no topo da página.">
-        <textarea uiInput formControlName="intro" rows="3" maxlength="5000"></textarea>
+      <ui-form-field label="Introdução" [error]="err('intro')" hint="Texto curto no topo da página. Negrito e itálico pela barra (ou Ctrl+B / Ctrl+I). Enter quebra a linha.">
+        <adm-text-editor formControlName="intro" [inline]="true" [rows]="3" />
       </ui-form-field>
       @if (longBody() || page()!.key === 'about') {
         <ui-form-field label="Texto" [error]="err('body')"
-                       hint="Linha em branco separa parágrafos. Comece a linha com ## para um título, ### para subtítulo e - para lista.">
-          <textarea uiInput formControlName="body" [rows]="longBody() ? 20 : 8" maxlength="100000"></textarea>
+                       hint="Enter abre outro parágrafo; Shift+Enter quebra a linha. Para link, selecione o trecho e clique no botão de link.">
+          <adm-text-editor formControlName="body" [rows]="longBody() ? 20 : 8" />
         </ui-form-field>
       }
       <div class="adm-fields">

@@ -10,14 +10,14 @@
         }
         <div class="tm-sec__text">
           @if (s.heading) { <h2 class="ui-eyebrow">{{ s.heading }}</h2> }
-          <tm-text class="ui-body-lg" [text]="s.body" />
+          <ui-rich-text class="ui-body-lg" [text]="s.body" />
         </div>
       </section>
     }
     @case ('quote') {
       <section class="ui-container tm-sec tm-sec--quote">
         <blockquote>
-          <p>{{ s.body }}</p>
+          <p><ui-inline-text [text]="s.body" /></p>
           @if (s.attribution) { <footer class="ui-muted">— {{ s.attribution }}</footer> }
         </blockquote>
       </section>
@@ -30,7 +30,7 @@
                  [attr.width]="s.image!.width" [attr.height]="s.image!.height" loading="lazy" />
           </button>
         }
-        @if (s.body) { <figcaption class="ui-container ui-caption">{{ s.body }}</figcaption> }
+        @if (s.body) { <figcaption class="ui-container ui-caption"><ui-inline-text [text]="s.body" /></figcaption> }
       </figure>
     }
     @case ('image_pair') {
@@ -45,7 +45,7 @@
             }
           }
         </div>
-        @if (s.body) { <figcaption class="ui-caption">{{ s.body }}</figcaption> }
+        @if (s.body) { <figcaption class="ui-caption"><ui-inline-text [text]="s.body" /></figcaption> }
       </figure>
     }
     @case ('timeline') {
@@ -53,7 +53,7 @@
         @if (s.heading) { <h2 class="tm-sec__rule"><span>{{ s.heading }}</span></h2> }
         <ol>
           @for (item of s.items ?? []; track $index) {
-            <li><span class="tm-sec__year">{{ item.year }}</span><p>{{ item.text }}</p></li>
+            <li><span class="tm-sec__year">{{ item.year }}</span><p><ui-inline-text [text]="item.text" /></p></li>
           }
         </ol>
       </section>
@@ -61,7 +61,7 @@
     @default {
       <section class="ui-container tm-sec tm-sec--text">
         @if (s.heading) { <h2 class="tm-sec__rule"><span>{{ s.heading }}</span></h2> }
-        <tm-text class="ui-body-lg" [text]="s.body" />
+        <ui-rich-text class="ui-body-lg" [text]="s.body" />
       </section>
     }
   }

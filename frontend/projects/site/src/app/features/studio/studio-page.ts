@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton, UiSkeleton, UiState } from '@tm/ui';
+import { UiButton, UiSkeleton, UiState, UiInlineText } from '@tm/ui';
 import type { PageData, PublicImage, StudioItem, StudioTheme } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n, TextKey } from '../../core/i18n';
@@ -15,7 +15,7 @@ const THEMES: StudioTheme[] = ['space', 'process', 'backstage'];
 @Component({
   selector: 'tm-studio-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, YoutubeFacade, ArtworkViewer],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, YoutubeFacade, ArtworkViewer, UiInlineText],
   templateUrl: './studio-page.html',
   styleUrl: './studio-page.scss',
 })

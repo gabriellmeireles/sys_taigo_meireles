@@ -2,6 +2,7 @@
 
 namespace App\Domain\Site;
 
+use App\Domain\Content\FormattedText;
 use App\Models\Artwork;
 use App\Models\ArtworkTranslation;
 use App\Models\Exhibition;
@@ -363,7 +364,8 @@ class SeoResolver
 
     private function excerpt(?string $html, int $limit = 165): ?string
     {
-        $text = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string) $html))));
+        // Sem os marcadores de formatação do painel (**negrito**, ## título…)
+        $text = trim(preg_replace('/\s+/', ' ', FormattedText::plain(html_entity_decode(strip_tags((string) $html)))));
 
         return $text === '' ? null : Str::limit($text, $limit);
     }

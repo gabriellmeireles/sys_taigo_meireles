@@ -1,7 +1,7 @@
 <section class="ui-container tm-studio">
   <header class="tm-studio__head">
     <h1>{{ page()?.title ?? config.pageTitle('studio', i18n.locale()) }}</h1>
-    @if (page()?.intro) { <p class="ui-body-lg">{{ page()!.intro }}</p> }
+    @if (page()?.intro) { <p class="ui-body-lg"><ui-inline-text [text]="page()!.intro" /></p> }
   </header>
 
   <nav class="tm-studio__tabs" [attr.aria-label]="i18n.t('gallery.filters')">

@@ -1,7 +1,7 @@
 <section class="ui-container tm-exh">
   <header class="tm-exh__head">
     <h1>{{ page()?.title ?? config.pageTitle('exhibitions', i18n.locale()) }}</h1>
-    @if (page()?.intro) { <p class="ui-body-lg ui-muted">{{ page()!.intro }}</p> }
+    @if (page()?.intro) { <p class="ui-body-lg ui-muted"><ui-inline-text [text]="page()!.intro" /></p> }
   </header>
 
   @if (error()) {
@@ -29,7 +29,7 @@
               <h3><a [routerLink]="e.path">{{ e.title }}</a></h3>
               <p>{{ place(e) }}</p>
               <p class="ui-muted">{{ range(e) }}</p>
-              @if (e.summary) { <p class="ui-body-lg">{{ e.summary }}</p> }
+              @if (e.summary) { <p class="ui-body-lg"><ui-inline-text [text]="e.summary" /></p> }
               <a uiButton="secondary" [routerLink]="e.path">{{ i18n.t('exh.view') }}</a>
             </div>
           </article>

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, viewChild 
 import type { HomeSection, PublicImage } from '../core/api/models';
 import { I18n } from '../core/i18n';
 import { ArtworkViewer } from '../features/artwork/artwork-viewer';
-import { TextBlocks } from './text-blocks';
+import { UiRichText, UiInlineText } from '@tm/ui';
 
 /**
  * Seções configuráveis do Sobre (docs/02 §3.2): texto, imagem + texto (esq./dir.), citação,
@@ -11,7 +11,7 @@ import { TextBlocks } from './text-blocks';
 @Component({
   selector: 'tm-page-sections',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TextBlocks, ArtworkViewer],
+  imports: [ArtworkViewer, UiRichText, UiInlineText],
   templateUrl: './page-sections.html',
   styleUrl: './page-sections.scss',
 })

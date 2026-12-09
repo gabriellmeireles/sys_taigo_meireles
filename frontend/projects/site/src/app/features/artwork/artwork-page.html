@@ -109,7 +109,7 @@
       @if (a.description) {
         <section class="ui-container ui-section tm-art__about" aria-labelledby="tm-art-about">
           <h2 id="tm-art-about" class="ui-eyebrow">{{ i18n.t('artwork.about') }}</h2>
-          <tm-text class="ui-prose ui-body-lg" [text]="a.description" />
+          <ui-rich-text class="ui-prose ui-body-lg" [text]="a.description" />
         </section>
       }
 

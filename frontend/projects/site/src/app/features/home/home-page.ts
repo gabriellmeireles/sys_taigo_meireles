@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton, UiSkeleton, UiState } from '@tm/ui';
+import { UiButton, UiSkeleton, UiState, UiInlineText, UiRichText } from '@tm/ui';
 import type { HomeData, HomeSection } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n } from '../../core/i18n';
@@ -19,7 +19,7 @@ import { Icon } from '../../shared/icon';
 @Component({
   selector: 'tm-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, ArtworkTile, DirectChannels, Icon],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, ArtworkTile, DirectChannels, Icon, UiInlineText, UiRichText],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })

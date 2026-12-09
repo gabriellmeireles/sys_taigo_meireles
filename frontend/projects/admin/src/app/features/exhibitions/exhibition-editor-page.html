@@ -43,11 +43,11 @@
         <ui-form-field label="Título" [required]="tab() === 'pt-BR'" [error]="terr('title')">
           <input uiInput type="text" formControlName="title" maxlength="200" />
         </ui-form-field>
-        <ui-form-field label="Resumo" [error]="terr('summary')" hint="Aparece na lista de exposições.">
-          <textarea uiInput formControlName="summary" rows="2" maxlength="400"></textarea>
+        <ui-form-field label="Resumo" [error]="terr('summary')" hint="Aparece na lista de exposições. Negrito e itálico pela barra (ou Ctrl+B / Ctrl+I). Enter quebra a linha.">
+          <adm-text-editor formControlName="summary" [inline]="true" [rows]="2" />
         </ui-form-field>
-        <ui-form-field label="Texto" [error]="terr('description')" hint="Linha em branco separa parágrafos.">
-          <textarea uiInput formControlName="description" rows="8" maxlength="20000"></textarea>
+        <ui-form-field label="Texto" [error]="terr('description')" hint="Enter abre outro parágrafo; Shift+Enter quebra a linha. Para link, selecione o trecho e clique no botão de link.">
+          <adm-text-editor formControlName="description" [rows]="8" />
         </ui-form-field>
         <ui-form-field label="Observação de local" [error]="terr('location_note')" hint="Ex.: Sala 2, térreo.">
           <input uiInput type="text" formControlName="location_note" maxlength="200" />

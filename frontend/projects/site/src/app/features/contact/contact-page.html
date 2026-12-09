@@ -1,7 +1,7 @@
 <section class="ui-container tm-contact">
   <header class="tm-contact__head">
     <h1>{{ page()?.title ?? config.pageTitle('contact', i18n.locale()) }}</h1>
-    <p class="ui-body-lg ui-muted">{{ page()?.intro || i18n.t('contact.intro') }}</p>
+    <p class="ui-body-lg ui-muted"><ui-inline-text [text]="page()?.intro || i18n.t('contact.intro')" /></p>
   </header>
 
   <div class="tm-contact__grid">

@@ -79,8 +79,8 @@
         <ui-form-field label="Título" [required]="tab() === 'pt-BR'" [error]="terr('title')">
           <input uiInput type="text" formControlName="title" maxlength="250" />
         </ui-form-field>
-        <ui-form-field label="Resumo" [error]="terr('summary')">
-          <textarea uiInput formControlName="summary" rows="4" maxlength="5000"></textarea>
+        <ui-form-field label="Resumo" [error]="terr('summary')" hint="Negrito e itálico pela barra (ou Ctrl+B / Ctrl+I). Enter quebra a linha.">
+          <adm-text-editor formControlName="summary" [inline]="true" [rows]="4" />
         </ui-form-field>
       </div>
     </section>

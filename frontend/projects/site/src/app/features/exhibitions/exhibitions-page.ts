@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton, UiSkeleton, UiState } from '@tm/ui';
+import { UiButton, UiSkeleton, UiState, UiInlineText } from '@tm/ui';
 import type { ExhibitionCard, PageData, When } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n } from '../../core/i18n';
@@ -13,7 +13,7 @@ import { Icon } from '../../shared/icon';
 @Component({
   selector: 'tm-exhibitions-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, Icon],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, Icon, UiInlineText],
   templateUrl: './exhibitions-page.html',
   styleUrl: './exhibitions-page.scss',
 })

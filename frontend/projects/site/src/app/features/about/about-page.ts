@@ -1,19 +1,18 @@
 import { ChangeDetectionStrategy, Component, effect, inject, signal, untracked } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { UiButton, UiSkeleton, UiState } from '@tm/ui';
+import { UiButton, UiSkeleton, UiState, UiRichText, UiInlineText } from '@tm/ui';
 import type { PageData } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n } from '../../core/i18n';
 import { SiteConfig } from '../../core/site-config';
 import { DirectChannels } from '../../shared/direct-channels';
 import { PageSections } from '../../shared/page-sections';
-import { TextBlocks } from '../../shared/text-blocks';
 
 /** Sobre o artista (docs/02 §3.2): narrativa em seções configuráveis no painel. */
 @Component({
   selector: 'tm-about-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, PageSections, TextBlocks],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, DirectChannels, PageSections, UiRichText, UiInlineText],
   template: `
     @if (error()) {
       <section class="ui-container ui-section">
@@ -32,10 +31,10 @@ import { TextBlocks } from '../../shared/text-blocks';
       <header class="ui-container tm-about__head">
         <p class="ui-eyebrow">{{ i18n.t('about.eyebrow') }}</p>
         <h1 class="ui-display">TAIGO MEIRELES</h1>
-        @if (page()!.intro) { <p class="ui-body-lg tm-about__intro">{{ page()!.intro }}</p> }
+        @if (page()!.intro) { <p class="ui-body-lg tm-about__intro"><ui-inline-text [text]="page()!.intro" /></p> }
       </header>
       @if (page()!.body) {
-        <section class="ui-container"><tm-text class="ui-prose ui-body-lg" [text]="page()!.body" /></section>
+        <section class="ui-container"><ui-rich-text class="ui-prose ui-body-lg" [text]="page()!.body" /></section>
       }
       <tm-page-sections [sections]="page()!.sections" />
       <div class="ui-container ui-section tm-about__cta">

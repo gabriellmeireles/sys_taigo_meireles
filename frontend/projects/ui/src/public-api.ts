@@ -11,3 +11,4 @@ export * from './lib/toast/toast';
 export * from './lib/dialog/confirm-dialog';
 export * from './lib/pricing/pricing';
 export * from './lib/logo/logo';
+export * from './lib/rich-text/rich-text';

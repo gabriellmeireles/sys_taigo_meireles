@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { type SiteLocale, UiButton, UiSkeleton, UiState, UiStatusBadge } from '@tm/ui';
+import { type SiteLocale, UiButton, UiSkeleton, UiState, UiStatusBadge, UiRichText } from '@tm/ui';
 import { Subscription, forkJoin, of, catchError } from 'rxjs';
 import type { ArtworkCardData, ArtworkDetail } from '../../core/api/models';
 import { Analytics } from '../../core/analytics';
@@ -14,7 +14,6 @@ import { SiteConfig } from '../../core/site-config';
 import { ArtworkTile, priceLabel } from '../../shared/artwork-tile';
 import { DirectChannels } from '../../shared/direct-channels';
 import { Icon } from '../../shared/icon';
-import { TextBlocks } from '../../shared/text-blocks';
 import { YoutubeFacade } from '../../shared/youtube-facade';
 import { ArtworkViewer } from './artwork-viewer';
 
@@ -33,7 +32,7 @@ export function formatDimensions(d: ArtworkDetail['dimensions'], locale: SiteLoc
 @Component({
   selector: 'tm-artwork-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, UiStatusBadge, ArtworkTile, DirectChannels, Icon, YoutubeFacade, ArtworkViewer, TextBlocks],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, UiStatusBadge, ArtworkTile, DirectChannels, Icon, YoutubeFacade, ArtworkViewer, UiRichText],
   host: { '(window:scroll)': 'onScroll()' },
   templateUrl: './artwork-page.html',
   styleUrl: './artwork-page.scss',

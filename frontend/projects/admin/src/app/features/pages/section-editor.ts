@@ -6,6 +6,7 @@ import { ContentApi, PageSectionData, SECTION_LABELS, SectionField, SectionType,
 import { errorMessage, fieldErrors } from '../../core/api/errors';
 import { LOCALES, Locale } from '../../core/api/models';
 import { ImageField } from '../../shared/image-field';
+import { TextEditor } from '../../shared/text-editor/text-editor';
 import { LocaleBar, LocalizedForm } from '../../shared/localized-form';
 
 /** Quais campos cada tipo de seção usa. */
@@ -25,7 +26,7 @@ const USES: Record<SectionType, { heading?: string; body?: string; attribution?:
 @Component({
   selector: 'adm-section-editor',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, UiButton, UiFormField, UiInput, ImageField, LocaleBar],
+  imports: [TextEditor, ReactiveFormsModule, UiButton, UiFormField, UiInput, ImageField, LocaleBar],
   templateUrl: './section-editor.html',
 })
 export class SectionEditor {
@@ -61,6 +62,8 @@ export class SectionEditor {
 
   private readonly type = signal<SectionType>('text');
   protected readonly uses = computed(() => USES[this.type()]);
+  /** Citação, manifesto e legendas: só negrito e itálico (o site mostra numa linha de texto). */
+  protected readonly inlineBody = computed(() => ['manifesto', 'quote', 'wide_image', 'image_pair'].includes(this.type()));
   private readonly image1 = viewChild<ImageField>('image1');
   private readonly image2 = viewChild<ImageField>('image2');
   protected readonly initialImages = signal<{ a: (import('../../core/api/models').Media | null)[]; b: (import('../../core/api/models').Media | null)[] } | null>(null);

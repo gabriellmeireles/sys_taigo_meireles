@@ -7,6 +7,7 @@ import { errorMessage, fieldErrors } from '../../core/api/errors';
 import { LOCALES, LOCALE_LABELS, Locale, Media } from '../../core/api/models';
 import { HasUnsavedChanges } from '../../core/auth/guards';
 import { ImageField } from '../../shared/image-field';
+import { TextEditor } from '../../shared/text-editor/text-editor';
 import { LocaleBar, LocalizedForm } from '../../shared/localized-form';
 
 const MAX_MB = 30;
@@ -15,7 +16,7 @@ const MAX_MB = 30;
 @Component({
   selector: 'adm-press-editor-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState, ImageField, LocaleBar],
+  imports: [TextEditor, ReactiveFormsModule, RouterLink, UiButton, UiConfirmDialog, UiFormField, UiInput, UiSkeleton, UiState, ImageField, LocaleBar],
   templateUrl: './press-editor-page.html',
 })
 export class PressEditorPage implements HasUnsavedChanges {

@@ -4,7 +4,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { UiButton, UiFormField, UiInput } from '@tm/ui';
+import { UiButton, UiFormField, UiInput, UiInlineText } from '@tm/ui';
 import { catchError, of, timeout } from 'rxjs';
 import type { ArtworkDetail, PageData } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
@@ -27,7 +27,7 @@ const FIELDS: Field[] = ['name', 'email', 'phone', 'message'];
 @Component({
   selector: 'tm-contact-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, UiButton, UiFormField, UiInput, DirectChannels, Icon],
+  imports: [ReactiveFormsModule, RouterLink, UiButton, UiFormField, UiInput, DirectChannels, Icon, UiInlineText],
   templateUrl: './contact-page.html',
   styleUrl: './contact-page.scss',
 })

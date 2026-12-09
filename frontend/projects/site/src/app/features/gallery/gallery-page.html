@@ -7,7 +7,7 @@
   </header>
 
   @if (available() && page()?.intro) {
-    <p class="ui-body-lg ui-prose tm-gallery__intro">{{ page()!.intro }}</p>
+    <p class="ui-body-lg ui-prose tm-gallery__intro"><ui-inline-text [text]="page()!.intro" /></p>
   }
 
   <div class="tm-gallery__tools" role="search">

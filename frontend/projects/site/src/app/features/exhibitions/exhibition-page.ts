@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { UiButton, UiSkeleton, UiState } from '@tm/ui';
+import { UiButton, UiSkeleton, UiState, UiRichText } from '@tm/ui';
 import type { ExhibitionDetail } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n } from '../../core/i18n';
@@ -11,7 +11,6 @@ import { ArtworkTile } from '../../shared/artwork-tile';
 import { formatRange } from '../../shared/dates';
 import { DirectChannels } from '../../shared/direct-channels';
 import { Icon } from '../../shared/icon';
-import { TextBlocks } from '../../shared/text-blocks';
 import { YoutubeFacade } from '../../shared/youtube-facade';
 import { ArtworkViewer } from '../artwork/artwork-viewer';
 
@@ -19,7 +18,7 @@ import { ArtworkViewer } from '../artwork/artwork-viewer';
 @Component({
   selector: 'tm-exhibition-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, UiButton, UiSkeleton, UiState, ArtworkTile, DirectChannels, Icon, TextBlocks, YoutubeFacade, ArtworkViewer],
+  imports: [RouterLink, UiButton, UiSkeleton, UiState, ArtworkTile, DirectChannels, Icon, YoutubeFacade, ArtworkViewer, UiRichText],
   templateUrl: './exhibition-page.html',
   styleUrl: './exhibition-page.scss',
 })
