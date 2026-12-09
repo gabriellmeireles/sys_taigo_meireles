@@ -129,9 +129,8 @@ export class GalleryPage {
       const locale = this.i18n.locale();
       const onlyAvailable = this.available();
       this.api.filters(locale, onlyAvailable).subscribe({ next: (o) => this.options.set(o), error: () => this.options.set(null) });
-      if (onlyAvailable) {
-        this.api.page('available', locale).subscribe({ next: (p) => this.page.set(p), error: () => this.page.set(null) });
-      }
+      // Textos do painel (Introdução): página "Galeria" ou "Disponíveis"
+      this.api.page(onlyAvailable ? 'available' : 'gallery', locale).subscribe({ next: (p) => this.page.set(p), error: () => this.page.set(null) });
     });
 
     // Seletor de idioma leva os filtros traduzidos

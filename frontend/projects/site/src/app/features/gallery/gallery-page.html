@@ -6,7 +6,7 @@
     }
   </header>
 
-  @if (available() && page()?.intro) {
+  @if (page()?.intro) {
     <p class="ui-body-lg ui-prose tm-gallery__intro"><ui-inline-text [text]="page()!.intro" /></p>
   }
 

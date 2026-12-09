@@ -20,7 +20,7 @@
                      [hint]="'Endereço: /' + (tab() === 'pt-BR' ? 'pt' : tab()) + '/' + (page()!.translations[tab()]?.slug ?? '') + ' (fixo)'">
         <input uiInput type="text" formControlName="title" maxlength="200" />
       </ui-form-field>
-      <ui-form-field label="Introdução" [error]="err('intro')" hint="Texto curto no topo da página. Negrito e itálico pela barra (ou Ctrl+B / Ctrl+I). Enter quebra a linha.">
+      <ui-form-field label="Introdução" [error]="err('intro')" [hint]="key() === 'home' ? 'No Início este texto não aparece na página: é usado como descrição para buscadores quando o campo Descrição para buscadores fica vazio.' : 'Texto curto no topo da página. Negrito e itálico pela barra (ou Ctrl+B / Ctrl+I). Enter quebra a linha.'">
         <adm-text-editor formControlName="intro" [inline]="true" [rows]="3" />
       </ui-form-field>
       @if (longBody() || page()!.key === 'about') {
