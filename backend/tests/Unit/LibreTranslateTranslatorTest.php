@@ -54,7 +54,7 @@ class LibreTranslateTranslatorTest extends TestCase
             '- Drawing',
         ]), $out['body']);
         Http::assertSent(fn (Request $r) => $r['q'] === [
-            'Taigo é um <b>artista plástico</b> &amp; pintor.',
+            '<span translate="no" id="k0">Taigo</span> é um <b>artista plástico</b> &amp; pintor.',
             'Vive em <i>São Paulo</i>.',
             'Formação',
             'Pintura a <b>óleo</b>',
@@ -92,6 +92,32 @@ class LibreTranslateTranslatorTest extends TestCase
         ]), $out['body']);
         Http::assertSent(fn (Request $r) => $r['q'][0] === 'Veja <a href="https://a.com/?x=1&amp;y=2">o <b>site</b></a>.'
             && $r['q'][1] === 'primeiro' && $r['q'][2] === 'Pintar é <i>lembrar</i>.');
+    }
+
+    public function test_nome_emails_e_enderecos_nao_sao_traduzidos(): void
+    {
+        // Como o LibreTranslate real responde: o que está em translate="no" volta igual, o resto é traduzido
+        // (e sem a proteção ele trocava "contato@" por "contact@", "taigomeireles.com" por "taigomeireles. Com.")
+        Http::fake(['lt.test/translate' => function (Request $r) {
+            return Http::response(['translatedText' => array_map(fn ($q) => strtr($q, [
+                'Fale com ' => 'Talk to ', ' pelo ' => ' at ', ' ou ' => ' or ', 'Veja ' => 'See ', 'o site' => 'the site',
+            ]), $r['q'])]);
+        }]);
+
+        $out = (new LibreTranslateTranslator('http://lt.test'))->translate(['body' => implode("\n", [
+            'Fale com Taigo Meireles pelo contato@taigomeireles.com ou taigomeireles.com.',
+            'Veja [o site](https://taigomeireles.com/pt/obras) ou https://taigomeireles.com/pt/obras?x=1&y=2.',
+        ])], 'pt-BR', 'en');
+
+        $this->assertSame(implode("\n", [
+            'Talk to Taigo Meireles at contato@taigomeireles.com or taigomeireles.com.',
+            'See [the site](https://taigomeireles.com/pt/obras) or https://taigomeireles.com/pt/obras?x=1&y=2.',
+        ]), $out['body']);
+        Http::assertSent(fn (Request $r) => $r['q'] === [
+            'Fale com <span translate="no" id="k0">Taigo Meireles</span> pelo <span translate="no" id="k1">contato@taigomeireles.com</span>'
+                .' ou <span translate="no" id="k2">taigomeireles.com</span>.',
+            'Veja <a href="https://taigomeireles.com/pt/obras">o site</a> ou <span translate="no" id="k3">https://taigomeireles.com/pt/obras?x=1&amp;y=2</span>.',
+        ]);
     }
 
     public function test_erro_do_servico_vira_falha_de_traducao(): void
