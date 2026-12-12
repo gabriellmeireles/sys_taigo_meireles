@@ -40,11 +40,11 @@
   }
 }
 
-// Mosaico: celular 1 coluna; tablet 2; desktop 3 (larga ocupa 2, alta ocupa 2 linhas)
+// Mosaico: celular 1 coluna; tablet 2; desktop 3 (larga ocupa 2, alta ocupa 2 linhas).
+// Sem "grid-auto-flow: dense": ele puxava fotos menores para os buracos e mudava a ordem do painel.
 .tm-studio__grid {
   display: grid;
   gap: var(--space-6) var(--grid-gutter);
-  grid-auto-flow: dense;
   margin: 0;
   padding: 0;
   list-style: none;
