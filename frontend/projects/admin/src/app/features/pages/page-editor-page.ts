@@ -160,6 +160,6 @@ export class PageEditorPage implements HasUnsavedChanges {
     if (s.section_type === 'hero_artwork') return s.artwork ? `${s.artwork.title} (${s.artwork.year})` : 'Sem obra';
     const text = plainText(t?.heading || t?.body || (t?.items?.length ? `${t.items.length} marco(s)` : ''))
       .replace(/^\s*(#{2,3}|[-•])\s+/gm, '').replace(/\s+/g, ' ').trim();
-    return text ? (text.length > 90 ? text.slice(0, 90) + '…' : text) : '(sem texto)';
+    return text ? (text.length > 90 ? text.slice(0, 90) + '…' : text) : s.section_type === 'banner' ? '(só a imagem)' : '(sem texto)';
   }
 }

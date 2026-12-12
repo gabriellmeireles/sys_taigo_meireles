@@ -34,7 +34,7 @@ export class HomePage {
 
   protected readonly hero = computed(() => this.data()?.hero ?? null);
   /**
-   * Destaque, manifesto e apresentação na ordem do painel (seções vazias ficam de fora). Sem a seção
+   * Destaque, manifesto, apresentação e banners na ordem do painel (seções vazias ficam de fora). Sem a seção
    * "Obra em destaque" no painel, o destaque (primeira obra da galeria) vem primeiro, como antes.
    */
   protected readonly blocks = computed<HomeBlock[]>(() => {
@@ -47,11 +47,25 @@ export class HomePage {
       } else if ((s.type === 'manifesto' || s.type === 'intro') && (s.heading || s.body)
         && !blocks.some((b) => b.kind === s.type)) {
         blocks.push({ kind: s.type, section: s });
+      } else if (s.type === 'banner' && s.image?.src) {
+        blocks.push({ kind: 'banner', section: s });
       }
     }
     if (d.hero && !blocks.some((b) => b.kind === 'hero')) blocks.unshift({ kind: 'hero' });
     return blocks;
   });
+  /** Botão do banner: página do site (no idioma atual) ou endereço externo. Sem destino ou sem texto, sem botão. */
+  protected bannerLink(s: HomeSection): { path?: string; url?: string } | null {
+    if (!s.cta_label) return null;
+    if (s.settings.link_url) return { url: s.settings.link_url };
+    const page = s.settings.link_page as Parameters<SiteConfig['pagePath']>[0] | undefined;
+    return page ? { path: this.path(page) } : null;
+  }
+
+  protected blockKey(b: HomeBlock): string {
+    return b.kind === 'hero' ? 'hero' : `${b.kind}-${b.section.id}`;
+  }
+
   /** O cabeçalho só fica sobre a imagem quando o destaque é a primeira coisa da página. */
   protected readonly heroFirst = computed(() => this.blocks()[0]?.kind === 'hero');
   protected readonly path = (key: Parameters<SiteConfig['pagePath']>[0]) => this.config.pagePath(key, this.i18n.locale());
@@ -81,4 +95,4 @@ export class HomePage {
 
 }
 
-type HomeBlock = { kind: 'hero' } | { kind: 'manifesto' | 'intro'; section: HomeSection };
+type HomeBlock = { kind: 'hero' } | { kind: 'manifesto' | 'intro' | 'banner'; section: HomeSection };

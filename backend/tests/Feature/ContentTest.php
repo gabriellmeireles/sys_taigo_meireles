@@ -82,6 +82,31 @@ class ContentTest extends TestCase
             ->assertJsonPath('data.body', '[en] Vive em Goiânia.');
     }
 
+    public function test_banner_no_inicio_com_imagem_e_link(): void
+    {
+        $img = $this->makeImage();
+
+        // Imagem obrigatória; link só para páginas do site ou endereço completo
+        $this->fromPanel()->postJson(self::ADMIN.'/pages/home/sections', ['section_type' => 'banner'])
+            ->assertUnprocessable()->assertJsonValidationErrors('media_file_id');
+        $this->fromPanel()->postJson(self::ADMIN.'/pages/home/sections', [
+            'section_type' => 'banner', 'media_file_id' => $img->id, 'settings' => ['link_page' => 'admins', 'link_url' => 'javascript:alert(1)'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['settings.link_page', 'settings.link_url']);
+        $this->fromPanel()->postJson(self::ADMIN.'/pages/about/sections', ['section_type' => 'banner', 'media_file_id' => $img->id])
+            ->assertUnprocessable();
+
+        $this->fromPanel()->postJson(self::ADMIN.'/pages/home/sections', [
+            'section_type' => 'banner', 'media_file_id' => $img->id, 'settings' => ['link_page' => 'available'],
+            'translations' => ['pt-BR' => ['heading' => 'Obras disponíveis', 'body' => 'Pinturas a óleo.', 'cta_label' => 'Ver obras']],
+        ])->assertCreated();
+
+        $banner = collect($this->getJson(self::PUB.'/home?locale=en')->assertOk()->json('data.sections'))->firstWhere('type', 'banner');
+        $this->assertSame('[en] Obras disponíveis', $banner['heading']);
+        $this->assertSame('[en] Ver obras', $banner['cta_label']);
+        $this->assertSame('available', $banner['settings']['link_page']);
+        $this->assertNotNull($banner['image']['src']);
+    }
+
     public function test_secoes_do_sobre_com_imagens_ordem_e_linha_do_tempo_traduzida(): void
     {
         $img = $this->makeImage();

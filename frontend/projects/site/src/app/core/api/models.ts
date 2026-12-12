@@ -79,7 +79,7 @@ export interface HomeSection {
   attribution: string | null;
   cta_label: string | null;
   items?: { year: string; text: string }[] | null;
-  settings: { image_side?: 'left' | 'right'; tone?: 'light' | 'dark' } & Record<string, unknown>;
+  settings: { image_side?: 'left' | 'right'; tone?: 'light' | 'dark'; link_page?: string; link_url?: string } & Record<string, unknown>;
   image: PublicImage | null;
   image_2?: PublicImage | null;
 }

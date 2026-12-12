@@ -143,11 +143,13 @@ class PageController extends Controller
             'section_type' => ['required', Rule::in(PageSection::TYPES[$page->page_key])],
             'is_visible' => ['boolean'],
             'artwork_id' => ['nullable', 'integer', 'exists:artworks,id', 'required_if:section_type,hero_artwork'],
-            'media_file_id' => ['nullable', 'integer', Rule::exists('media_files', 'id')->where('kind', 'image'), 'required_if:section_type,image_text,wide_image,image_pair'],
+            'media_file_id' => ['nullable', 'integer', Rule::exists('media_files', 'id')->where('kind', 'image'), 'required_if:section_type,image_text,wide_image,image_pair,banner'],
             'media_file_id_2' => ['nullable', 'integer', Rule::exists('media_files', 'id')->where('kind', 'image'), 'required_if:section_type,image_pair'],
             'settings' => ['nullable', 'array'],
             'settings.image_side' => ['nullable', Rule::in(['left', 'right'])],
             'settings.tone' => ['nullable', Rule::in(['light', 'dark'])],
+            'settings.link_page' => ['nullable', Rule::in(PageSection::LINK_PAGES)],
+            'settings.link_url' => ['nullable', 'url:http,https', 'max:500'],
             'translations' => ['array'],
         ];
         foreach (Locale::ALL as $l) {
@@ -165,6 +167,7 @@ class PageController extends Controller
             'artwork_id.required_if' => 'Escolha a obra em destaque.',
             'media_file_id.required_if' => 'Envie a imagem deste bloco.',
             'media_file_id_2.required_if' => 'Envie a segunda imagem.',
+            'settings.link_url.url' => 'Informe um endereço completo, começando com https://.',
         ]);
     }
 

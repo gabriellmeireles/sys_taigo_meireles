@@ -38,6 +38,23 @@
     }
   </div>
 
+  @if (uses().link) {
+    <div class="adm-fields" style="margin-top: var(--space-5)">
+      <ui-form-field label="Botão leva para" hint="O botão aparece quando houver destino e texto do botão.">
+        <select uiInput formControlName="link">
+          <option value="">Sem botão</option>
+          @for (p of linkPages; track p.key) { <option [value]="p.key">{{ p.label }}</option> }
+          <option value="url">Outro endereço…</option>
+        </select>
+      </ui-form-field>
+      @if (link() === 'url') {
+        <ui-form-field label="Endereço" hint="Completo, começando com https://" [error]="errors()['settings.link_url'] ?? null">
+          <input uiInput type="url" formControlName="link_url" maxlength="500" placeholder="https://" />
+        </ui-form-field>
+      }
+    </div>
+  }
+
   @if (uses().image && initialImages(); as imgs) {
     <div class="adm-fields" style="margin-top: var(--space-5)">
       <adm-image-field #image1 [label]="uses().image === 2 ? 'Primeira imagem' : 'Imagem'" [required]="true"
@@ -68,7 +85,7 @@
           <ui-form-field label="Autoria" hint="Ex.: Taigo Meireles"><input uiInput type="text" formControlName="attribution" maxlength="200" /></ui-form-field>
         }
         @if (uses().cta) {
-          <ui-form-field label="Texto do link" hint="Ex.: Conheça o artista"><input uiInput type="text" formControlName="cta_label" maxlength="80" /></ui-form-field>
+          <ui-form-field [label]="uses().link ? 'Texto do botão' : 'Texto do link'" [hint]="uses().link ? 'Ex.: Ver obras disponíveis' : 'Ex.: Conheça o artista'"><input uiInput type="text" formControlName="cta_label" maxlength="80" /></ui-form-field>
         }
       </div>
       @if (uses().timeline) {

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, effect, inject, input, ou
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ToastService, UiButton, UiFormField, UiInput } from '@tm/ui';
 import { CatalogApi } from '../../core/api/catalog.api';
-import { ContentApi, PageSectionData, SECTION_LABELS, SectionField, SectionType, TimelineItem } from '../../core/api/content.api';
+import { BANNER_LINK_PAGES, ContentApi, PageSectionData, SECTION_LABELS, SectionField, SectionType, TimelineItem } from '../../core/api/content.api';
 import { errorMessage, fieldErrors } from '../../core/api/errors';
 import { LOCALES, Locale } from '../../core/api/models';
 import { ImageField } from '../../shared/image-field';
@@ -10,10 +10,11 @@ import { TextEditor } from '../../shared/text-editor/text-editor';
 import { LocaleBar, LocalizedForm } from '../../shared/localized-form';
 
 /** Quais campos cada tipo de seção usa. */
-const USES: Record<SectionType, { heading?: string; body?: string; attribution?: boolean; cta?: boolean; image?: 1 | 2; side?: boolean; artwork?: boolean; timeline?: boolean; tone?: boolean }> = {
+const USES: Record<SectionType, { heading?: string; body?: string; attribution?: boolean; cta?: boolean; image?: 1 | 2; side?: boolean; artwork?: boolean; timeline?: boolean; tone?: boolean; link?: boolean }> = {
   hero_artwork: { artwork: true, tone: true },
   manifesto: { body: 'Texto do manifesto', attribution: true },
   intro: { heading: 'Título', body: 'Apresentação breve', cta: true, image: 1 },
+  banner: { heading: 'Título', body: 'Texto curto', cta: true, image: 1, link: true },
   text: { heading: 'Título', body: 'Texto' },
   image_text: { heading: 'Título', body: 'Texto', image: 1, side: true },
   quote: { body: 'Citação', attribution: true },
@@ -43,6 +44,7 @@ export class SectionEditor {
   readonly cancelled = output<void>();
 
   protected readonly labels = SECTION_LABELS;
+  protected readonly linkPages = BANNER_LINK_PAGES;
   protected readonly tab = signal<Locale>('pt-BR');
   protected readonly saving = signal(false);
   protected readonly errors = signal<Record<string, string>>({});
@@ -54,6 +56,9 @@ export class SectionEditor {
     artwork_id: [null as number | null],
     image_side: ['left' as 'left' | 'right'],
     tone: ['light' as 'light' | 'dark'],
+    /** Botão do banner: '' = sem botão, 'url' = endereço externo, senão a página do site. */
+    link: [''],
+    link_url: [''],
   });
   protected readonly texts = new LocalizedForm<SectionField>(this.fb, ['heading', 'body', 'attribution', 'cta_label']);
   /** Linha do tempo por idioma. */
@@ -63,13 +68,15 @@ export class SectionEditor {
   private readonly type = signal<SectionType>('text');
   protected readonly uses = computed(() => USES[this.type()]);
   /** Citação, manifesto e legendas: só negrito e itálico (o site mostra numa linha de texto). */
-  protected readonly inlineBody = computed(() => ['manifesto', 'quote', 'wide_image', 'image_pair'].includes(this.type()));
+  protected readonly inlineBody = computed(() => ['manifesto', 'quote', 'wide_image', 'image_pair', 'banner'].includes(this.type()));
+  protected readonly link = signal('');
   private readonly image1 = viewChild<ImageField>('image1');
   private readonly image2 = viewChild<ImageField>('image2');
   protected readonly initialImages = signal<{ a: (import('../../core/api/models').Media | null)[]; b: (import('../../core/api/models').Media | null)[] } | null>(null);
 
   constructor() {
     this.form.controls.section_type.valueChanges.subscribe((t) => this.type.set(t));
+    this.form.controls.link.valueChanges.subscribe((l) => this.link.set(l));
     effect(() => {
       const s = this.section();
       const types = this.types();
@@ -86,8 +93,11 @@ export class SectionEditor {
       artwork_id: s?.artwork?.id ?? null,
       image_side: s?.settings?.image_side ?? 'left',
       tone: s?.settings?.tone ?? 'light',
+      link: s?.settings?.link_url ? 'url' : (s?.settings?.link_page ?? ''),
+      link_url: s?.settings?.link_url ?? '',
     });
     this.type.set(type);
+    this.link.set(this.form.controls.link.value);
     this.texts.patch(s?.translations);
     const tl = {} as Record<Locale, TimelineItem[]>;
     for (const l of LOCALES) {
@@ -131,7 +141,12 @@ export class SectionEditor {
       artwork_id: this.uses().artwork ? v.artwork_id : null,
       media_file_id: this.uses().image ? (this.image1()?.id() ?? null) : null,
       media_file_id_2: this.uses().image === 2 ? (this.image2()?.id() ?? null) : null,
-      settings: { image_side: this.uses().side ? v.image_side : undefined, tone: this.uses().tone ? v.tone : undefined },
+      settings: {
+        image_side: this.uses().side ? v.image_side : undefined,
+        tone: this.uses().tone ? v.tone : undefined,
+        link_page: this.uses().link && v.link && v.link !== 'url' ? v.link : undefined,
+        link_url: this.uses().link && v.link === 'url' ? v.link_url.trim() || undefined : undefined,
+      },
       translations,
     };
     this.saving.set(true);

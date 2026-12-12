@@ -16,8 +16,8 @@
     <h1 class="ui-visually-hidden">Taigo Meireles</h1>
   }
 
-  <!-- Destaque, manifesto e apresentação na ordem escolhida no painel -->
-  @for (b of blocks(); track b.kind) {
+  <!-- Destaque, manifesto, apresentação e banners na ordem escolhida no painel -->
+  @for (b of blocks(); track blockKey(b)) {
     @switch (b.kind) {
       @case ('hero') {
         @if (hero(); as h) {
@@ -65,6 +65,27 @@
               @if (b.section.body) { <ui-rich-text class="ui-body-lg" [text]="b.section.body" /> }
               <a uiButton="link" [routerLink]="path('about')">{{ b.section.cta_label || i18n.t('home.aboutCta') }} →</a>
             </div>
+          </section>
+        }
+      }
+      @case ('banner') {
+        <!-- Banner: mesmas dimensões da chamada do Ateliê; o quadro só aparece com texto ou botão -->
+        @if (b.kind === 'banner' && b.section.image; as img) {
+          <section class="tm-hstudio">
+            <img [src]="img.src" [attr.srcset]="img.srcset" sizes="100vw" [alt]="img.alt ?? ''" loading="lazy" />
+            @if (b.section.heading || b.section.body || bannerLink(b.section)) {
+              <div class="tm-hstudio__box">
+                @if (b.section.heading) { <h2>{{ b.section.heading }}</h2> }
+                @if (b.section.body) { <p><ui-inline-text [text]="b.section.body" /></p> }
+                @if (bannerLink(b.section); as link) {
+                  @if (link.url) {
+                    <a uiButton="secondary" [href]="link.url" target="_blank" rel="noopener">{{ b.section.cta_label }} →</a>
+                  } @else {
+                    <a uiButton="secondary" [routerLink]="link.path">{{ b.section.cta_label }} →</a>
+                  }
+                }
+              </div>
+            }
           </section>
         }
       }

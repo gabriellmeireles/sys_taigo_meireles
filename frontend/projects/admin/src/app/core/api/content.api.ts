@@ -19,7 +19,7 @@ export interface Localized<F extends string> {
 export type PageKey = 'home' | 'about' | 'gallery' | 'available' | 'exhibitions' | 'studio' | 'press' | 'contact' | 'privacy' | 'terms';
 export type PageField = 'title' | 'intro' | 'body' | 'seo_title' | 'seo_description';
 export type SectionField = 'heading' | 'body' | 'attribution' | 'cta_label';
-export type SectionType = 'hero_artwork' | 'manifesto' | 'intro' | 'text' | 'image_text' | 'quote' | 'wide_image' | 'image_pair' | 'timeline';
+export type SectionType = 'hero_artwork' | 'manifesto' | 'intro' | 'banner' | 'text' | 'image_text' | 'quote' | 'wide_image' | 'image_pair' | 'timeline';
 
 export interface PageListItem {
   key: PageKey;
@@ -40,7 +40,7 @@ export interface PageSectionData extends Localized<SectionField> {
   artwork: { id: number; title: string; year: number } | null;
   media: Media | null;
   media_2: Media | null;
-  settings: { image_side?: 'left' | 'right'; tone?: 'light' | 'dark' };
+  settings: { image_side?: 'left' | 'right'; tone?: 'light' | 'dark'; link_page?: string; link_url?: string };
   translations: Translations<SectionField> & Partial<Record<Locale, { items?: TimelineItem[] | null }>>;
 }
 
@@ -58,7 +58,7 @@ export interface SectionPayload {
   artwork_id: number | null;
   media_file_id: number | null;
   media_file_id_2: number | null;
-  settings: { image_side?: string; tone?: string };
+  settings: { image_side?: string; tone?: string; link_page?: string; link_url?: string };
   translations: Record<string, Record<string, unknown>>;
 }
 
@@ -163,6 +163,7 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   hero_artwork: 'Obra em destaque',
   manifesto: 'Manifesto',
   intro: 'Apresentação (Sobre)',
+  banner: 'Banner',
   text: 'Texto',
   image_text: 'Imagem + texto',
   quote: 'Citação',
@@ -170,6 +171,16 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   image_pair: 'Par de imagens',
   timeline: 'Linha do tempo',
 };
+/** Páginas que o botão do banner pode abrir (no idioma de quem visita). */
+export const BANNER_LINK_PAGES: { key: string; label: string }[] = [
+  { key: 'gallery', label: 'Galeria' },
+  { key: 'available', label: 'Disponíveis' },
+  { key: 'exhibitions', label: 'Exposições' },
+  { key: 'studio', label: 'Ateliê' },
+  { key: 'press', label: 'Imprensa' },
+  { key: 'about', label: 'Sobre' },
+  { key: 'contact', label: 'Contato' },
+];
 export const WHEN_LABELS: Record<When, string> = { current: 'Em cartaz', upcoming: 'Futura', past: 'Passada' };
 export const THEME_LABELS: Record<StudioTheme, string> = { space: 'O espaço', process: 'Processo', backstage: 'Bastidores' };
 export const PRESS_LABELS: Record<PressType, string> = {
