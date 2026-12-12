@@ -12,50 +12,63 @@
     <ui-skeleton shape="block" height="100%" />
   </div>
 } @else {
-  @if (hero(); as h) {
-    <section class="tm-hero" [class.tm-hero--dark]="h.tone === 'dark'" [style.--hero-color]="h.artwork.image?.color">
-      <div class="tm-hero__frame">
-        @if (h.artwork.image; as img) {
-          <img class="tm-hero__img" [src]="img.src" [attr.srcset]="img.srcset" sizes="100vw"
-               [alt]="img.alt ?? h.artwork.title" [attr.width]="img.width" [attr.height]="img.height"
-               fetchpriority="high" decoding="async" />
-        }
-      </div>
-      <div class="tm-hero__caption ui-container">
-        <h1 class="tm-hero__title">
-          <span class="ui-visually-hidden">Taigo Meireles — </span>{{ h.artwork.title }}, {{ h.artwork.year }}
-        </h1>
-        <a uiButton="secondary" [routerLink]="h.artwork.path">{{ i18n.t('home.viewArtwork') }}</a>
-      </div>
-    </section>
-  } @else {
+  @if (!hero()) {
     <h1 class="ui-visually-hidden">Taigo Meireles</h1>
   }
 
-  @if (manifesto(); as m) {
-    <section class="ui-container ui-section tm-manifesto">
-      <blockquote>
-        <p class="tm-manifesto__quote"><ui-inline-text [text]="m.body || m.heading" /></p>
-        @if (m.attribution) {
-          <footer class="ui-muted">— {{ m.attribution }}</footer>
+  <!-- Destaque, manifesto e apresentação na ordem escolhida no painel -->
+  @for (b of blocks(); track b.kind) {
+    @switch (b.kind) {
+      @case ('hero') {
+        @if (hero(); as h) {
+          <section class="tm-hero" [class.tm-hero--dark]="h.tone === 'dark'"
+                   [style.--hero-color]="h.artwork.image?.color">
+            <!-- No meio da página o cabeçalho não fica por cima: sem a folga do destaque escuro -->
+            <div class="tm-hero__frame" [style.padding-top]="$first ? null : 'var(--space-6)'">
+              @if (h.artwork.image; as img) {
+                <img class="tm-hero__img" [src]="img.src" [attr.srcset]="img.srcset" sizes="100vw"
+                     [alt]="img.alt ?? h.artwork.title" [attr.width]="img.width" [attr.height]="img.height"
+                     [attr.fetchpriority]="$first ? 'high' : null" [attr.loading]="$first ? null : 'lazy'" decoding="async" />
+              }
+            </div>
+            <div class="tm-hero__caption ui-container">
+              <h1 class="tm-hero__title">
+                <span class="ui-visually-hidden">Taigo Meireles — </span>{{ h.artwork.title }}, {{ h.artwork.year }}
+              </h1>
+              <a uiButton="secondary" [routerLink]="h.artwork.path">{{ i18n.t('home.viewArtwork') }}</a>
+            </div>
+          </section>
         }
-      </blockquote>
-    </section>
-  }
-
-  @if (intro(); as s) {
-    <section class="ui-container ui-section tm-intro">
-      @if (s.image; as img) {
-        <img class="tm-intro__img" [src]="img.src" [attr.srcset]="img.srcset" sizes="(min-width: 1024px) 40vw, 100vw"
-             [alt]="img.alt ?? ''" loading="lazy" />
       }
-      <div class="ui-stack">
-        <p class="ui-eyebrow">{{ i18n.t('home.about') }}</p>
-        @if (s.heading) { <h2>{{ s.heading }}</h2> }
-        @if (s.body) { <ui-rich-text class="ui-body-lg" [text]="s.body" /> }
-        <a uiButton="link" [routerLink]="path('about')">{{ s.cta_label || i18n.t('home.aboutCta') }} →</a>
-      </div>
-    </section>
+      @case ('manifesto') {
+        @if (b.kind === 'manifesto') {
+          <section class="ui-container ui-section tm-manifesto">
+            <blockquote>
+              <p class="tm-manifesto__quote"><ui-inline-text [text]="b.section.body || b.section.heading" /></p>
+              @if (b.section.attribution) {
+                <footer class="ui-muted">— {{ b.section.attribution }}</footer>
+              }
+            </blockquote>
+          </section>
+        }
+      }
+      @case ('intro') {
+        @if (b.kind === 'intro') {
+          <section class="ui-container ui-section tm-intro">
+            @if (b.section.image; as img) {
+              <img class="tm-intro__img" [src]="img.src" [attr.srcset]="img.srcset" sizes="(min-width: 1024px) 40vw, 100vw"
+                   [alt]="img.alt ?? ''" loading="lazy" />
+            }
+            <div class="ui-stack">
+              <p class="ui-eyebrow">{{ i18n.t('home.about') }}</p>
+              @if (b.section.heading) { <h2>{{ b.section.heading }}</h2> }
+              @if (b.section.body) { <ui-rich-text class="ui-body-lg" [text]="b.section.body" /> }
+              <a uiButton="link" [routerLink]="path('about')">{{ b.section.cta_label || i18n.t('home.aboutCta') }} →</a>
+            </div>
+          </section>
+        }
+      }
+    }
   }
 
   @if (data()!.recent.length) {

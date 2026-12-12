@@ -42,8 +42,8 @@ class HomeController extends PublicController
             ->orderByDesc('year')->orderBy('sort_order')->orderByDesc('id')
             ->limit(4)->get();
 
+        // Na ordem do painel; a "Obra em destaque" fica na lista para o site saber a posição dela
         $sections = collect($this->content->sections('home', $locale))
-            ->reject(fn ($s) => $s['type'] === 'hero_artwork')
             ->map(function ($s) use ($locale) {
                 $media = $s['media_file_id'] ? MediaFile::with(['variants', 'translations'])->find($s['media_file_id']) : null;
                 $s['image'] = $media ? $this->presenter->image($media, $locale) : null;

@@ -33,14 +33,33 @@ export class HomePage {
   protected readonly error = signal(false);
 
   protected readonly hero = computed(() => this.data()?.hero ?? null);
-  protected readonly manifesto = computed(() => this.section('manifesto'));
-  protected readonly intro = computed(() => this.section('intro'));
+  /**
+   * Destaque, manifesto e apresentação na ordem do painel (seções vazias ficam de fora). Sem a seção
+   * "Obra em destaque" no painel, o destaque (primeira obra da galeria) vem primeiro, como antes.
+   */
+  protected readonly blocks = computed<HomeBlock[]>(() => {
+    const d = this.data();
+    if (!d) return [];
+    const blocks: HomeBlock[] = [];
+    for (const s of d.sections) {
+      if (s.type === 'hero_artwork') {
+        if (d.hero && !blocks.some((b) => b.kind === 'hero')) blocks.push({ kind: 'hero' });
+      } else if ((s.type === 'manifesto' || s.type === 'intro') && (s.heading || s.body)
+        && !blocks.some((b) => b.kind === s.type)) {
+        blocks.push({ kind: s.type, section: s });
+      }
+    }
+    if (d.hero && !blocks.some((b) => b.kind === 'hero')) blocks.unshift({ kind: 'hero' });
+    return blocks;
+  });
+  /** O cabeçalho só fica sobre a imagem quando o destaque é a primeira coisa da página. */
+  protected readonly heroFirst = computed(() => this.blocks()[0]?.kind === 'hero');
   protected readonly path = (key: Parameters<SiteConfig['pagePath']>[0]) => this.config.pagePath(key, this.i18n.locale());
 
   constructor() {
     // Recarrega ao trocar de idioma (mesmo componente, outra rota)
     effect(() => this.load(this.i18n.locale()));
-    effect(() => this.layout.headerOverlay.set(this.hero()?.tone === 'dark'));
+    effect(() => this.layout.headerOverlay.set(this.heroFirst() && this.hero()?.tone === 'dark'));
     inject(DestroyRef).onDestroy(() => this.layout.headerOverlay.set(false));
   }
 
@@ -60,7 +79,6 @@ export class HomePage {
     return formatRange(start, end, this.i18n.locale());
   }
 
-  private section(type: string): HomeSection | null {
-    return this.data()?.sections.find((s) => s.type === type && (s.heading || s.body)) ?? null;
-  }
 }
+
+type HomeBlock = { kind: 'hero' } | { kind: 'manifesto' | 'intro'; section: HomeSection };

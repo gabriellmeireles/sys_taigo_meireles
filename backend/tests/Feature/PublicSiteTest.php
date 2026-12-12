@@ -145,6 +145,23 @@ class PublicSiteTest extends TestCase
             ->assertJsonPath('data.available_count', 2);
     }
 
+    public function test_inicio_traz_as_secoes_na_ordem_do_painel_com_o_destaque(): void
+    {
+        $art = $this->artwork();
+        $home = DB::table('pages')->where('page_key', 'home')->value('id');
+        foreach ([['intro', 1, null], ['manifesto', 2, null], ['hero_artwork', 3, $art->id]] as [$type, $order, $artworkId]) {
+            $id = DB::table('page_sections')->insertGetId([
+                'page_id' => $home, 'section_type' => $type, 'sort_order' => $order, 'artwork_id' => $artworkId,
+            ]);
+            DB::table('page_section_translations')->insert([
+                'page_section_id' => $id, 'locale_code' => 'pt-BR', 'heading' => ucfirst($type),
+            ]);
+        }
+
+        $sections = $this->getJson(self::API.'/home')->assertOk()->json('data.sections');
+        $this->assertSame(['intro', 'manifesto', 'hero_artwork'], array_column($sections, 'type'));
+    }
+
     public function test_html_inicial_traz_meta_da_obra_sem_cookies(): void
     {
         $this->artwork(['translations' => ['pt-BR' => ['title' => 'Tigre "I" <b>'], 'en' => ['title' => 'Tiger I']]]);
