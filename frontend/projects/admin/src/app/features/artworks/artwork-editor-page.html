@@ -83,6 +83,13 @@
             @for (s of series(); track s.id) { <option [ngValue]="s.id">{{ s.name }}</option> }
           </select>
         </ui-form-field>
+        <!-- Capa da série na página Galeria; uma por série (marcar esta tira a marca da outra) -->
+        <label class="ui-toggle" style="align-self: end" title="A imagem desta obra vira a capa da série na página Galeria. Só uma obra por série: marcar esta tira a marca da anterior.">
+          <input type="checkbox" role="switch" formControlName="is_series_cover" />
+          <span class="ui-toggle__track" aria-hidden="true"></span>
+          <span class="ui-toggle__label">Capa da galeria</span>
+          <span class="ui-toggle__state" data-on="Ligado" data-off="Desligado" aria-hidden="true"></span>
+        </label>
         <ui-form-field label="Técnica" [required]="true" [error]="err('technique_id')">
           <select uiInput formControlName="technique_id">
             <option [ngValue]="null">Escolha…</option>

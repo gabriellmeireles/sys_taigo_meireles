@@ -24,6 +24,7 @@ class SaveArtworkRequest extends FormRequest
             'series_id' => ['required', 'integer', 'exists:series,id'], // P-06: série obrigatória
             'status' => ['required', Rule::enum(ArtworkStatus::class)],
             'show_price' => ['boolean'],
+            'is_series_cover' => ['boolean'],
             // P-04: preços opcionais, obrigatórios quando "exibir preço" estiver ligado
             'price_brl' => ['nullable', 'numeric', 'min:0', 'max:9999999999', 'required_if:show_price,true,1'],
             'price_usd' => ['nullable', 'numeric', 'min:0', 'max:9999999999', 'required_if:show_price,true,1'],

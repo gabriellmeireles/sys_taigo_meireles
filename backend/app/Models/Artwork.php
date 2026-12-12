@@ -32,6 +32,7 @@ class Artwork extends Model
             'price_brl' => 'decimal:2',
             'price_usd' => 'decimal:2',
             'show_price' => 'boolean',
+            'is_series_cover' => 'boolean',
             'status_changed_at' => 'datetime',
         ];
     }

@@ -9,6 +9,7 @@ use App\Models\Exhibition;
 use App\Models\ExhibitionTranslation;
 use App\Models\Locale;
 use App\Models\MediaFile;
+use App\Models\Series;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -53,6 +54,7 @@ class SeoResolver
             'page' => $this->page($route['key'], $route['locale']),
             'artwork' => $this->artwork($route['slug'], $route['locale']),
             'exhibition' => $this->exhibition($route['slug'], $route['locale']),
+            'series' => $this->series($route['slug'], $route['locale']),
             default => $this->notFound($route['locale']),
         };
     }
@@ -259,6 +261,47 @@ class SeoResolver
                 [$this->content->page('exhibitions', $locale)['title'] ?? 'Exposições', $listPath],
                 [$t->title, $path],
             ])],
+        ]);
+    }
+
+    /** Série da Galeria (ou "Outras obras"): só existe enquanto tiver obra no site. */
+    private function series(string $slug, string $locale): array
+    {
+        $texts = $this->content->texts($locale);
+        $gallery = $this->content->page('gallery', $locale)['title'] ?? 'Galeria';
+        $galleryPath = $this->routes->pagePath('gallery', $locale);
+
+        $id = $this->catalog->seriesId($slug, $locale);
+        $series = $id ? Series::with('translations')->find($id) : null;
+        if (! $series || ! $this->catalog->visible()->where('series_id', $series->id)->exists()) {
+            return $this->notFound($locale);
+        }
+
+        $t = $series->translation($locale);
+        if ($t->slug !== $slug) {
+            return ['status' => 301, 'location' => $this->routes->seriesPath($t->slug, $locale)];
+        }
+
+        $path = $this->routes->seriesPath($t->slug, $locale);
+        $cover = $this->catalog->ordered($this->catalog->visible()->where('series_id', $series->id)->reorder()->orderByDesc('is_series_cover'))
+            ->with('primaryImage.media.variants')->first();
+        $alternates = [];
+        foreach ($this->routes->locales() as $code) {
+            if ($s = $series->translation($code)?->slug) {
+                $alternates[$code] = $this->routes->seriesPath($s, $code);
+            }
+        }
+
+        return $this->meta($locale, [
+            'type' => 'series',
+            'title' => $t->seo_title ?: $t->name.' — '.$gallery.$texts['seo_title_suffix'],
+            'description' => $t->seo_description ?: ($this->excerpt($t->description) ?? $texts['default_seo_description']),
+            'og_title' => $t->og_title,
+            'og_description' => $t->og_description,
+            'image' => $this->ogImage($t->og_image_media_id) ?? $cover?->primaryImage?->media?->variants->firstWhere('variant', 'og')?->url(),
+            'path' => $path,
+            'alternates' => $alternates,
+            'json_ld' => [$this->breadcrumbs($locale, [[$gallery, $galleryPath], [$t->name, $path]])],
         ]);
     }
 

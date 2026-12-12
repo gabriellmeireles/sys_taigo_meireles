@@ -52,6 +52,7 @@ Route::prefix('public')->middleware('throttle:public')->group(function () {
     Route::get('routes/resolve', [SiteController::class, 'resolve']);
     Route::get('home', [HomeController::class, 'show']);
     Route::get('filters', [PublicArtworkController::class, 'filters']);
+    Route::get('series', [PublicArtworkController::class, 'series']);
     Route::get('artworks', [PublicArtworkController::class, 'index']);
     Route::get('artworks/available', [PublicArtworkController::class, 'available']);
     Route::get('artworks/{slug}', [PublicArtworkController::class, 'show']);

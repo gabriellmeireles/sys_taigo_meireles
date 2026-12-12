@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { type SiteLocale, UiButton, UiChip, UiSkeleton, UiState, UiInlineText } from '@tm/ui';
 import { Observable, Subject, Subscription, debounceTime, distinctUntilChanged, forkJoin, map, of } from 'rxjs';
-import type { ArtworkCardData, FilterOptions, PageData, Paginated } from '../../core/api/models';
+import type { ArtworkCardData, FilterOptions, PageData, Paginated, SeriesCard } from '../../core/api/models';
 import { PublicApi } from '../../core/api/public-api';
 import { I18n, TextKey } from '../../core/i18n';
 import { Seo } from '../../core/seo';
@@ -42,6 +42,9 @@ type Group = 'category' | 'technique' | 'series' | 'year' | 'status';
 /**
  * Galeria (§3.3) e Obras disponíveis (§3.4): mesma tela, "available" lista só disponíveis,
  * mostra preço e atalhos de contato em cada card.
+ * A Galeria abre mostrando as séries (capa, nome e quantidade, na ordem do painel); cada série
+ * (/galeria/{série}, mode "series") lista as obras dela com os mesmos filtros e busca.
+ * Endereços antigos com filtros (?technique=…) continuam mostrando a lista de todas as obras.
  */
 @Component({
   selector: 'tm-gallery-page',
@@ -59,8 +62,11 @@ export class GalleryPage {
   private readonly seo = inject(Seo);
   private readonly cache = inject(GalleryCache);
 
-  readonly mode = input<'gallery' | 'available'>('gallery');
+  readonly mode = input<'gallery' | 'available' | 'series'>('gallery');
+  /** Série aberta (/galeria/{slug}). */
+  readonly slug = input<string>('');
   protected readonly available = computed(() => this.mode() === 'available');
+  protected readonly inSeries = computed(() => this.mode() === 'series');
 
   protected readonly state = signal<GalleryState>(parseGalleryState({}));
   protected readonly results = signal<Results | null>(null);
@@ -70,14 +76,34 @@ export class GalleryPage {
   protected readonly options = signal<FilterOptions | null>(null);
   protected readonly page = signal<PageData | null>(null);
   protected readonly searchText = signal('');
+  /** Séries da Galeria (lista inicial e nome/descrição da série aberta). */
+  protected readonly overviewData = signal<SeriesCard[] | null>(null);
+  protected readonly overviewError = signal(false);
 
   private readonly sheet = viewChild<ElementRef<HTMLDialogElement>>('sheet');
   private readonly search$ = new Subject<string>();
   private request?: Subscription;
   private lastFilterKey: string | null = null;
 
-  protected readonly title = computed(() => this.config.pageTitle(this.mode() === 'available' ? 'available' : 'gallery', this.i18n.locale()));
   protected readonly filterCount = computed(() => activeFilterCount(this.state()));
+  /** /galeria sem filtros nem busca: mostra as séries em vez da lista de obras. */
+  protected readonly overview = computed(() => this.mode() === 'gallery' && !this.filterCount() && !this.state().q);
+  /** Série aberta; null enquanto carrega; undefined quando não existe (ou ficou sem obras). */
+  protected readonly series = computed(() => {
+    const o = this.overviewData();
+    if (!this.inSeries() || !o) return null;
+    const slug = this.slug();
+    return o.find((x) => x.slug === slug || Object.values(x.slugs).includes(slug)) ?? undefined;
+  });
+  protected readonly galleryPath = computed(() => this.config.pagePath('gallery', this.i18n.locale()));
+  protected readonly title = computed(() => {
+    if (this.inSeries()) return this.series()?.name ?? '';
+    return this.config.pageTitle(this.mode() === 'available' ? 'available' : 'gallery', this.i18n.locale());
+  });
+  /** Endereço da série no idioma atual. */
+  protected seriesPath(slug: string): string {
+    return `${this.galleryPath()}/${slug}`;
+  }
   protected readonly skeletons = Array.from({ length: 8 }, (_, i) => i);
 
   protected readonly groups = computed(() => {
@@ -90,6 +116,7 @@ export class GalleryPage {
       { key: 'series', label: this.i18n.t('gallery.series'), options: o.series.map((c) => ({ value: c.slug, label: c.name, count: c.count })), selected: s.series },
       { key: 'year', label: this.i18n.t('gallery.year'), options: o.year.map((y) => ({ value: String(y.value), label: String(y.value), count: y.count })), selected: s.year.map(String) },
     ];
+    if (this.inSeries()) groups.splice(2, 1); // dentro da série, o filtro de série não faz sentido
     if (!this.available()) {
       groups.push({
         key: 'status', label: this.i18n.t('gallery.status'),
@@ -121,14 +148,36 @@ export class GalleryPage {
       const s = this.state();
       const locale = this.i18n.locale();
       const mode = this.mode();
-      untracked(() => this.fetch(s, locale, mode));
+      const slug = this.slug();
+      if (this.overview()) {
+        // Endereço antigo só com ?series=… → página da série
+        untracked(() => this.loading.set(false));
+        return;
+      }
+      if (mode === 'gallery' && s.series.length === 1 && activeFilterCount(s) === 1 && !s.q) {
+        untracked(() => void this.router.navigateByUrl(this.seriesPath(s.series[0]), { replaceUrl: true }));
+        return;
+      }
+      untracked(() => this.fetch(s, locale, mode, slug));
+    });
+
+    // Séries da Galeria (lista e nome da série aberta)
+    effect(() => {
+      const locale = this.i18n.locale();
+      if (this.mode() === 'available') return;
+      this.overviewError.set(false);
+      this.api.series(locale).subscribe({
+        next: (o) => this.overviewData.set(o),
+        error: () => this.overviewError.set(true),
+      });
     });
 
     // Filtros e textos da página mudam com o idioma
     effect(() => {
       const locale = this.i18n.locale();
       const onlyAvailable = this.available();
-      this.api.filters(locale, onlyAvailable).subscribe({ next: (o) => this.options.set(o), error: () => this.options.set(null) });
+      const series = this.inSeries() ? this.slug() : undefined;
+      this.api.filters(locale, onlyAvailable, series).subscribe({ next: (o) => this.options.set(o), error: () => this.options.set(null) });
       // Textos do painel (Introdução): página "Galeria" ou "Disponíveis"
       this.api.page(onlyAvailable ? 'available' : 'gallery', locale).subscribe({ next: (p) => this.page.set(p), error: () => this.page.set(null) });
     });
@@ -185,7 +234,7 @@ export class GalleryPage {
 
   protected retry(): void {
     this.lastFilterKey = null;
-    this.fetch(this.state(), this.i18n.locale(), this.mode());
+    this.fetch(this.state(), this.i18n.locale(), this.mode(), this.slug());
   }
 
   protected openSheet(): void {
@@ -204,8 +253,8 @@ export class GalleryPage {
    * Mesmos filtros e página maior → busca só a página nova e acrescenta ("Carregar mais").
    * Filtros novos (ou chegada direta com ?page=3) → carrega da página 1 até a pedida.
    */
-  private fetch(s: GalleryState, locale: SiteLocale, mode: 'gallery' | 'available'): void {
-    const key = `${mode}|${locale}|${filterKey(s)}`;
+  private fetch(s: GalleryState, locale: SiteLocale, mode: 'gallery' | 'available' | 'series', slug: string): void {
+    const key = `${mode}|${slug}|${locale}|${filterKey(s)}`;
     const cacheKey = `${key}|${s.page}`;
     const cached = this.cache.get(cacheKey);
     this.request?.unsubscribe();
@@ -225,8 +274,10 @@ export class GalleryPage {
     if (append) this.loadingMore.set(true);
     else this.loading.set(true);
 
+    // Dentro da série, a série é fixa (o filtro de série da URL é ignorado)
+    const scope = mode === 'series' ? { series: [slug] } : {};
     const requests: Observable<Paginated<ArtworkCardData>>[] = pages.map((page) =>
-      this.api.artworks(locale, { ...s, page }, mode === 'available'));
+      this.api.artworks(locale, { ...s, ...scope, page }, mode === 'available'));
     this.request = (requests.length ? forkJoin(requests) : of([])).subscribe({
       next: (responses) => {
         const last = responses[responses.length - 1];

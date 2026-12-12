@@ -63,6 +63,18 @@ export interface FilterOption {
   count: number;
 }
 
+/** Card de série na página Galeria (capa = obra marcada como "Capa da galeria", ou a primeira). */
+export interface SeriesCard {
+  id: number;
+  name: string;
+  slug: string;
+  slugs: Record<string, string>;
+  description: string | null;
+  count: number;
+  image: PublicImage | null;
+}
+
+
 export interface FilterOptions {
   category: FilterOption[];
   technique: FilterOption[];
@@ -201,7 +213,7 @@ export interface PageData {
 
 export interface RouteMeta {
   status: number;
-  type: 'root' | 'home' | 'page' | 'artwork' | 'not_found';
+  type: 'root' | 'home' | 'page' | 'artwork' | 'series' | 'not_found';
   locale: SiteLocale;
   location?: string;
   title: string;

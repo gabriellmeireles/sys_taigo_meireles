@@ -32,7 +32,7 @@ class ArtworkWriter
 
             $attributes = Arr::only($data, [
                 'year', 'height_cm', 'width_cm', 'depth_cm', 'category_id', 'technique_id', 'series_id',
-                'status', 'price_brl', 'price_usd', 'show_price', 'sort_order',
+                'status', 'price_brl', 'price_usd', 'show_price', 'sort_order', 'is_series_cover',
             ]);
             if (array_key_exists('video_url', $data)) {
                 $attributes['youtube_video_id'] = YoutubeVideo::idFromUrl($data['video_url']);
@@ -42,6 +42,12 @@ class ArtworkWriter
             }
 
             $artwork->fill($attributes)->save();
+
+            // Capa da galeria: uma por série — marcar esta tira a marca das outras da mesma série
+            if ($artwork->is_series_cover) {
+                Artwork::where('series_id', $artwork->series_id)->whereKeyNot($artwork->getKey())
+                    ->where('is_series_cover', true)->update(['is_series_cover' => false]);
+            }
 
             // Origem primeiro; depois os outros idiomas que a pessoa realmente alterou
             $incoming = $data['translations'] ?? [];

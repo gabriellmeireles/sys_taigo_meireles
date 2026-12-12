@@ -1,14 +1,55 @@
 <section class="ui-container tm-gallery">
+  @if (inSeries()) {
+    <a class="tm-gallery__back" [routerLink]="galleryPath()">← {{ i18n.t('gallery.allSeries') }}</a>
+  }
   <header class="tm-gallery__head">
     <h1>{{ title() }}</h1>
-    @if (results(); as r) {
+    @if (!overview() && series() !== undefined && results(); as r) {
       <p class="ui-muted tm-gallery__count" aria-live="polite">{{ i18n.count('gallery.count', r.total) }}</p>
     }
   </header>
 
-  @if (page()?.intro) {
+  @if (inSeries()) {
+    @if (series()?.description) {
+      <p class="ui-body-lg ui-prose tm-gallery__intro"><ui-inline-text [text]="series()!.description!" /></p>
+    }
+  } @else if (page()?.intro) {
     <p class="ui-body-lg ui-prose tm-gallery__intro"><ui-inline-text [text]="page()!.intro" /></p>
   }
+
+  @if (overview()) {
+    <!-- Galeria: as séries na ordem do painel; cada card abre a série -->
+    @if (overviewError()) {
+      <ui-state kind="error" [title]="i18n.t('gallery.error')" [message]="i18n.t('error.text')">
+        <tm-direct-channels />
+      </ui-state>
+    } @else if (overviewData(); as o) {
+      <ul class="tm-series">
+        @for (c of o; track c.id; let i = $index) {
+          <li>
+            <a class="tm-series__card" [routerLink]="seriesPath(c.slug)">
+              <span class="tm-series__img">
+                @if (c.image; as img) {
+                  <img [src]="img.src" [attr.srcset]="img.srcset" sizes="(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 100vw"
+                       [alt]="''" [attr.loading]="i < 3 ? null : 'lazy'" />
+                }
+              </span>
+              <span class="tm-series__name">{{ c.name }}</span>
+              <span class="ui-muted tm-series__count">{{ i18n.count('gallery.count', c.count) }}</span>
+            </a>
+          </li>
+        }
+      </ul>
+    } @else {
+      <div class="tm-series" aria-busy="true">
+        @for (i of [0, 1, 2]; track i) { <ui-skeleton shape="card" /> }
+      </div>
+    }
+  } @else if (inSeries() && series() === undefined) {
+    <ui-state kind="empty" [title]="i18n.t('gallery.seriesNotFound')">
+      <a uiButton="secondary" [routerLink]="galleryPath()">{{ i18n.t('gallery.allSeries') }}</a>
+    </ui-state>
+  } @else {
 
   <div class="tm-gallery__tools" role="search">
     <label class="tm-search">
@@ -86,6 +127,7 @@
         </div>
       }
     }
+  }
   }
 </section>
 

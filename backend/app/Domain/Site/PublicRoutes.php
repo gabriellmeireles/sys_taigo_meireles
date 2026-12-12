@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\DB;
  *   /pt/galeria              página fixa (slug em page_translations)
  *   /pt/obras/{slug}         obra (slug em artwork_translations)
  *   /pt/exposicoes/{slug}    exposição (slug em exhibition_translations)
+ *   /pt/galeria/{slug}       série da Galeria (slug em series_translations; "outras-obras" = obras sem série)
  * Usado pela API (alternativas de idioma), pela meta dinâmica e pelo sitemap.
  */
 class PublicRoutes
@@ -93,9 +94,15 @@ class PublicRoutes
         return $this->pagePath('exhibitions', $locale).'/'.$slug;
     }
 
+    /** /pt/galeria/{slug} — série dentro do segmento traduzido da página Galeria. */
+    public function seriesPath(string $slug, string $locale): string
+    {
+        return $this->pagePath('gallery', $locale).'/'.$slug;
+    }
+
     /**
      * Interpreta um caminho do site.
-     * @return array{locale: string, type: 'home'|'page'|'artwork'|'exhibition'|'unknown', key?: string, slug?: string}|null
+     * @return array{locale: string, type: 'home'|'page'|'artwork'|'exhibition'|'series'|'unknown', key?: string, slug?: string}|null
      *         null quando nem o idioma é reconhecido.
      */
     public function parse(string $path): ?array
@@ -125,6 +132,10 @@ class PublicRoutes
 
         if (count($rest) === 2 && $rest[0] === ($this->pageSlugs()['exhibitions'][$locale] ?? null)) {
             return ['locale' => $locale, 'type' => 'exhibition', 'slug' => rawurldecode($rest[1])];
+        }
+
+        if (count($rest) === 2 && $rest[0] === ($this->pageSlugs()['gallery'][$locale] ?? null)) {
+            return ['locale' => $locale, 'type' => 'series', 'slug' => rawurldecode($rest[1])];
         }
 
         return ['locale' => $locale, 'type' => 'unknown'];

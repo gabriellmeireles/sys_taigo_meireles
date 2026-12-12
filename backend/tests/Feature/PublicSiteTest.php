@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Domain\Catalog\ArtworkWriter;
 use App\Models\Artwork;
 use App\Models\MediaFile;
+use App\Models\Series;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\InteractsWithCatalog;
@@ -50,6 +51,47 @@ class PublicSiteTest extends TestCase
         $resp->assertJsonPath('data.geoip_attribution', false);
         config(['platform.geoip.driver' => 'mmdb']);
         $this->getJson(self::API.'/site')->assertJsonPath('data.geoip_attribution', true);
+    }
+
+    public function test_galeria_por_series_com_capa_quantidade_e_pagina_da_serie(): void
+    {
+        $lazarus = Series::create(['sort_order' => 0]);
+        $lazarus->saveTranslation('pt-BR', ['name' => 'Lazarus', 'slug' => 'lazarus']);
+        $lazarus->saveTranslation('en', ['name' => 'Lazarus', 'slug' => 'lazarus-en']);
+        Series::create(['sort_order' => 2])->saveTranslation('pt-BR', ['name' => 'Vazia', 'slug' => 'vazia']);
+
+        $this->artwork(['translations' => ['pt-BR' => ['title' => 'Primeira']]]);
+        $capa = $this->artwork(['translations' => ['pt-BR' => ['title' => 'Capa']], 'is_series_cover' => true]);
+        $this->artwork(['translations' => ['pt-BR' => ['title' => 'Lázaro']], 'series_id' => $lazarus->id, 'year' => 2024]);
+
+        // Uma capa por série: marcar outra obra da mesma série tira a marca da anterior
+        $nova = $this->artwork(['translations' => ['pt-BR' => ['title' => 'Nova capa']], 'is_series_cover' => true]);
+        $this->assertFalse($capa->fresh()->is_series_cover);
+        $this->assertTrue($nova->fresh()->is_series_cover);
+
+        // Na ordem do painel, só séries com obras; capa = obra marcada
+        $data = $this->getJson(self::API.'/series?locale=pt-BR')->assertOk()->json('data');
+        $this->assertSame(['Lazarus', 'Ecrã'], array_column($data, 'name'));
+        $this->assertSame([1, 3], array_column($data, 'count'));
+        $this->assertSame('lazarus-en', $data[0]['slugs']['en']);
+        $this->assertSame($nova->primaryImage->media_file_id, $data[1]['image']['id']);
+
+        // Obras e filtros da série
+        $this->getJson(self::API.'/artworks?series=ecra')->assertOk()->assertJsonPath('meta.total', 3);
+        $this->getJson(self::API.'/filters?series=lazarus')->assertOk()->assertJsonPath('data.year.0.value', 2024)
+            ->assertJsonCount(1, 'data.year');
+
+        // Endereços: /pt/galeria/{série}; outro idioma redireciona; série vazia ou inexistente = 404
+        $this->getJson(self::API.'/routes/resolve?path=/pt/galeria/ecra')->assertOk()
+            ->assertJsonPath('data.type', 'series')
+            ->assertJsonPath('data.alternates.en', '/en/gallery/ecra');
+        $this->getJson(self::API.'/routes/resolve?path=/pt/galeria/lazarus-en')->assertJsonPath('data.status', 301)
+            ->assertJsonPath('data.location', '/pt/galeria/lazarus');
+        $this->getJson(self::API.'/routes/resolve?path=/pt/galeria/vazia')->assertJsonPath('data.status', 404);
+
+        $sitemap = $this->get('/sitemap.xml')->getContent();
+        $this->assertStringContainsString('/pt/galeria/lazarus', $sitemap);
+        $this->assertStringNotContainsString('/pt/galeria/vazia', $sitemap);
     }
 
     public function test_galeria_filtra_busca_sem_acento_e_pagina(): void

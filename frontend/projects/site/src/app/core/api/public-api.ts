@@ -5,7 +5,7 @@ import type { SiteLocale } from '@tm/ui';
 import { environment } from '../../../environments/environment';
 import type {
   ArtworkCardData, ArtworkDetail, ExhibitionCard, ExhibitionDetail, FilterOptions, HomeData, PageData, PageKey, Paginated,
-  PressData, RouteMeta, SiteConfigData, StudioItem, StudioTheme, When,
+  PressData, RouteMeta, SeriesCard, SiteConfigData, StudioItem, StudioTheme, When,
 } from './models';
 
 export interface ArtworkQuery {
@@ -55,8 +55,17 @@ export class PublicApi {
     return this.get<HomeData>('home', locale);
   }
 
-  filters(locale: SiteLocale, onlyAvailable = false): Observable<FilterOptions> {
-    return this.get<FilterOptions>('filters', locale, onlyAvailable ? { available: '1' } : {});
+  /** Opções de filtro; dentro de uma série da Galeria, só as das obras dela. */
+  filters(locale: SiteLocale, onlyAvailable = false, series?: string): Observable<FilterOptions> {
+    const extra: Record<string, string> = {};
+    if (onlyAvailable) extra['available'] = '1';
+    if (series) extra['series'] = series;
+    return this.get<FilterOptions>('filters', locale, extra);
+  }
+
+  /** Página Galeria: séries com capa e quantidade de obras. */
+  series(locale: SiteLocale): Observable<SeriesCard[]> {
+    return this.get<SeriesCard[]>('series', locale);
   }
 
   artworks(locale: SiteLocale, query: ArtworkQuery, onlyAvailable = false): Observable<Paginated<ArtworkCardData>> {

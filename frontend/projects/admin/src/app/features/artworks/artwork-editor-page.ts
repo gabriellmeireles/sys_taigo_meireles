@@ -95,6 +95,7 @@ export class ArtworkEditorPage implements HasUnsavedChanges {
     series_id: [null as number | null],
     status: ['available' as ArtworkStatus],
     show_price: [false],
+    is_series_cover: [false],
     price_brl: [null as number | null],
     price_usd: [null as number | null],
     video_url: [''],
@@ -216,6 +217,7 @@ export class ArtworkEditorPage implements HasUnsavedChanges {
       year: a.year, height_cm: a.height_cm, width_cm: a.width_cm, depth_cm: a.depth_cm,
       category_id: a.category_id, technique_id: a.technique_id, series_id: a.series_id,
       status: a.status, show_price: a.show_price, price_brl: a.price_brl, price_usd: a.price_usd,
+      is_series_cover: a.is_series_cover ?? false,
       video_url: a.video_url ?? '', translations: translations as never,
     });
     this.translationStates.set(a.translation_states);
@@ -260,6 +262,7 @@ export class ArtworkEditorPage implements HasUnsavedChanges {
       year: v.year, height_cm: v.height_cm, width_cm: v.width_cm, depth_cm: v.depth_cm,
       category_id: v.category_id, technique_id: v.technique_id, series_id: v.series_id,
       status: v.status, show_price: v.show_price, price_brl: v.price_brl, price_usd: v.price_usd,
+      is_series_cover: v.is_series_cover,
       video_url: v.video_url.trim() || null,
       images: this.images.payload(),
       translations,

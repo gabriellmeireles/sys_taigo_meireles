@@ -5,6 +5,7 @@ namespace App\Domain\Site;
 use App\Models\Artwork;
 use App\Models\Locale;
 use App\Models\MediaFile;
+use App\Models\Series;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -69,9 +70,11 @@ class PublicCatalog
      * Opções dos filtros com contagem de obras visíveis (só as que têm obras).
      * Cada opção traz os slugs dos três idiomas, para os filtros sobreviverem à troca de idioma.
      */
-    public function filterOptions(string $locale, bool $onlyAvailable = false): array
+    public function filterOptions(string $locale, bool $onlyAvailable = false, ?string $series = null): array
     {
-        $base = $this->visible()->when($onlyAvailable, fn ($q) => $q->where('status', 'available'));
+        // Dentro de uma série da Galeria, as opções (e contagens) são só as das obras dela
+        $base = $this->visible()->when($onlyAvailable, fn ($q) => $q->where('status', 'available'))
+            ->when($series !== null, fn ($q) => $q->where('series_id', $this->seriesId($series, $locale) ?? 0));
 
         $out = [];
         foreach (['category' => 'categories', 'technique' => 'techniques', 'series' => 'series'] as $group => $table) {
@@ -111,5 +114,51 @@ class PublicCatalog
             ->map(fn ($r) => ['value' => $r->status, 'count' => (int) $r->total])->values()->all();
 
         return $out;
+    }
+
+    /** Série pelo slug (de preferência do idioma pedido, depois do de origem, depois de qualquer idioma). */
+    public function seriesId(string $slug, string $locale): ?int
+    {
+        $id = DB::table('series_translations')
+            ->where('slug', $slug)
+            ->orderByRaw('locale_code = ? desc, locale_code = ? desc', [$locale, Locale::SOURCE])
+            ->value('series_id');
+
+        return $id === null ? null : (int) $id;
+    }
+
+    /**
+     * Página Galeria: as séries com obras no site, na ordem do painel, cada uma com a capa (a obra
+     * marcada como "Capa da galeria"; sem marca, a primeira da série) e a quantidade de obras.
+     *
+     * @return list<array>
+     */
+    public function seriesOverview(string $locale, PublicPresenter $presenter): array
+    {
+        $counts = $this->visible()->toBase()
+            ->select('series_id', DB::raw('COUNT(*) as total'))->groupBy('series_id')->pluck('total', 'series_id');
+
+        $series = Series::with('translations')->whereIn('id', $counts->keys())->orderBy('sort_order')->orderBy('id')->get();
+        $cover = fn ($query) => $this->ordered($query->reorder()->orderByDesc('is_series_cover'))
+            ->with(PublicPresenter::CARD_RELATIONS)->first();
+
+        return $series->map(function (Series $s) use ($locale, $counts, $cover, $presenter) {
+            $t = $s->translation($locale);
+            $slugs = [];
+            foreach (Locale::ALL as $code) {
+                $slugs[$code] = $s->translation($code)?->slug ?? $t?->slug;
+            }
+            $artwork = $cover($this->visible()->where('series_id', $s->id));
+
+            return [
+                'id' => $s->id,
+                'name' => $t?->name,
+                'slug' => $t?->slug,
+                'slugs' => $slugs,
+                'description' => $t?->description,
+                'count' => (int) $counts[$s->id],
+                'image' => $artwork ? $presenter->card($artwork, $locale)['image'] : null,
+            ];
+        })->values()->all();
     }
 }

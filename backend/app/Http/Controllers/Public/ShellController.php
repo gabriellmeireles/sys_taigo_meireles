@@ -9,6 +9,7 @@ use App\Domain\Site\SeoResolver;
 use App\Domain\Site\SiteShell;
 use App\Http\Controllers\Controller;
 use App\Models\Exhibition;
+use App\Models\Series;
 use App\Models\Locale;
 use Illuminate\Http\Response;
 
@@ -75,6 +76,18 @@ class ShellController extends Controller
                 }
             }
             $entries[] = ['alternates' => $alternates, 'lastmod' => $e->updated_at?->toDateString()];
+        });
+
+        // Séries da Galeria com obras no site (e "Outras obras", quando houver obra sem série)
+        $seriesIds = $catalog->visible()->toBase()->whereNotNull('series_id')->distinct()->pluck('series_id');
+        Series::with('translations')->whereIn('id', $seriesIds)->orderBy('sort_order')->each(function (Series $s) use (&$entries, $routes) {
+            $alternates = [];
+            foreach ($routes->locales() as $code) {
+                if ($slug = $s->translation($code)?->slug) {
+                    $alternates[$code] = $routes->seriesPath($slug, $code);
+                }
+            }
+            $entries[] = ['alternates' => $alternates, 'lastmod' => null];
         });
 
         $fallback = $routes->fallbackLocale();

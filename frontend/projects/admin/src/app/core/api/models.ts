@@ -108,6 +108,8 @@ export interface Artwork {
   series_id: number;
   status: ArtworkStatus;
   show_price: boolean;
+  /** Capa da série na página Galeria (uma por série). */
+  is_series_cover: boolean;
   price_brl: number | null;
   price_usd: number | null;
   video_url: string | null;
@@ -127,6 +129,7 @@ export interface ArtworkPayload {
   series_id: number | null;
   status: ArtworkStatus;
   show_price: boolean;
+  is_series_cover: boolean;
   price_brl: number | null;
   price_usd: number | null;
   video_url: string | null;

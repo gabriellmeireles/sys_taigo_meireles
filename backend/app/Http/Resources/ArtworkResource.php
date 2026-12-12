@@ -39,6 +39,7 @@ class ArtworkResource extends JsonResource
             'series_id' => $this->series_id,
             'status' => $this->status->value,
             'show_price' => $this->show_price,
+            'is_series_cover' => $this->is_series_cover,
             'price_brl' => $this->price_brl !== null ? (float) $this->price_brl : null,
             'price_usd' => $this->price_usd !== null ? (float) $this->price_usd : null,
             'sort_order' => $this->sort_order,

@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import {
-  artworkMatcher, exhibitionMatcher, homeMatcher, localized, localizedNotFoundMatcher, pageMatcher,
+  artworkMatcher, exhibitionMatcher, homeMatcher, localized, localizedNotFoundMatcher, pageMatcher, seriesMatcher,
 } from './core/localized-routes';
 
 export const routes: Routes = [
@@ -16,6 +16,11 @@ export const routes: Routes = [
   localized({
     matcher: pageMatcher('gallery'),
     data: { mode: 'gallery' },
+    loadComponent: () => import('./features/gallery/gallery-page').then((m) => m.GalleryPage),
+  }),
+  localized({
+    matcher: seriesMatcher,
+    data: { mode: 'series' },
     loadComponent: () => import('./features/gallery/gallery-page').then((m) => m.GalleryPage),
   }),
   localized({

@@ -29,8 +29,20 @@ class ArtworkController extends PublicController
     {
         $locale = $this->locale($request);
 
+        $request->validate(['series' => ['nullable', 'string', 'max:180']]);
+
         return $this->cached(response()->json([
-            'data' => $this->catalog->filterOptions($locale, $request->boolean('available')),
+            'data' => $this->catalog->filterOptions(
+                $locale, $request->boolean('available'), $request->query('series') ?: null,
+            ),
+        ]));
+    }
+
+    /** Página Galeria: séries com capa e quantidade de obras (e "Outras obras", quando houver). */
+    public function series(Request $request): JsonResponse
+    {
+        return $this->cached(response()->json([
+            'data' => $this->catalog->seriesOverview($this->locale($request), $this->presenter),
         ]));
     }
 
