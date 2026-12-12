@@ -22,6 +22,9 @@ class PageSection extends Model
     /** Páginas do site que o botão do banner pode abrir (settings.link_page). */
     public const LINK_PAGES = ['gallery', 'available', 'exhibitions', 'studio', 'press', 'about', 'contact'];
 
+    /** Margem acima/abaixo do banner (settings.margin_top/bottom); vazio = a normal das seções. */
+    public const MARGINS = ['none', 'small', 'large'];
+
     protected string $translationModel = PageSectionTranslation::class;
     protected string $translationForeignKey = 'page_section_id';
 

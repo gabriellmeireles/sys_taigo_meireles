@@ -90,13 +90,13 @@ class ContentTest extends TestCase
         $this->fromPanel()->postJson(self::ADMIN.'/pages/home/sections', ['section_type' => 'banner'])
             ->assertUnprocessable()->assertJsonValidationErrors('media_file_id');
         $this->fromPanel()->postJson(self::ADMIN.'/pages/home/sections', [
-            'section_type' => 'banner', 'media_file_id' => $img->id, 'settings' => ['link_page' => 'admins', 'link_url' => 'javascript:alert(1)'],
-        ])->assertUnprocessable()->assertJsonValidationErrors(['settings.link_page', 'settings.link_url']);
+            'section_type' => 'banner', 'media_file_id' => $img->id, 'settings' => ['link_page' => 'admins', 'link_url' => 'javascript:alert(1)', 'margin_top' => '200px'],
+        ])->assertUnprocessable()->assertJsonValidationErrors(['settings.link_page', 'settings.link_url', 'settings.margin_top']);
         $this->fromPanel()->postJson(self::ADMIN.'/pages/about/sections', ['section_type' => 'banner', 'media_file_id' => $img->id])
             ->assertUnprocessable();
 
         $this->fromPanel()->postJson(self::ADMIN.'/pages/home/sections', [
-            'section_type' => 'banner', 'media_file_id' => $img->id, 'settings' => ['link_page' => 'available'],
+            'section_type' => 'banner', 'media_file_id' => $img->id, 'settings' => ['link_page' => 'available', 'margin_top' => 'none', 'margin_bottom' => 'large'],
             'translations' => ['pt-BR' => ['heading' => 'Obras disponíveis', 'body' => 'Pinturas a óleo.', 'cta_label' => 'Ver obras']],
         ])->assertCreated();
 
@@ -104,6 +104,7 @@ class ContentTest extends TestCase
         $this->assertSame('[en] Obras disponíveis', $banner['heading']);
         $this->assertSame('[en] Ver obras', $banner['cta_label']);
         $this->assertSame('available', $banner['settings']['link_page']);
+        $this->assertSame(['none', 'large'], [$banner['settings']['margin_top'], $banner['settings']['margin_bottom']]);
         $this->assertNotNull($banner['image']['src']);
     }
 

@@ -71,7 +71,8 @@
       @case ('banner') {
         <!-- Banner: mesmas dimensões da chamada do Ateliê; o quadro só aparece com texto ou botão -->
         @if (b.kind === 'banner' && b.section.image; as img) {
-          <section class="tm-hstudio">
+          <section class="tm-hstudio" [style.margin-top]="margin(b.section.settings.margin_top)"
+                   [style.margin-bottom]="margin(b.section.settings.margin_bottom)">
             <img [src]="img.src" [attr.srcset]="img.srcset" sizes="100vw" [alt]="img.alt ?? ''" loading="lazy" />
             @if (b.section.heading || b.section.body || bannerLink(b.section)) {
               <div class="tm-hstudio__box">

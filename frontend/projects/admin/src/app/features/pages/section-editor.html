@@ -52,6 +52,16 @@
           <input uiInput type="url" formControlName="link_url" maxlength="500" placeholder="https://" />
         </ui-form-field>
       }
+      <ui-form-field label="Espaço acima" hint="Normal: o mesmo das outras seções.">
+        <select uiInput formControlName="margin_top">
+          @for (m of margins; track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+        </select>
+      </ui-form-field>
+      <ui-form-field label="Espaço abaixo">
+        <select uiInput formControlName="margin_bottom">
+          @for (m of margins; track m.value) { <option [value]="m.value">{{ m.label }}</option> }
+        </select>
+      </ui-form-field>
     </div>
   }
 

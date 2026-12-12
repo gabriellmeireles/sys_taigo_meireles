@@ -62,6 +62,11 @@ export class HomePage {
     return page ? { path: this.path(page) } : null;
   }
 
+  /** Margem do banner escolhida no painel; null = a normal das seções (--section-gap). */
+  protected margin(value: string | undefined): string | null {
+    return ({ none: '0', small: 'calc(var(--section-gap) / 2)', large: 'calc(var(--section-gap) * 1.5)' } as Record<string, string>)[value ?? ''] ?? null;
+  }
+
   protected blockKey(b: HomeBlock): string {
     return b.kind === 'hero' ? 'hero' : `${b.kind}-${b.section.id}`;
   }

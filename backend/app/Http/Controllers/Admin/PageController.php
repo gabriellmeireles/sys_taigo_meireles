@@ -150,6 +150,8 @@ class PageController extends Controller
             'settings.tone' => ['nullable', Rule::in(['light', 'dark'])],
             'settings.link_page' => ['nullable', Rule::in(PageSection::LINK_PAGES)],
             'settings.link_url' => ['nullable', 'url:http,https', 'max:500'],
+            'settings.margin_top' => ['nullable', Rule::in(PageSection::MARGINS)],
+            'settings.margin_bottom' => ['nullable', Rule::in(PageSection::MARGINS)],
             'translations' => ['array'],
         ];
         foreach (Locale::ALL as $l) {

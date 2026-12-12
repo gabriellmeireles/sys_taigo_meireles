@@ -40,7 +40,7 @@ export interface PageSectionData extends Localized<SectionField> {
   artwork: { id: number; title: string; year: number } | null;
   media: Media | null;
   media_2: Media | null;
-  settings: { image_side?: 'left' | 'right'; tone?: 'light' | 'dark'; link_page?: string; link_url?: string };
+  settings: { image_side?: 'left' | 'right'; tone?: 'light' | 'dark'; link_page?: string; link_url?: string; margin_top?: string; margin_bottom?: string };
   translations: Translations<SectionField> & Partial<Record<Locale, { items?: TimelineItem[] | null }>>;
 }
 
@@ -58,7 +58,7 @@ export interface SectionPayload {
   artwork_id: number | null;
   media_file_id: number | null;
   media_file_id_2: number | null;
-  settings: { image_side?: string; tone?: string; link_page?: string; link_url?: string };
+  settings: { image_side?: string; tone?: string; link_page?: string; link_url?: string; margin_top?: string; margin_bottom?: string };
   translations: Record<string, Record<string, unknown>>;
 }
 

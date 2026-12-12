@@ -45,6 +45,12 @@ export class SectionEditor {
 
   protected readonly labels = SECTION_LABELS;
   protected readonly linkPages = BANNER_LINK_PAGES;
+  protected readonly margins = [
+    { value: 'none', label: 'Nenhum (encostado)' },
+    { value: 'small', label: 'Pequeno' },
+    { value: '', label: 'Normal' },
+    { value: 'large', label: 'Grande' },
+  ];
   protected readonly tab = signal<Locale>('pt-BR');
   protected readonly saving = signal(false);
   protected readonly errors = signal<Record<string, string>>({});
@@ -59,6 +65,9 @@ export class SectionEditor {
     /** Botão do banner: '' = sem botão, 'url' = endereço externo, senão a página do site. */
     link: [''],
     link_url: [''],
+    /** Margens do banner: '' = normal (a mesma das outras seções). */
+    margin_top: [''],
+    margin_bottom: [''],
   });
   protected readonly texts = new LocalizedForm<SectionField>(this.fb, ['heading', 'body', 'attribution', 'cta_label']);
   /** Linha do tempo por idioma. */
@@ -95,6 +104,8 @@ export class SectionEditor {
       tone: s?.settings?.tone ?? 'light',
       link: s?.settings?.link_url ? 'url' : (s?.settings?.link_page ?? ''),
       link_url: s?.settings?.link_url ?? '',
+      margin_top: s?.settings?.margin_top ?? '',
+      margin_bottom: s?.settings?.margin_bottom ?? '',
     });
     this.type.set(type);
     this.link.set(this.form.controls.link.value);
@@ -146,6 +157,8 @@ export class SectionEditor {
         tone: this.uses().tone ? v.tone : undefined,
         link_page: this.uses().link && v.link && v.link !== 'url' ? v.link : undefined,
         link_url: this.uses().link && v.link === 'url' ? v.link_url.trim() || undefined : undefined,
+        margin_top: this.uses().link && v.margin_top ? v.margin_top : undefined,
+        margin_bottom: this.uses().link && v.margin_bottom ? v.margin_bottom : undefined,
       },
       translations,
     };
